@@ -1,17 +1,17 @@
-namespace marrow.router
+namespace rubric.router
 
-priv fn page_link_to_value(link: Option<PageLink>) -> marrow.value.Value {
+priv fn page_link_to_value(link: Option<PageLink>) -> rubric.value.Value {
     match link {
         .Some(l) => {
-            let entries: Vec<marrow.value.Entry> = Vec.with_capacity(5u64)
-            entries.push(marrow.value.Entry { key: "title", value: marrow.value.from_str(l.title.clone()) })
-            entries.push(marrow.value.Entry { key: "path", value: marrow.value.from_str(l.path.clone()) })
-            entries.push(marrow.value.Entry { key: "url", value: marrow.value.from_str(l.url.clone()) })
-            entries.push(marrow.value.Entry { key: "date", value: marrow.value.from_str(l.date.clone()) })
-            entries.push(marrow.value.Entry { key: "slug", value: marrow.value.from_str(l.slug.clone()) })
-            marrow.value.from_obj(move entries)
+            let entries: Vec<rubric.value.Entry> = Vec.with_capacity(5u64)
+            entries.push(rubric.value.Entry { key: "title", value: rubric.value.from_str(l.title.clone()) })
+            entries.push(rubric.value.Entry { key: "path", value: rubric.value.from_str(l.path.clone()) })
+            entries.push(rubric.value.Entry { key: "url", value: rubric.value.from_str(l.url.clone()) })
+            entries.push(rubric.value.Entry { key: "date", value: rubric.value.from_str(l.date.clone()) })
+            entries.push(rubric.value.Entry { key: "slug", value: rubric.value.from_str(l.slug.clone()) })
+            rubric.value.from_obj(move entries)
         }
-        .None => marrow.value.null()
+        .None => rubric.value.null()
     }
 }
 
@@ -50,13 +50,13 @@ pub fn compute_section_neighbors(mut pages: Vec<PageEntry>) {
             continue
         }
         idxs.sort_by { ai, bi =>
-            let da = marrow.util.format_iso_date(pages[ai].date)
-            let db = marrow.util.format_iso_date(pages[bi].date)
-            let ord = marrow.util.cmp_str(da, db)
+            let da = rubric.util.format_iso_date(pages[ai].date)
+            let db = rubric.util.format_iso_date(pages[bi].date)
+            let ord = rubric.util.cmp_str(da, db)
             if ord != .Equal {
                 ord
             } else {
-                marrow.util.cmp_str(pages[ai].url_path, pages[bi].url_path)
+                rubric.util.cmp_str(pages[ai].url_path, pages[bi].url_path)
             }
         }
         for pos in 0u64..idxs.len() {
@@ -86,81 +86,81 @@ pub fn compute_section_neighbors(mut pages: Vec<PageEntry>) {
 }
 
 
-pub fn page_to_value(p: PageEntry, content_html: str) -> marrow.value.Value {
+pub fn page_to_value(p: PageEntry, content_html: str) -> rubric.value.Value {
     page_to_value_inner(p, content_html, true)
 }
 
-pub fn page_to_summary_value(p: PageEntry) -> marrow.value.Value {
+pub fn page_to_summary_value(p: PageEntry) -> rubric.value.Value {
     page_to_value_inner(p, "", false)
 }
 
-priv fn page_to_value_inner(p: PageEntry, content_html: str, include_related: bool) -> marrow.value.Value {
+priv fn page_to_value_inner(p: PageEntry, content_html: str, include_related: bool) -> rubric.value.Value {
     let eff_summary = if !p.summary.is_empty() { p.summary.clone() } else { p.excerpt.clone() }
-    let entries: Vec<marrow.value.Entry> = Vec.with_capacity(24u64)
-    entries.push(marrow.value.Entry { key: "title", value: marrow.value.from_str(p.title.clone()) })
-    entries.push(marrow.value.Entry { key: "summary", value: marrow.value.from_str(eff_summary.clone()) })
-    entries.push(marrow.value.Entry { key: "description", value: marrow.value.from_str(move eff_summary) })
-    entries.push(marrow.value.Entry { key: "excerpt", value: marrow.value.from_str(p.excerpt.clone()) })
-    entries.push(marrow.value.Entry { key: "date", value: marrow.value.from_str(p.date.clone()) })
-    entries.push(marrow.value.Entry { key: "draft", value: marrow.value.from_bool(p.draft) })
-    entries.push(marrow.value.Entry { key: "path", value: marrow.value.from_str(p.url_path.clone()) })
-    entries.push(marrow.value.Entry { key: "url", value: marrow.value.from_str(p.url.clone()) })
-    entries.push(marrow.value.Entry { key: "section", value: marrow.value.from_str(p.section.clone()) })
-    entries.push(marrow.value.Entry { key: "slug", value: marrow.value.from_str(p.slug.clone()) })
-    entries.push(marrow.value.Entry { key: "content", value: marrow.value.from_str(content_html.clone()) })
-    entries.push(marrow.value.Entry { key: "toc", value: marrow.markdown.toc_to_value(p.toc.view_of()) })
-    entries.push(marrow.value.Entry { key: "word_count", value: marrow.value.from_int(p.word_count.to_i64()) })
-    entries.push(marrow.value.Entry { key: "reading_time", value: marrow.value.from_int(p.reading_time.to_i64()) })
-    entries.push(marrow.value.Entry { key: "prev", value: page_link_to_value(p.prev) })
-    entries.push(marrow.value.Entry { key: "next", value: page_link_to_value(p.next) })
+    let entries: Vec<rubric.value.Entry> = Vec.with_capacity(24u64)
+    entries.push(rubric.value.Entry { key: "title", value: rubric.value.from_str(p.title.clone()) })
+    entries.push(rubric.value.Entry { key: "summary", value: rubric.value.from_str(eff_summary.clone()) })
+    entries.push(rubric.value.Entry { key: "description", value: rubric.value.from_str(move eff_summary) })
+    entries.push(rubric.value.Entry { key: "excerpt", value: rubric.value.from_str(p.excerpt.clone()) })
+    entries.push(rubric.value.Entry { key: "date", value: rubric.value.from_str(p.date.clone()) })
+    entries.push(rubric.value.Entry { key: "draft", value: rubric.value.from_bool(p.draft) })
+    entries.push(rubric.value.Entry { key: "path", value: rubric.value.from_str(p.url_path.clone()) })
+    entries.push(rubric.value.Entry { key: "url", value: rubric.value.from_str(p.url.clone()) })
+    entries.push(rubric.value.Entry { key: "section", value: rubric.value.from_str(p.section.clone()) })
+    entries.push(rubric.value.Entry { key: "slug", value: rubric.value.from_str(p.slug.clone()) })
+    entries.push(rubric.value.Entry { key: "content", value: rubric.value.from_str(content_html.clone()) })
+    entries.push(rubric.value.Entry { key: "toc", value: rubric.markdown.toc_to_value(p.toc.view_of()) })
+    entries.push(rubric.value.Entry { key: "word_count", value: rubric.value.from_int(p.word_count.to_i64()) })
+    entries.push(rubric.value.Entry { key: "reading_time", value: rubric.value.from_int(p.reading_time.to_i64()) })
+    entries.push(rubric.value.Entry { key: "prev", value: page_link_to_value(p.prev) })
+    entries.push(rubric.value.Entry { key: "next", value: page_link_to_value(p.next) })
     if !p.series_name.is_empty() {
-        entries.push(marrow.value.Entry { key: "series_name", value: marrow.value.from_str(p.series_name.clone()) })
-        entries.push(marrow.value.Entry { key: "series_prev", value: page_link_to_value(p.series_prev) })
-        entries.push(marrow.value.Entry { key: "series_next", value: page_link_to_value(p.series_next) })
-        let s_items: Vec<marrow.value.Value> = Vec.with_capacity(p.series_items.len())
+        entries.push(rubric.value.Entry { key: "series_name", value: rubric.value.from_str(p.series_name.clone()) })
+        entries.push(rubric.value.Entry { key: "series_prev", value: page_link_to_value(p.series_prev) })
+        entries.push(rubric.value.Entry { key: "series_next", value: page_link_to_value(p.series_next) })
+        let s_items: Vec<rubric.value.Value> = Vec.with_capacity(p.series_items.len())
         for si in p.series_items {
             s_items.push(page_link_to_value(.Some(si.clone())))
         }
-        entries.push(marrow.value.Entry { key: "series_items", value: marrow.value.from_list(move s_items) })
+        entries.push(rubric.value.Entry { key: "series_items", value: rubric.value.from_list(move s_items) })
     }
     if include_related && !p.related.is_empty() {
-        let rel_items: Vec<marrow.value.Value> = Vec.with_capacity(p.related.len())
+        let rel_items: Vec<rubric.value.Value> = Vec.with_capacity(p.related.len())
         for ri in p.related {
             rel_items.push(page_link_to_value(.Some(ri.clone())))
         }
-        entries.push(marrow.value.Entry { key: "related", value: marrow.value.from_list(move rel_items) })
+        entries.push(rubric.value.Entry { key: "related", value: rubric.value.from_list(move rel_items) })
     }
     if !p.lang.is_empty() {
-        entries.push(marrow.value.Entry { key: "lang", value: marrow.value.from_str(p.lang.clone()) })
+        entries.push(rubric.value.Entry { key: "lang", value: rubric.value.from_str(p.lang.clone()) })
     }
     if !p.translations.is_empty() {
-        let trans_items: Vec<marrow.value.Value> = Vec.with_capacity(p.translations.len())
+        let trans_items: Vec<rubric.value.Value> = Vec.with_capacity(p.translations.len())
         for tr in p.translations {
-            let te: Vec<marrow.value.Entry> = Vec.with_capacity(5u64)
-            te.push(marrow.value.Entry { key: "lang", value: marrow.value.from_str(tr.lang.clone()) })
-            te.push(marrow.value.Entry { key: "title", value: marrow.value.from_str(tr.title.clone()) })
-            te.push(marrow.value.Entry { key: "path", value: marrow.value.from_str(tr.path.clone()) })
-            te.push(marrow.value.Entry { key: "url", value: marrow.value.from_str(tr.url.clone()) })
-            te.push(marrow.value.Entry { key: "is_default", value: marrow.value.from_bool(tr.is_default) })
-            trans_items.push(marrow.value.from_obj(move te))
+            let te: Vec<rubric.value.Entry> = Vec.with_capacity(5u64)
+            te.push(rubric.value.Entry { key: "lang", value: rubric.value.from_str(tr.lang.clone()) })
+            te.push(rubric.value.Entry { key: "title", value: rubric.value.from_str(tr.title.clone()) })
+            te.push(rubric.value.Entry { key: "path", value: rubric.value.from_str(tr.path.clone()) })
+            te.push(rubric.value.Entry { key: "url", value: rubric.value.from_str(tr.url.clone()) })
+            te.push(rubric.value.Entry { key: "is_default", value: rubric.value.from_bool(tr.is_default) })
+            trans_items.push(rubric.value.from_obj(move te))
         }
-        entries.push(marrow.value.Entry { key: "translations", value: marrow.value.from_list(move trans_items) })
+        entries.push(rubric.value.Entry { key: "translations", value: rubric.value.from_list(move trans_items) })
     }
 
-    let tag_vals: Vec<marrow.value.Value> = Vec.with_capacity(p.tags.len())
+    let tag_vals: Vec<rubric.value.Value> = Vec.with_capacity(p.tags.len())
     for t in p.tags {
-        tag_vals.push(marrow.value.from_str(t.clone()))
+        tag_vals.push(rubric.value.from_str(t.clone()))
     }
-    entries.push(marrow.value.Entry { key: "tags", value: marrow.value.from_list(move tag_vals) })
-    entries.push(marrow.value.Entry { key: "params", value: p.params.clone() })
-    marrow.value.from_obj(move entries)
+    entries.push(rubric.value.Entry { key: "tags", value: rubric.value.from_list(move tag_vals) })
+    entries.push(rubric.value.Entry { key: "params", value: p.params.clone() })
+    rubric.value.from_obj(move entries)
 }
 
 pub fn extract_taxonomy_terms(p: PageEntry, tax_name: str) -> Vec<str> {
     if tax_name == "tags" {
         return p.tags.clone()
     }
-    let val_opt: Option<marrow.value.Value> = match p.params.get_view(tax_name) {
+    let val_opt: Option<rubric.value.Value> = match p.params.get_view(tax_name) {
         .Some(v) => .Some(v.to_owned())
         .None => {
             // Singular fallback for common plural taxonomy names (categories -> category, authors -> author)
@@ -202,10 +202,10 @@ pub fn extract_taxonomy_terms(p: PageEntry, tax_name: str) -> Vec<str> {
 }
 
 pub struct CollectionValues {
-    pub pages: marrow.value.Value
-    pub sections: marrow.value.Value
-    pub tags: marrow.value.Value
-    pub taxonomies: marrow.value.Value
+    pub pages: rubric.value.Value
+    pub sections: rubric.value.Value
+    pub tags: rubric.value.Value
+    pub taxonomies: rubric.value.Value
 }
 
 @derive(Copy)
@@ -220,34 +220,34 @@ priv fn build_collection_values(pages: [PageEntry]) -> CollectionValues {
     build_collection_values_demand(pages, [], CollectionDemand {})
 }
 
-pub fn build_collection_values_with_taxonomies(pages: [PageEntry], tax_configs: [marrow.config.TaxonomyConfig]) -> CollectionValues {
+pub fn build_collection_values_with_taxonomies(pages: [PageEntry], tax_configs: [rubric.config.TaxonomyConfig]) -> CollectionValues {
     build_collection_values_demand(pages, tax_configs, CollectionDemand {})
 }
 
 pub fn build_collection_values_demand(
     pages: [PageEntry],
-    tax_configs: [marrow.config.TaxonomyConfig],
+    tax_configs: [rubric.config.TaxonomyConfig],
     demand: CollectionDemand,
 ) -> CollectionValues {
     let want_tax = demand.taxonomies && !tax_configs.is_empty()
     if !demand.pages && !demand.sections && !demand.tags && !want_tax {
         return CollectionValues {
-            pages: marrow.value.from_list([]),
-            sections: marrow.value.empty_obj(),
-            tags: marrow.value.empty_obj(),
-            taxonomies: marrow.value.empty_obj(),
+            pages: rubric.value.from_list([]),
+            sections: rubric.value.empty_obj(),
+            tags: rubric.value.empty_obj(),
+            taxonomies: rubric.value.empty_obj(),
         }
     }
 
-    let page_vals: Vec<marrow.value.Value> = if demand.pages || want_tax {
+    let page_vals: Vec<rubric.value.Value> = if demand.pages || want_tax {
         Vec.with_capacity(pages.len())
     } else {
         []
     }
     let section_names: Vec<str> = []
-    let section_map: Map<str, Vec<marrow.value.Value>> = Map.new()
+    let section_map: Map<str, Vec<rubric.value.Value>> = Map.new()
     let tag_names: Vec<str> = []
-    let tag_map: Map<str, Vec<marrow.value.Value>> = Map.new()
+    let tag_map: Map<str, Vec<rubric.value.Value>> = Map.new()
 
     for p in pages {
         let needs_sec = demand.sections && !p.section.is_empty()
@@ -257,7 +257,7 @@ pub fn build_collection_values_demand(
 
         if !keep_in_page_vals && !needs_sec && !needs_tag {
             if want_tax {
-                page_vals.push(marrow.value.null())
+                page_vals.push(rubric.value.null())
             }
             continue
         }
@@ -313,29 +313,29 @@ pub fn build_collection_values_demand(
         }
     }
 
-    let sec_entries: Vec<marrow.value.Entry> = []
+    let sec_entries: Vec<rubric.value.Entry> = []
     if demand.sections {
-        section_names.sort_by { a, b => marrow.util.cmp_str(a, b) }
+        section_names.sort_by { a, b => rubric.util.cmp_str(a, b) }
         for sn in section_names {
             let items = section_map.remove(sn) ?? []
-            marrow.value.entries_set(mut sec_entries, sn.clone(), marrow.value.from_list(move items))
+            rubric.value.entries_set(mut sec_entries, sn.clone(), rubric.value.from_list(move items))
         }
     }
 
-    let tag_entries: Vec<marrow.value.Entry> = []
+    let tag_entries: Vec<rubric.value.Entry> = []
     if demand.tags {
-        tag_names.sort_by { a, b => marrow.util.cmp_str(a, b) }
+        tag_names.sort_by { a, b => rubric.util.cmp_str(a, b) }
         for tn in tag_names {
             let items = tag_map.remove(tn) ?? []
-            marrow.value.entries_set(mut tag_entries, tn.clone(), marrow.value.from_list(move items))
+            rubric.value.entries_set(mut tag_entries, tn.clone(), rubric.value.from_list(move items))
         }
     }
 
-    let tax_root_entries: Vec<marrow.value.Entry> = []
+    let tax_root_entries: Vec<rubric.value.Entry> = []
     if want_tax {
         for tc in tax_configs {
             let t_names: Vec<str> = []
-            let t_map: Map<str, Vec<marrow.value.Value>> = Map.new()
+            let t_map: Map<str, Vec<rubric.value.Value>> = Map.new()
             for pi in 0u64..pages.len() {
                 if !pages[pi].is_html || pages[pi].is_section_index || pages[pi].source_path.starts_with("<taxonomy:") {
                     continue
@@ -354,31 +354,31 @@ pub fn build_collection_values_demand(
                     }
                 }
             }
-            t_names.sort_by { a, b => marrow.util.cmp_str(a, b) }
-            let t_entries: Vec<marrow.value.Entry> = []
+            t_names.sort_by { a, b => rubric.util.cmp_str(a, b) }
+            let t_entries: Vec<rubric.value.Entry> = []
             for tn in t_names {
                 let items = t_map.remove(tn) ?? []
-                marrow.value.entries_set(mut t_entries, tn.clone(), marrow.value.from_list(move items))
+                rubric.value.entries_set(mut t_entries, tn.clone(), rubric.value.from_list(move items))
             }
-            marrow.value.entries_set(mut tax_root_entries, tc.name.clone(), marrow.value.from_obj(move t_entries))
+            rubric.value.entries_set(mut tax_root_entries, tc.name.clone(), rubric.value.from_obj(move t_entries))
         }
     }
 
     let out_pages = if demand.pages {
-        marrow.value.from_list(move page_vals)
+        rubric.value.from_list(move page_vals)
     } else {
-        marrow.value.from_list([])
+        rubric.value.from_list([])
     }
 
     CollectionValues {
         pages: move out_pages,
-        sections: marrow.value.from_obj(move sec_entries),
-        tags: marrow.value.from_obj(move tag_entries),
-        taxonomies: marrow.value.from_obj(move tax_root_entries),
+        sections: rubric.value.from_obj(move sec_entries),
+        tags: rubric.value.from_obj(move tag_entries),
+        taxonomies: rubric.value.from_obj(move tax_root_entries),
     }
 }
 
-priv fn page_series_order(p: marrow.router.PageEntry) -> Option<i64> {
+priv fn page_series_order(p: rubric.router.PageEntry) -> Option<i64> {
     for k in ["series_order", "order", "weight"] {
         if p.params.get_view(k) is .Some(v) {
             if v.as_int() is .Some(n) {
@@ -389,7 +389,7 @@ priv fn page_series_order(p: marrow.router.PageEntry) -> Option<i64> {
     .None
 }
 
-pub fn cmp_series_pages(a: marrow.router.PageEntry, b: marrow.router.PageEntry) -> std.Ordering {
+pub fn cmp_series_pages(a: rubric.router.PageEntry, b: rubric.router.PageEntry) -> std.Ordering {
     match (page_series_order(a), page_series_order(b)) {
         (.Some(oa), .Some(ob)) => {
             if oa < ob { return .Less }
@@ -399,18 +399,18 @@ pub fn cmp_series_pages(a: marrow.router.PageEntry, b: marrow.router.PageEntry) 
         (.None, .Some(_)) => return .Greater
         (.None, .None) => {}
     }
-    let da = marrow.util.format_iso_date(a.date)
-    let db = marrow.util.format_iso_date(b.date)
-    let ord = marrow.util.cmp_str(da, db)
+    let da = rubric.util.format_iso_date(a.date)
+    let db = rubric.util.format_iso_date(b.date)
+    let ord = rubric.util.cmp_str(da, db)
     if ord != .Equal {
         ord
     } else {
-        marrow.util.cmp_str(a.url_path, b.url_path)
+        rubric.util.cmp_str(a.url_path, b.url_path)
     }
 }
 
-priv fn make_page_link(p: marrow.router.PageEntry) -> marrow.router.PageLink {
-    marrow.router.PageLink {
+priv fn make_page_link(p: rubric.router.PageEntry) -> rubric.router.PageLink {
+    rubric.router.PageLink {
         title: p.title.clone(),
         path: p.url_path.clone(),
         url: p.url.clone(),
@@ -421,13 +421,13 @@ priv fn make_page_link(p: marrow.router.PageEntry) -> marrow.router.PageLink {
 
 /// Computes ordered `series` navigation (`series_prev`, `series_next`, `series_items`)
 /// and top-N related content (`$page.related`) scored by shared taxonomy terms and section.
-priv fn compute_series_and_related(mut pages: Vec<marrow.router.PageEntry>, cfg: marrow.config.Config) {
+priv fn compute_series_and_related(mut pages: Vec<rubric.router.PageEntry>, cfg: rubric.config.Config) {
     compute_series_and_related_opts(mut pages, cfg, true)
 }
 
 pub fn compute_series_and_related_opts(
-    mut pages: Vec<marrow.router.PageEntry>,
-    cfg: marrow.config.Config,
+    mut pages: Vec<rubric.router.PageEntry>,
+    cfg: rubric.config.Config,
     compute_related: bool,
 ) {
     // 1. Ordered series navigation (for any page declaring frontmatter `series`, or ordered taxonomies)
@@ -444,10 +444,10 @@ pub fn compute_series_and_related_opts(
             continue
         }
         if pages[i].params.get_view("series") is .Some(_) {
-            let s_terms = marrow.router.extract_taxonomy_terms(pages[i], "series")
+            let s_terms = rubric.router.extract_taxonomy_terms(pages[i], "series")
             if !s_terms.is_empty() {
                 let sname = s_terms[0].clone()
-                let sl = marrow.util.slugify_heading(sname)
+                let sl = rubric.util.slugify_heading(sname)
                 if !sl.is_empty() {
                     pages[i].series_name = move sname
                     match series_indices.remove(sl) {
@@ -468,7 +468,7 @@ pub fn compute_series_and_related_opts(
     for sl in series_slug_order {
         let idxs = series_indices.remove(sl) ?? []
         idxs.sort_by { ai, bi => cmp_series_pages(pages[ai], pages[bi]) }
-        let links: Vec<marrow.router.PageLink> = Vec.with_capacity(idxs.len())
+        let links: Vec<rubric.router.PageLink> = Vec.with_capacity(idxs.len())
         for idx in idxs {
             links.push(make_page_link(pages[idx]))
         }
@@ -504,7 +504,7 @@ pub fn compute_series_and_related_opts(
         if !pages[i].is_html || pages[i].is_section_index || pages[i].source_path.starts_with("<taxonomy:") {
             continue
         }
-        let iso = marrow.util.format_iso_date(pages[i].date)
+        let iso = rubric.util.format_iso_date(pages[i].date)
         ranked.push((i, move iso))
     }
 
@@ -514,16 +514,16 @@ pub fn compute_series_and_related_opts(
     }
 
     ranked.sort_by { a, b =>
-        let ord = marrow.util.cmp_str(b.1, a.1)
+        let ord = rubric.util.cmp_str(b.1, a.1)
         if ord != .Equal {
             ord
         } else {
-            marrow.util.cmp_str(pages[a.0].url_path, pages[b.0].url_path)
+            rubric.util.cmp_str(pages[a.0].url_path, pages[b.0].url_path)
         }
     }
 
     // Build integer-indexed inverted term index and per-section top-(limit+1) lists.
-    let page_links: Vec<marrow.router.PageLink> = Vec.with_capacity(m)
+    let page_links: Vec<rubric.router.PageLink> = Vec.with_capacity(m)
     let term_to_id: Map<str, u64> = Map.new()
     let postings: Vec<Vec<u64>> = []
     let page_term_ids: Vec<Vec<u64>> = Vec.with_capacity(m)
@@ -560,7 +560,7 @@ pub fn compute_series_and_related_opts(
         if !pages[pi].tags.is_empty() || has_extra_tax {
             let seen_t: Set<str> = Set.new()
             for t in pages[pi].tags {
-                let sl = marrow.util.slugify_heading(t)
+                let sl = rubric.util.slugify_heading(t)
                 if !sl.is_empty() && !seen_t.contains(sl) {
                     seen_t.insert(sl.clone())
                     let tid: u64 = match term_to_id.lookup(sl) {
@@ -577,8 +577,8 @@ pub fn compute_series_and_related_opts(
                 }
             }
             for tname in extra_tax_names {
-                for t in marrow.router.extract_taxonomy_terms(pages[pi], tname) {
-                    let sl = "$tname:${marrow.util.slugify_heading(t)}"
+                for t in rubric.router.extract_taxonomy_terms(pages[pi], tname) {
+                    let sl = "$tname:${rubric.util.slugify_heading(t)}"
                     if !seen_t.contains(sl) {
                         seen_t.insert(sl.clone())
                         let tid: u64 = match term_to_id.lookup(sl) {
@@ -667,7 +667,7 @@ pub fn compute_series_and_related_opts(
         }
 
         if !top.is_empty() {
-            let rel_links: Vec<marrow.router.PageLink> = Vec.with_capacity(top.len())
+            let rel_links: Vec<rubric.router.PageLink> = Vec.with_capacity(top.len())
             for k in 0u64..top.len() {
                 rel_links.push(page_links[top[k].1].clone())
             }

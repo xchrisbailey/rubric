@@ -1,4 +1,4 @@
-namespace marrow.template
+namespace rubric.template
 
 pub struct TemplateError {
     pub source: str

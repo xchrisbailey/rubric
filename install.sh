@@ -1,30 +1,30 @@
 #!/bin/sh
 set -eu
 
-# Marrow installer
+# Rubric installer
 #
-# Installs the latest (or pinned) Marrow release binary, adds it to PATH,
+# Installs the latest (or pinned) Rubric release binary, adds it to PATH,
 # and configures shell completions for zsh, bash, or fish.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/xchrisbailey/marrow/main/install.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/xchrisbailey/rubric/main/install.sh | sh
 #   sh install.sh [options]
 
-REPO="${MARROW_REPO:-xchrisbailey/marrow}"
-API_URL="${MARROW_API_URL:-https://api.github.com}"
-REQ_VERSION="${MARROW_VERSION:-latest}"
-MARROW_HOME="${MARROW_HOME:-$HOME/.marrow}"
-INSTALL_DIR="${MARROW_INSTALL_DIR:-$MARROW_HOME/bin}"
-COMPLETIONS_DIR="$MARROW_HOME/completions"
-NO_MODIFY_PATH="${MARROW_NO_MODIFY_PATH:-0}"
-NO_COMPLETIONS="${MARROW_NO_COMPLETIONS:-0}"
-SHELL_OVERRIDE="${MARROW_SHELL:-}"
-LOCAL_ARCHIVE="${MARROW_LOCAL_ARCHIVE:-}"
-LOCAL_CHECKSUMS="${MARROW_LOCAL_CHECKSUMS:-}"
-TOKEN="${MARROW_GITHUB_TOKEN:-${GITHUB_TOKEN:-${GH_TOKEN:-}}}"
+REPO="${RUBRIC_REPO:-xchrisbailey/rubric}"
+API_URL="${RUBRIC_API_URL:-https://api.github.com}"
+REQ_VERSION="${RUBRIC_VERSION:-latest}"
+RUBRIC_HOME="${RUBRIC_HOME:-$HOME/.rubric}"
+INSTALL_DIR="${RUBRIC_INSTALL_DIR:-$RUBRIC_HOME/bin}"
+COMPLETIONS_DIR="$RUBRIC_HOME/completions"
+NO_MODIFY_PATH="${RUBRIC_NO_MODIFY_PATH:-0}"
+NO_COMPLETIONS="${RUBRIC_NO_COMPLETIONS:-0}"
+SHELL_OVERRIDE="${RUBRIC_SHELL:-}"
+LOCAL_ARCHIVE="${RUBRIC_LOCAL_ARCHIVE:-}"
+LOCAL_CHECKSUMS="${RUBRIC_LOCAL_CHECKSUMS:-}"
+TOKEN="${RUBRIC_GITHUB_TOKEN:-${GITHUB_TOKEN:-${GH_TOKEN:-}}}"
 
-MARKER_BEGIN="# >>> marrow initialize >>>"
-MARKER_END="# <<< marrow initialize <<<"
+MARKER_BEGIN="# >>> rubric initialize >>>"
+MARKER_END="# <<< rubric initialize <<<"
 
 usage() {
     cat <<'EOF'
@@ -32,21 +32,21 @@ Usage: install.sh [options]
 
 Options:
   --version <ver>       Install a specific version (e.g. v0.3.0 or 0.3.0; default: latest)
-  --dir <path>          Install binary into <path> (default: ~/.marrow/bin)
+  --dir <path>          Install binary into <path> (default: ~/.rubric/bin)
   --shell <name>        Override shell detection (zsh, bash, fish, sh)
   --no-modify-path      Do not edit shell profile files to update PATH
   --no-completions      Do not install or configure shell completions
   -h, --help            Show this help message
 
 Environment variables:
-  MARROW_HOME           Base Marrow directory (default: ~/.marrow)
-  MARROW_INSTALL_DIR    Binary install directory (default: $MARROW_HOME/bin)
-  MARROW_VERSION        Version to install (default: latest)
-  MARROW_SHELL          Override detected shell name
-  MARROW_NO_MODIFY_PATH Set to 1 to skip PATH configuration
-  MARROW_NO_COMPLETIONS Set to 1 to skip shell completions
-  MARROW_REPO           GitHub repository (default: xchrisbailey/marrow)
-  GITHUB_TOKEN          GitHub token for private repositories (also GH_TOKEN, MARROW_GITHUB_TOKEN)
+  RUBRIC_HOME           Base Rubric directory (default: ~/.rubric)
+  RUBRIC_INSTALL_DIR    Binary install directory (default: $RUBRIC_HOME/bin)
+  RUBRIC_VERSION        Version to install (default: latest)
+  RUBRIC_SHELL          Override detected shell name
+  RUBRIC_NO_MODIFY_PATH Set to 1 to skip PATH configuration
+  RUBRIC_NO_COMPLETIONS Set to 1 to skip shell completions
+  RUBRIC_REPO           GitHub repository (default: xchrisbailey/rubric)
+  GITHUB_TOKEN          GitHub token for private repositories (also GH_TOKEN, RUBRIC_GITHUB_TOKEN)
 EOF
 }
 
@@ -153,23 +153,23 @@ fetch_url() {
 
     if command -v curl >/dev/null 2>&1; then
         if [ -n "$auth_token" ] && [ -n "$accept" ]; then
-            curl -fsSL -H "Authorization: Bearer $auth_token" -H "Accept: $accept" -H "User-Agent: marrow-installer" -o "$out_file" "$url"
+            curl -fsSL -H "Authorization: Bearer $auth_token" -H "Accept: $accept" -H "User-Agent: rubric-installer" -o "$out_file" "$url"
         elif [ -n "$auth_token" ]; then
-            curl -fsSL -H "Authorization: Bearer $auth_token" -H "User-Agent: marrow-installer" -o "$out_file" "$url"
+            curl -fsSL -H "Authorization: Bearer $auth_token" -H "User-Agent: rubric-installer" -o "$out_file" "$url"
         elif [ -n "$accept" ]; then
-            curl -fsSL -H "Accept: $accept" -H "User-Agent: marrow-installer" -o "$out_file" "$url"
+            curl -fsSL -H "Accept: $accept" -H "User-Agent: rubric-installer" -o "$out_file" "$url"
         else
-            curl -fsSL -H "User-Agent: marrow-installer" -o "$out_file" "$url"
+            curl -fsSL -H "User-Agent: rubric-installer" -o "$out_file" "$url"
         fi
     elif command -v wget >/dev/null 2>&1; then
         if [ -n "$auth_token" ] && [ -n "$accept" ]; then
-            wget -qO "$out_file" --header="Authorization: Bearer $auth_token" --header="Accept: $accept" --header="User-Agent: marrow-installer" "$url"
+            wget -qO "$out_file" --header="Authorization: Bearer $auth_token" --header="Accept: $accept" --header="User-Agent: rubric-installer" "$url"
         elif [ -n "$auth_token" ]; then
-            wget -qO "$out_file" --header="Authorization: Bearer $auth_token" --header="User-Agent: marrow-installer" "$url"
+            wget -qO "$out_file" --header="Authorization: Bearer $auth_token" --header="User-Agent: rubric-installer" "$url"
         elif [ -n "$accept" ]; then
-            wget -qO "$out_file" --header="Accept: $accept" --header="User-Agent: marrow-installer" "$url"
+            wget -qO "$out_file" --header="Accept: $accept" --header="User-Agent: rubric-installer" "$url"
         else
-            wget -qO "$out_file" --header="User-Agent: marrow-installer" "$url"
+            wget -qO "$out_file" --header="User-Agent: rubric-installer" "$url"
         fi
     else
         err "neither curl nor wget is installed"
@@ -367,11 +367,11 @@ quote_sh_double() {
     printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g; s/\$/\\$/g; s/`/\\`/g'
 }
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/marrow-install.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/rubric-install.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
 TARGET="$(detect_target)"
-ARCHIVE_FILE="$TMP_DIR/marrow.tar.gz"
+ARCHIVE_FILE="$TMP_DIR/rubric.tar.gz"
 CHECKSUMS_FILE="$TMP_DIR/checksums.txt"
 INSTALLED_VERSION=""
 
@@ -395,7 +395,7 @@ else
     fi
 
     RELEASE_JSON="$TMP_DIR/release.json"
-    say "Fetching Marrow release metadata from ${REPO}..."
+    say "Fetching Rubric release metadata from ${REPO}..."
     if ! fetch_url "$RELEASE_URL" "$RELEASE_JSON" "application/vnd.github+json" "$TOKEN" 2>"$TMP_DIR/fetch.err"; then
         if [ -z "$TOKEN" ] && command -v gh >/dev/null 2>&1; then
             GH_FALLBACK_TOKEN="$(gh auth token 2>/dev/null || true)"
@@ -416,7 +416,7 @@ else
         err "could not determine release tag from GitHub API response"
     fi
     VERSION="${TAG_NAME#v}"
-    ARCHIVE_NAME="marrow-${VERSION}-${TARGET}.tar.gz"
+    ARCHIVE_NAME="rubric-${VERSION}-${TARGET}.tar.gz"
 
     if [ -n "$TOKEN" ]; then
         ARCHIVE_URL="$(parse_asset_url "$RELEASE_JSON" "$ARCHIVE_NAME" "api")"
@@ -447,18 +447,18 @@ fi
 EXTRACT_DIR="$TMP_DIR/extract"
 mkdir -p "$EXTRACT_DIR"
 tar -xzf "$ARCHIVE_FILE" -C "$EXTRACT_DIR"
-[ -f "$EXTRACT_DIR/marrow" ] || err "archive did not contain 'marrow' binary"
-chmod 755 "$EXTRACT_DIR/marrow"
+[ -f "$EXTRACT_DIR/rubric" ] || err "archive did not contain 'rubric' binary"
+chmod 755 "$EXTRACT_DIR/rubric"
 
 mkdir -p "$INSTALL_DIR"
-TMP_BIN="$INSTALL_DIR/.marrow.tmp.$$"
-cp "$EXTRACT_DIR/marrow" "$TMP_BIN"
+TMP_BIN="$INSTALL_DIR/.rubric.tmp.$$"
+cp "$EXTRACT_DIR/rubric" "$TMP_BIN"
 chmod 755 "$TMP_BIN"
-mv -f "$TMP_BIN" "$INSTALL_DIR/marrow"
+mv -f "$TMP_BIN" "$INSTALL_DIR/rubric"
 
-BIN_PATH="$INSTALL_DIR/marrow"
+BIN_PATH="$INSTALL_DIR/rubric"
 INSTALLED_VERSION="$("$BIN_PATH" --version 2>/dev/null | tr -d '\r\n' || printf 'unknown')"
-say "Installed marrow ${INSTALLED_VERSION} to ${BIN_PATH}"
+say "Installed rubric ${INSTALLED_VERSION} to ${BIN_PATH}"
 
 SHELL_NAME="$(detect_shell_name)"
 RELOAD_HINT=""
@@ -477,7 +477,7 @@ if [ "$MODIFY_PATH" -eq 1 ] || [ "$INSTALL_COMPLETIONS" -eq 1 ]; then
             fi
             if [ "$INSTALL_COMPLETIONS" -eq 1 ]; then
                 mkdir -p "$COMPLETIONS_DIR"
-                COMPLETION_PATH="$COMPLETIONS_DIR/_marrow"
+                COMPLETION_PATH="$COMPLETIONS_DIR/_rubric"
                 "$BIN_PATH" completions zsh > "$COMPLETION_PATH"
                 COMP_LINES="fpath=(\"${COMPLETIONS_DIR_ESC}\" \$fpath)
 autoload -Uz compinit && compinit"
@@ -500,9 +500,9 @@ ${COMP_LINES}"
             fi
             if [ "$INSTALL_COMPLETIONS" -eq 1 ]; then
                 mkdir -p "$COMPLETIONS_DIR"
-                COMPLETION_PATH="$COMPLETIONS_DIR/marrow.bash"
+                COMPLETION_PATH="$COMPLETIONS_DIR/rubric.bash"
                 "$BIN_PATH" completions bash > "$COMPLETION_PATH"
-                COMP_LINE="[ -f \"${COMPLETIONS_DIR_ESC}/marrow.bash\" ] && . \"${COMPLETIONS_DIR_ESC}/marrow.bash\""
+                COMP_LINE="[ -f \"${COMPLETIONS_DIR_ESC}/rubric.bash\" ] && . \"${COMPLETIONS_DIR_ESC}/rubric.bash\""
                 if [ -n "$BLOCK" ]; then
                     BLOCK="${BLOCK}
 ${COMP_LINE}"
@@ -518,11 +518,11 @@ ${COMP_LINE}"
             FISH_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fish"
             if [ "$INSTALL_COMPLETIONS" -eq 1 ]; then
                 mkdir -p "$FISH_CONFIG_DIR/completions"
-                COMPLETION_PATH="$FISH_CONFIG_DIR/completions/marrow.fish"
+                COMPLETION_PATH="$FISH_CONFIG_DIR/completions/rubric.fish"
                 "$BIN_PATH" completions fish > "$COMPLETION_PATH"
             fi
             if [ "$MODIFY_PATH" -eq 1 ]; then
-                FISH_CONF_FILE="$FISH_CONFIG_DIR/conf.d/marrow.fish"
+                FISH_CONF_FILE="$FISH_CONFIG_DIR/conf.d/rubric.fish"
                 upsert_rc_block "$FISH_CONF_FILE" "fish_add_path -g \"${INSTALL_DIR_ESC}\""
                 RC_MODIFIED="$FISH_CONF_FILE"
                 RELOAD_HINT="source \"$FISH_CONF_FILE\""
@@ -536,7 +536,7 @@ ${COMP_LINE}"
                 RELOAD_HINT=". \"$RC_FILE\""
             fi
             if [ "$INSTALL_COMPLETIONS" -eq 1 ]; then
-                say "Completions: run 'marrow completions bash|zsh|fish' to generate completions for your shell."
+                say "Completions: run 'rubric completions bash|zsh|fish' to generate completions for your shell."
             fi
             ;;
     esac

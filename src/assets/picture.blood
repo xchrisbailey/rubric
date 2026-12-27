@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 pub fn parse_widths_attr(raw: str) -> Vec<u32> {
     let out: Vec<u32> = []
@@ -41,7 +41,7 @@ priv fn build_srcset(variants: [ImageVariant], fmt: str) -> str {
     b.to_str() ?? ""
 }
 
-priv fn find_attr(attrs: [marrow.directives.Attr], name: str) -> Option<str> {
+priv fn find_attr(attrs: [rubric.directives.Attr], name: str) -> Option<str> {
     for a in attrs {
         if a.name == name {
             return .Some(a.value.clone())
@@ -50,14 +50,14 @@ priv fn find_attr(attrs: [marrow.directives.Attr], name: str) -> Option<str> {
     .None
 }
 
-pub fn render_picture_html(proc: ProcessedImage, attrs: [marrow.directives.Attr]) -> str {
+pub fn render_picture_html(proc: ProcessedImage, attrs: [rubric.directives.Attr]) -> str {
     let sizes = find_attr(attrs, "sizes") ?? ""
     let alt = find_attr(attrs, "alt") ?? ""
     let loading = find_attr(attrs, "loading") ?? "lazy"
     let decoding = find_attr(attrs, "decoding") ?? "async"
     let fetchpriority = find_attr(attrs, "fetchpriority") ?? ""
     let cls = find_attr(attrs, "class") ?? ""
-    let placeholder = marrow.util.ascii_lower((find_attr(attrs, "placeholder") ?? "").trim())
+    let placeholder = rubric.util.ascii_lower((find_attr(attrs, "placeholder") ?? "").trim())
     let extra_style = find_attr(attrs, "style") ?? ""
 
     let ph_style = if placeholder == "blur" && !proc.lqip_grid.is_empty() {
@@ -129,7 +129,7 @@ pub fn render_picture_html(proc: ProcessedImage, attrs: [marrow.directives.Attr]
             out.push_str("\"")
             if !sizes.is_empty() {
                 out.push_str(" sizes=\"")
-                marrow.util.html_escape_into(sizes, mut out)
+                rubric.util.html_escape_into(sizes, mut out)
                 out.push_str("\"")
             }
             out.push_str(" />")
@@ -155,31 +155,31 @@ pub fn render_picture_html(proc: ProcessedImage, attrs: [marrow.directives.Attr]
     }
     if !sizes.is_empty() {
         out.push_str(" sizes=\"")
-        marrow.util.html_escape_into(sizes, mut out)
+        rubric.util.html_escape_into(sizes, mut out)
         out.push_str("\"")
     }
     out.push_str(" alt=\"")
-    marrow.util.html_escape_into(alt, mut out)
+    rubric.util.html_escape_into(alt, mut out)
     out.push_str("\"")
     if !cls.is_empty() {
         out.push_str(" class=\"")
-        marrow.util.html_escape_into(cls, mut out)
+        rubric.util.html_escape_into(cls, mut out)
         out.push_str("\"")
     }
     if !combined_style.is_empty() {
         out.push_str(" style=\"")
-        marrow.util.html_escape_into(combined_style, mut out)
+        rubric.util.html_escape_into(combined_style, mut out)
         out.push_str("\"")
     }
     if !fetchpriority.is_empty() {
         out.push_str(" fetchpriority=\"")
-        marrow.util.html_escape_into(fetchpriority, mut out)
+        rubric.util.html_escape_into(fetchpriority, mut out)
         out.push_str("\"")
     }
     out.push_str(" loading=\"")
-    marrow.util.html_escape_into(loading, mut out)
+    rubric.util.html_escape_into(loading, mut out)
     out.push_str("\" decoding=\"")
-    marrow.util.html_escape_into(decoding, mut out)
+    rubric.util.html_escape_into(decoding, mut out)
     out.push_str("\" width=\"")
     out.push_u64(proc.orig_width.to_u64())
     out.push_str("\" height=\"")

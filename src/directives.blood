@@ -1,4 +1,4 @@
-namespace marrow.directives
+namespace rubric.directives
 
 pub struct Attr {
     pub name: str
@@ -25,7 +25,7 @@ pub struct DirectiveError {
 }
 
 pub fn DirectiveError.format(e: DirectiveError) -> str {
-    "directive <marrow:${e.tag}> error: ${e.message}"
+    "directive <rubric:${e.tag}> error: ${e.message}"
 }
 
 priv fn is_name_char(b: u8) -> bool {
@@ -46,10 +46,10 @@ priv fn skip_ws(s: str, from: u64) -> u64 {
     i
 }
 
-/// Parses `<marrow:KIND attr="val" ... />` starting at `start` (which points at `<`).
+/// Parses `<rubric:KIND attr="val" ... />` starting at `start` (which points at `<`).
 /// Returns `(Directive, end_pos_after_gt)` or `.None` if malformed.
-priv fn parse_marrow_tag(html: str, start: u64) -> Option<(Directive, u64)> {
-    let prefix = "<marrow:"
+priv fn parse_rubric_tag(html: str, start: u64) -> Option<(Directive, u64)> {
+    let prefix = "<rubric:"
     let n = html.len()
     if start + prefix.len() > n {
         return .None
@@ -125,7 +125,7 @@ priv fn parse_marrow_tag(html: str, start: u64) -> Option<(Directive, u64)> {
     .None
 }
 
-/// Expands all `<marrow:... />` directives in `html` using the supplied callback.
+/// Expands all `<rubric:... />` directives in `html` using the supplied callback.
 pub fn expand(html: str, on_directive: |Directive| -> str fails E) -> str fails E {
     let out = std.bytes.Bytes.with_capacity(html.len())
     let n = html.len()
@@ -133,7 +133,7 @@ pub fn expand(html: str, on_directive: |Directive| -> str fails E) -> str fails 
 
     while pos < n {
         let found_opt: Option<u64> = try {
-            .Some(html.find_from("<marrow:", pos)?)
+            .Some(html.find_from("<rubric:", pos)?)
         } catch {
             std.NotFound { .. } => .None
         }
@@ -146,14 +146,14 @@ pub fn expand(html: str, on_directive: |Directive| -> str fails E) -> str fails 
             let seg: view str = html[pos..at]
             out.push_str(seg)
         }
-        match parse_marrow_tag(html, at) {
+        match parse_rubric_tag(html, at) {
             .Some((dir, end_pos)) => {
                 let rep = on_directive(dir)?
                 out.push_str(rep)
                 pos = end_pos
             }
             .None => {
-                out.push_str("<marrow:")
+                out.push_str("<rubric:")
                 pos = at + 8u64
             }
         }

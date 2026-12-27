@@ -1,6 +1,6 @@
-namespace marrow.builder
+namespace rubric.builder
 
-pub const DEV_RELOAD_SCRIPT: str = "<script>(()=>{const es=new EventSource('/__marrow/events');let ov=null;const showErr=m=>{if(!ov){ov=document.createElement('div');ov.id='__marrow-err';ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(20,22,30,.94);color:#f7768e;font:14px/1.6 ui-monospace,monospace;padding:24px;overflow:auto;white-space:pre-wrap';document.body.appendChild(ov)}ov.textContent='Marrow build error:\\n\\n'+m};const stem=u=>{const p=u.split('?')[0];return p.replace(/\\.[0-9a-f]{8}\\.css$/i,'.css')};const swapCss=urls=>{const links=[...document.querySelectorAll('link[rel=\"stylesheet\"]')];let swapped=0;for(const u of urls){const s=stem(u);for(const old of links){const href=old.getAttribute('href')||'';if(stem(href)===s){const next=old.cloneNode(true);next.setAttribute('href',u+(u.includes('?')?'&':'?')+'t='+Date.now());next.onload=()=>old.remove();old.parentNode.insertBefore(next,old.nextSibling);swapped++;break}}}return swapped>0};es.addEventListener('reload',e=>{if(ov){ov.remove();ov=null}try{const d=JSON.parse(e.data||'{}');if(d.kind==='css'&&Array.isArray(d.urls)&&d.urls.length>0&&swapCss(d.urls))return}catch{}location.reload()});es.addEventListener('error',e=>{if(e.data){try{showErr(JSON.parse(e.data).message)}catch{showErr(e.data)}}});})();</script>"
+pub const DEV_RELOAD_SCRIPT: str = "<script>(()=>{const es=new EventSource('/__rubric/events');let ov=null;const showErr=m=>{if(!ov){ov=document.createElement('div');ov.id='__rubric-err';ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(20,22,30,.94);color:#f7768e;font:14px/1.6 ui-monospace,monospace;padding:24px;overflow:auto;white-space:pre-wrap';document.body.appendChild(ov)}ov.textContent='Rubric build error:\\n\\n'+m};const stem=u=>{const p=u.split('?')[0];return p.replace(/\\.[0-9a-f]{8}\\.css$/i,'.css')};const swapCss=urls=>{const links=[...document.querySelectorAll('link[rel=\"stylesheet\"]')];let swapped=0;for(const u of urls){const s=stem(u);for(const old of links){const href=old.getAttribute('href')||'';if(stem(href)===s){const next=old.cloneNode(true);next.setAttribute('href',u+(u.includes('?')?'&':'?')+'t='+Date.now());next.onload=()=>old.remove();old.parentNode.insertBefore(next,old.nextSibling);swapped++;break}}}return swapped>0};es.addEventListener('reload',e=>{if(ov){ov.remove();ov=null}try{const d=JSON.parse(e.data||'{}');if(d.kind==='css'&&Array.isArray(d.urls)&&d.urls.length>0&&swapCss(d.urls))return}catch{}location.reload()});es.addEventListener('error',e=>{if(e.data){try{showErr(JSON.parse(e.data).message)}catch{showErr(e.data)}}});})();</script>"
 
 pub fn inject_dev_reload(html: str) -> str {
     let idx_opt: Option<u64> = try {
@@ -33,7 +33,7 @@ priv fn parse_formats_attr(raw: str) -> Vec<str> {
 struct PageRenderWork {
     page_idx: u64
     body_hash: str
-    cached_md: Option<marrow.markdown.MarkdownResult>
+    cached_md: Option<rubric.markdown.MarkdownResult>
 }
 
 struct PageWriteCtx {
@@ -43,7 +43,7 @@ struct PageWriteCtx {
     dev_mode: bool
     live_reload: bool
     search_enabled: bool
-    prev_records_by_url: Map<str, marrow.graph.PageRecord>
+    prev_records_by_url: Map<str, rubric.graph.PageRecord>
 }
 
 struct PendingWrite {
@@ -60,7 +60,7 @@ struct PendingWrite {
 
 struct PendingWriteOut {
     slot_idx: u64
-    record: Option<marrow.graph.PageRecord>
+    record: Option<rubric.graph.PageRecord>
     search_url: str
     search_html: str
     err: Option<BuildError>
@@ -70,12 +70,12 @@ struct RenderedPageOut {
     page_idx: u64
     body_hash: str
     html: str
-    md_to_cache: Option<marrow.markdown.MarkdownResult>
+    md_to_cache: Option<rubric.markdown.MarkdownResult>
     checked_layouts: Vec<str>
     used_partials: Vec<str>
     used_data_keys: Vec<str>
     used_collections: bool
-    written_record: Option<marrow.graph.PageRecord>
+    written_record: Option<rubric.graph.PageRecord>
     err: Option<BuildError>
 }
 
@@ -83,16 +83,16 @@ const PAR_PAGE_THRESHOLD: u64 = 16u64
 
 priv fn precreate_parent_dirs(
     out_dir: str,
-    pages: [marrow.router.PageEntry],
+    pages: [rubric.router.PageEntry],
     work_items: [PageRenderWork],
 ) needs { std.sys.Fs } fails { BuildError } {
     let seen: Set<str> = Set.new()
     for w in work_items {
-        let dir = marrow.util.dirname_of(pages[w.page_idx].out_rel)
+        let dir = rubric.util.dirname_of(pages[w.page_idx].out_rel)
         if dir.is_empty() {
             continue
         }
-        let gp = marrow.util.dirname_of(dir)
+        let gp = rubric.util.dirname_of(dir)
         if gp.is_empty() || seen.contains(gp) {
             continue
         }
@@ -107,7 +107,7 @@ priv fn precreate_parent_dirs(
 }
 
 priv fn finalize_and_write_page(
-    page: marrow.router.PageEntry,
+    page: rubric.router.PageEntry,
     write_ctx: PageWriteCtx,
     move html: str,
     move body_hash: str,
@@ -116,16 +116,16 @@ priv fn finalize_and_write_page(
     move used_data_keys: Vec<str>,
     used_collections: bool,
     move asset_deps: Vec<str>,
-) -> (marrow.graph.PageRecord, str) needs { std.sys.Fs } fails { BuildError } {
+) -> (rubric.graph.PageRecord, str) needs { std.sys.Fs } fails { BuildError } {
     let final_html = move html
     if write_ctx.minify && page.is_html {
-        final_html = marrow.emit.minify_html(final_html)
+        final_html = rubric.emit.minify_html(final_html)
     }
     if write_ctx.dev_mode && write_ctx.live_reload && page.is_html {
         final_html = inject_dev_reload(final_html)
     }
     let keep_search = write_ctx.search_enabled && page.is_html
-    let out_hash = marrow.util.hash_str_hex8(final_html)
+    let out_hash = rubric.util.hash_str_hex8(final_html)
 
     // Skip rewriting unchanged output file when content hash matches previous manifest & file exists
     let full_out = std.path.join(write_ctx.out_dir, page.out_rel)
@@ -144,16 +144,16 @@ priv fn finalize_and_write_page(
         .None => false
     }
     if !skip_write {
-        let parent = marrow.util.dirname_of(full_out)
+        let parent = rubric.util.dirname_of(full_out)
         if !parent.is_empty() && parent != write_ctx.out_dir {
             try {
-                marrow.util.ensure_leaf_dir(parent)?
+                rubric.util.ensure_leaf_dir(parent)?
             } catch {
                 std.sys.IoError { .. } => fail BuildError { stage: "write", message: "failed to create output directory '$parent'" }
             }
         }
         try {
-            marrow.util.write_fast_str(full_out, final_html)?
+            rubric.util.write_fast_str(full_out, final_html)?
         } catch {
             std.sys.IoError { .. } => fail BuildError { stage: "write", message: "failed to write output file '$full_out'" }
         }
@@ -162,9 +162,9 @@ priv fn finalize_and_write_page(
     let fm_hash = if !page.frontmatter_hash.is_empty() {
         page.frontmatter_hash.clone()
     } else {
-        marrow.util.hash_str_hex8(page.raw_frontmatter)
+        rubric.util.hash_str_hex8(page.raw_frontmatter)
     }
-    let rec = marrow.graph.PageRecord {
+    let rec = rubric.graph.PageRecord {
         source_path: page.source_path.clone(),
         out_rel: page.out_rel.clone(),
         url_path: page.url_path.clone(),
@@ -199,8 +199,8 @@ priv fn normalize_bundle_rel(raw: str) -> Option<str> {
 }
 
 /// Rewrites relative `<img src="./diagram.png" ... />` and `href="./file.pdf"` / `src="./icon.svg"`
-/// inside a leaf page bundle into `<marrow:image>` / `<marrow:asset>` directives targeting `@content/<bundle_dir>/<rel>`.
-priv fn rewrite_bundle_html(html: str, page: marrow.router.PageEntry) -> str {
+/// inside a leaf page bundle into `<rubric:image>` / `<rubric:asset>` directives targeting `@content/<bundle_dir>/<rel>`.
+priv fn rewrite_bundle_html(html: str, page: rubric.router.PageEntry) -> str {
     if page.bundle_assets.is_empty() || page.bundle_dir.is_empty() {
         return html.clone()
     }
@@ -240,13 +240,13 @@ priv fn rewrite_bundle_html(html: str, page: marrow.router.PageEntry) -> str {
 
         if tag_s.starts_with("<img ") {
             let replaced = false
-            if marrow.util.extract_html_attr(tag_s, "src") is .Some(raw_src) {
+            if rubric.util.extract_html_attr(tag_s, "src") is .Some(raw_src) {
                 if normalize_bundle_rel(raw_src) is .Some(rel) {
                     if img_set.contains(rel) {
-                        let alt = marrow.util.extract_html_attr(tag_s, "alt") ?? ""
-                        let title = marrow.util.extract_html_attr(tag_s, "title") ?? ""
-                        let cls = marrow.util.extract_html_attr(tag_s, "class") ?? ""
-                        out.push_str("<marrow:image src=\"@content/")
+                        let alt = rubric.util.extract_html_attr(tag_s, "alt") ?? ""
+                        let title = rubric.util.extract_html_attr(tag_s, "title") ?? ""
+                        let cls = rubric.util.extract_html_attr(tag_s, "class") ?? ""
+                        out.push_str("<rubric:image src=\"@content/")
                         out.push_str(page.bundle_dir)
                         out.push_byte('/')
                         out.push_str(rel)
@@ -267,9 +267,9 @@ priv fn rewrite_bundle_html(html: str, page: marrow.router.PageEntry) -> str {
                         replaced = true
                     } else if other_set.contains(rel) {
                         let target_attr = "src=\"$raw_src\""
-                        let repl_attr = "src=\"<marrow:asset src=&quot;@content/${page.bundle_dir}/$rel&quot; />\""
+                        let repl_attr = "src=\"<rubric:asset src=&quot;@content/${page.bundle_dir}/$rel&quot; />\""
                         let _ = repl_attr
-                        let direct = tag_s.replace(target_attr, "src=\"<marrow:asset src=\"@content/${page.bundle_dir}/$rel\" />\"")
+                        let direct = tag_s.replace(target_attr, "src=\"<rubric:asset src=\"@content/${page.bundle_dir}/$rel\" />\"")
                         out.push_str(direct)
                         replaced = true
                     }
@@ -280,11 +280,11 @@ priv fn rewrite_bundle_html(html: str, page: marrow.router.PageEntry) -> str {
             }
         } else if tag_s.starts_with("<a ") {
             let replaced = false
-            if marrow.util.extract_html_attr(tag_s, "href") is .Some(raw_href) {
+            if rubric.util.extract_html_attr(tag_s, "href") is .Some(raw_href) {
                 if normalize_bundle_rel(raw_href) is .Some(rel) {
                     if other_set.contains(rel) {
                         let target_attr = "href=\"$raw_href\""
-                        let direct = tag_s.replace(target_attr, "href=\"<marrow:asset src=\"@content/${page.bundle_dir}/$rel\" />\"")
+                        let direct = tag_s.replace(target_attr, "href=\"<rubric:asset src=\"@content/${page.bundle_dir}/$rel\" />\"")
                         out.push_str(direct)
                         replaced = true
                     }
@@ -303,11 +303,11 @@ priv fn rewrite_bundle_html(html: str, page: marrow.router.PageEntry) -> str {
 }
 
 priv fn render_page_pure(
-    page: marrow.router.PageEntry,
+    page: rubric.router.PageEntry,
     work: PageRenderWork,
-    shared_globals: marrow.value.Value,
-    tpl_store: marrow.layouts.TemplateStore,
-    md_opts: marrow.markdown.MarkdownOptions,
+    shared_globals: rubric.value.Value,
+    tpl_store: rubric.layouts.TemplateStore,
+    md_opts: rubric.markdown.MarkdownOptions,
     write_ctx: PageWriteCtx,
 ) -> RenderedPageOut needs { std.sys.Fs } {
     let used_partials: Vec<str> = []
@@ -319,25 +319,25 @@ priv fn render_page_pure(
     }
     let used_collections = page.source_path.starts_with("<taxonomy:") || page.extra_globals.get_view("$$paginator") is .Some(_)
 
-    let locals = marrow.template.PageLocals {
-        page: marrow.router.page_to_value(page, ""),
+    let locals = rubric.template.PageLocals {
+        page: rubric.router.page_to_value(page, ""),
         page_content: "",
         has_page_content: false,
-        section: marrow.value.from_list([]),
+        section: rubric.value.from_list([]),
         section_name: page.section.clone(),
         extra: page.extra_globals.clone(),
     }
 
-    let md_to_cache: Option<marrow.markdown.MarkdownResult> = .None
-    let page_blocks: Vec<marrow.template.BlockEntry> = []
+    let md_to_cache: Option<rubric.markdown.MarkdownResult> = .None
+    let page_blocks: Vec<rubric.template.BlockEntry> = []
 
     let body_res: Result<str, BuildError> = match page.kind {
         .Markdown => match work.cached_md {
             .Some(cached) => .Ok(cached.html.clone())
             .None => {
                 if page.body.contains("{{<") {
-                    let sc_res: Result<marrow.markdown.ShortcodeExpansion, BuildError> = try {
-                        .Ok(marrow.markdown.expand_shortcodes(
+                    let sc_res: Result<rubric.markdown.ShortcodeExpansion, BuildError> = try {
+                        .Ok(rubric.markdown.expand_shortcodes(
                             page.body,
                             page.rel_path,
                             shared_globals,
@@ -358,43 +358,43 @@ priv fn render_page_pure(
                             for dk in exp.used_data_keys {
                                 push_unique(mut used_data_keys, mut used_data_seen, dk)
                             }
-                            let md_res = marrow.markdown.render_full(exp.markdown, md_opts)
+                            let md_res = rubric.markdown.render_full(exp.markdown, md_opts)
                             let final_md_html = if exp.slots.is_empty() {
                                 move md_res.html
                             } else {
-                                marrow.markdown.restore_shortcode_slots(md_res.html, exp.slots.view_of())
+                                rubric.markdown.restore_shortcode_slots(md_res.html, exp.slots.view_of())
                             }
-                            locals.page.set("toc", marrow.markdown.toc_to_value(md_res.toc.view_of()))
-                            locals.page.set("word_count", marrow.value.from_int(md_res.word_count.to_i64()))
-                            locals.page.set("reading_time", marrow.value.from_int(md_res.reading_time.to_i64()))
-                            locals.page.set("excerpt", marrow.value.from_str(md_res.excerpt.clone()))
+                            locals.page.set("toc", rubric.markdown.toc_to_value(md_res.toc.view_of()))
+                            locals.page.set("word_count", rubric.value.from_int(md_res.word_count.to_i64()))
+                            locals.page.set("reading_time", rubric.value.from_int(md_res.reading_time.to_i64()))
+                            locals.page.set("excerpt", rubric.value.from_str(md_res.excerpt.clone()))
                             if page.summary.is_empty() {
-                                locals.page.set("summary", marrow.value.from_str(md_res.excerpt.clone()))
-                                locals.page.set("description", marrow.value.from_str(md_res.excerpt.clone()))
+                                locals.page.set("summary", rubric.value.from_str(md_res.excerpt.clone()))
+                                locals.page.set("description", rubric.value.from_str(md_res.excerpt.clone()))
                             }
                             .Ok(move final_md_html)
                         }
                         .Err(be) => .Err(move be)
                     }
                 } else {
-                    let cacheable = marrow.markdown.should_disk_cache(page.body, md_opts)
-                    let cached_opt: Option<marrow.markdown.MarkdownResult> = if cacheable && !write_ctx.cache_dir.is_empty() {
-                        marrow.markdown.load_md_cache(write_ctx.cache_dir, work.body_hash, md_opts)
+                    let cacheable = rubric.markdown.should_disk_cache(page.body, md_opts)
+                    let cached_opt: Option<rubric.markdown.MarkdownResult> = if cacheable && !write_ctx.cache_dir.is_empty() {
+                        rubric.markdown.load_md_cache(write_ctx.cache_dir, work.body_hash, md_opts)
                     } else {
                         .None
                     }
                     let from_cache = cached_opt.is_some()
                     let md_res = match move cached_opt {
                         .Some(c) => move c
-                        .None => marrow.markdown.render_full(page.body, md_opts)
+                        .None => rubric.markdown.render_full(page.body, md_opts)
                     }
-                    locals.page.set("toc", marrow.markdown.toc_to_value(md_res.toc.view_of()))
-                    locals.page.set("word_count", marrow.value.from_int(md_res.word_count.to_i64()))
-                    locals.page.set("reading_time", marrow.value.from_int(md_res.reading_time.to_i64()))
-                    locals.page.set("excerpt", marrow.value.from_str(md_res.excerpt.clone()))
+                    locals.page.set("toc", rubric.markdown.toc_to_value(md_res.toc.view_of()))
+                    locals.page.set("word_count", rubric.value.from_int(md_res.word_count.to_i64()))
+                    locals.page.set("reading_time", rubric.value.from_int(md_res.reading_time.to_i64()))
+                    locals.page.set("excerpt", rubric.value.from_str(md_res.excerpt.clone()))
                     if page.summary.is_empty() {
-                        locals.page.set("summary", marrow.value.from_str(md_res.excerpt.clone()))
-                        locals.page.set("description", marrow.value.from_str(md_res.excerpt.clone()))
+                        locals.page.set("summary", rubric.value.from_str(md_res.excerpt.clone()))
+                        locals.page.set("description", rubric.value.from_str(md_res.excerpt.clone()))
                     }
                     let html_str = md_res.html.clone()
                     if cacheable && !from_cache {
@@ -407,12 +407,12 @@ priv fn render_page_pure(
         .Html => .Ok(page.body.clone())
         .Template => try {
             let nodes = try {
-                marrow.template.parse_template(page.body, page.rel_path)?
+                rubric.template.parse_template(page.body, page.rel_path)?
             } catch {
                 te => fail BuildError { stage: "template", message: te.format() }
             }
             let res = try {
-                marrow.template.render_parsed(
+                rubric.template.render_parsed(
                     nodes.view_of(),
                     page.rel_path,
                     shared_globals,
@@ -455,14 +455,14 @@ priv fn render_page_pure(
         }
     }
 
-    let layout_res = marrow.layouts.resolve_chain(page, tpl_store.layouts)
+    let layout_res = rubric.layouts.resolve_chain(page, tpl_store.layouts)
     let current_html = move rendered_body
     for lkey in layout_res.chain {
         locals.page_content = move current_html
         locals.has_page_content = true
-        let lres: Result<marrow.template.RenderOutput, BuildError> = match tpl_store.parsed_layouts.get_view(lkey) {
+        let lres: Result<rubric.template.RenderOutput, BuildError> = match tpl_store.parsed_layouts.get_view(lkey) {
             .Some(lnodes) => try {
-                .Ok(marrow.template.render_parsed_with_blocks(
+                .Ok(rubric.template.render_parsed_with_blocks(
                     lnodes.view_of(),
                     "layouts/$lkey.hbs",
                     shared_globals,
@@ -474,9 +474,9 @@ priv fn render_page_pure(
             } catch {
                 te => .Err(BuildError { stage: "layout", message: te.format() })
             }
-            .None => .Ok(marrow.template.RenderOutput {
+            .None => .Ok(rubric.template.RenderOutput {
                 html: locals.page_content.clone(),
-                stats: marrow.template.RenderStats {
+                stats: rubric.template.RenderStats {
                     used_partials: [],
                     used_collections: false,
                     used_data_keys: [],
@@ -512,10 +512,10 @@ priv fn render_page_pure(
         current_html = move lout.html
     }
 
-    // Fast path: pages with no <marrow:*> directives, no bundle assets, and not needing search indexing
+    // Fast path: pages with no <rubric:*> directives, no bundle assets, and not needing search indexing
     // are minified, hashed, and written immediately inside the parallel worker so HTML strings don't accumulate in RAM.
-    if !current_html.contains("<marrow:") && page.bundle_assets.is_empty() && !(write_ctx.search_enabled && page.is_html) {
-        let write_res: Result<(marrow.graph.PageRecord, str), BuildError> = try {
+    if !current_html.contains("<rubric:") && page.bundle_assets.is_empty() && !(write_ctx.search_enabled && page.is_html) {
+        let write_res: Result<(rubric.graph.PageRecord, str), BuildError> = try {
             .Ok(finalize_and_write_page(
                 page,
                 write_ctx,
@@ -575,14 +575,14 @@ priv fn render_page_pure(
 priv fn precollect_page_directives(
     rendered_pages: [RenderedPageOut],
     mut script_srcs: Vec<str>,
-    mut img_reqs: Vec<marrow.assets.ImageRequest>,
+    mut img_reqs: Vec<rubric.assets.ImageRequest>,
 ) {
     let seen_scripts: Set<str> = Set.new()
     for rp in rendered_pages {
-        if rp.written_record.is_some() || !rp.html.contains("<marrow:") {
+        if rp.written_record.is_some() || !rp.html.contains("<rubric:") {
             continue
         }
-        let _ = marrow.directives.expand(rp.html) { d =>
+        let _ = rubric.directives.expand(rp.html) { d =>
             if d.kind == "script" {
                 if d.get_attr("src") is .Some(src) {
                     if !src.is_empty() && !seen_scripts.contains(src) {
@@ -594,7 +594,7 @@ priv fn precollect_page_directives(
                 if d.get_attr("src") is .Some(src) {
                     if !src.is_empty() {
                         let widths = match d.get_attr("widths") {
-                            .Some(w) => marrow.assets.parse_widths_attr(w)
+                            .Some(w) => rubric.assets.parse_widths_attr(w)
                             .None => []
                         }
                         let formats = match d.get_attr("formats") {
@@ -605,7 +605,7 @@ priv fn precollect_page_directives(
                             .Some(ph) => !ph.trim().is_empty() && ph.trim() != "none"
                             .None => false
                         }
-                        img_reqs.push(marrow.assets.ImageRequest {
+                        img_reqs.push(rubric.assets.ImageRequest {
                             src_rel: move src,
                             widths_override: move widths,
                             formats_override: move formats,
@@ -621,25 +621,25 @@ priv fn precollect_page_directives(
 
 priv fn resolve_page_directives(
     html: str,
-    cfg: marrow.config.Config,
-    page: marrow.router.PageEntry,
-    shared_globals: marrow.value.Value,
-    parsed_partials: Map<str, Vec<marrow.template.Node>>,
-    mut reg: marrow.assets.AssetRegistry,
+    cfg: rubric.config.Config,
+    page: rubric.router.PageEntry,
+    shared_globals: rubric.value.Value,
+    parsed_partials: Map<str, Vec<rubric.template.Node>>,
+    mut reg: rubric.assets.AssetRegistry,
     mut asset_deps: Vec<str>,
     mut asset_deps_seen: Set<str>,
 ) -> str needs { std.sys.Fs, std.sys.Process, std.tasks.Tasks } fails { BuildError } {
     try {
-        marrow.directives.expand(html) { d =>
+        rubric.directives.expand(html) { d =>
             if d.kind == "asset" {
                 let src = d.get_attr("src") ?? ""
                 if src.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "asset", message: "missing 'src' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "asset", message: "missing 'src' attribute" }
                 }
                 let emitted = try {
-                    marrow.assets.emit_static_asset(mut reg, src)?
+                    rubric.assets.emit_static_asset(mut reg, src)?
                 } catch {
-                    ae => fail marrow.directives.DirectiveError { tag: "asset", message: ae.format() }
+                    ae => fail rubric.directives.DirectiveError { tag: "asset", message: ae.format() }
                 }
                 for dep in emitted.deps {
                     push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
@@ -648,26 +648,26 @@ priv fn resolve_page_directives(
             } else if d.kind == "inline" {
                 let src = d.get_attr("src") ?? ""
                 if src.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "inline", message: "missing 'src' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "inline", message: "missing 'src' attribute" }
                 }
                 let (content, abs_dep) = try {
-                    marrow.assets.read_inline_asset(reg, src)?
+                    rubric.assets.read_inline_asset(reg, src)?
                 } catch {
-                    ae => fail marrow.directives.DirectiveError { tag: "inline", message: ae.format() }
+                    ae => fail rubric.directives.DirectiveError { tag: "inline", message: ae.format() }
                 }
                 push_unique(mut asset_deps, mut asset_deps_seen, abs_dep)
                 move content
             } else if d.kind == "style" {
                 let src = d.get_attr("src") ?? ""
                 if src.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "style", message: "missing 'src' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "style", message: "missing 'src' attribute" }
                 }
                 let is_inline = (d.get_attr("inline") ?? "") == "true"
                 if is_inline {
                     let (css_text, deps) = try {
-                        marrow.assets.bundle_css_inline(mut reg, src)?
+                        rubric.assets.bundle_css_inline(mut reg, src)?
                     } catch {
-                        ae => fail marrow.directives.DirectiveError { tag: "style", message: ae.format() }
+                        ae => fail rubric.directives.DirectiveError { tag: "style", message: ae.format() }
                     }
                     for dep in deps {
                         push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
@@ -675,9 +675,9 @@ priv fn resolve_page_directives(
                     "<style>$css_text</style>"
                 } else {
                     let emitted = try {
-                        marrow.assets.bundle_css(mut reg, src)?
+                        rubric.assets.bundle_css(mut reg, src)?
                     } catch {
-                        ae => fail marrow.directives.DirectiveError { tag: "style", message: ae.format() }
+                        ae => fail rubric.directives.DirectiveError { tag: "style", message: ae.format() }
                     }
                     for dep in emitted.deps {
                         push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
@@ -687,12 +687,12 @@ priv fn resolve_page_directives(
             } else if d.kind == "script" {
                 let src = d.get_attr("src") ?? ""
                 if src.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "script", message: "missing 'src' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "script", message: "missing 'src' attribute" }
                 }
                 let emitted = try {
-                    marrow.assets.bundle_js(mut reg, src)?
+                    rubric.assets.bundle_js(mut reg, src)?
                 } catch {
-                    ae => fail marrow.directives.DirectiveError { tag: "script", message: ae.format() }
+                    ae => fail rubric.directives.DirectiveError { tag: "script", message: ae.format() }
                 }
                 for dep in emitted.deps {
                     push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
@@ -706,10 +706,10 @@ priv fn resolve_page_directives(
             } else if d.kind == "image" {
                 let src = d.get_attr("src") ?? ""
                 if src.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "image", message: "missing 'src' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "image", message: "missing 'src' attribute" }
                 }
                 let widths = match d.get_attr("widths") {
-                    .Some(w) => marrow.assets.parse_widths_attr(w)
+                    .Some(w) => rubric.assets.parse_widths_attr(w)
                     .None => []
                 }
                 let formats = match d.get_attr("formats") {
@@ -721,41 +721,41 @@ priv fn resolve_page_directives(
                     .None => false
                 }
                 let proc = try {
-                    marrow.assets.process_image_with_opts(mut reg, src, widths, formats, needs_ph)?
+                    rubric.assets.process_image_with_opts(mut reg, src, widths, formats, needs_ph)?
                 } catch {
-                    ae => fail marrow.directives.DirectiveError { tag: "image", message: ae.format() }
+                    ae => fail rubric.directives.DirectiveError { tag: "image", message: ae.format() }
                 }
                 for dep in proc.deps {
                     push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
                 }
-                marrow.assets.render_picture_html(proc, d.attrs.view_of())
+                rubric.assets.render_picture_html(proc, d.attrs.view_of())
             } else if d.kind == "feed-link" {
                 let path = d.get_attr("path") ?? ""
                 if path.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "feed-link", message: "missing 'path' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "feed-link", message: "missing 'path' attribute" }
                 }
-                marrow.emit.feed_link_html(cfg, path)
+                rubric.emit.feed_link_html(cfg, path)
             } else if d.kind == "search" {
-                marrow.emit.render_search_widget_html(cfg, d.attrs.view_of())
+                rubric.emit.render_search_widget_html(cfg, d.attrs.view_of())
             } else if d.kind == "seo" {
-                marrow.emit.render_seo_html(cfg, page, d.attrs.view_of())
+                rubric.emit.render_seo_html(cfg, page, d.attrs.view_of())
             } else if d.kind == "og-image" {
                 let tpl = match d.get_attr("template") {
                     .Some(t) => move t
                     .None => d.get_attr("src") ?? ""
                 }
                 if tpl.is_empty() {
-                    fail marrow.directives.DirectiveError { tag: "og-image", message: "missing 'template' attribute" }
+                    fail rubric.directives.DirectiveError { tag: "og-image", message: "missing 'template' attribute" }
                 }
-                let locals = marrow.template.PageLocals {
-                    page: marrow.router.page_to_value(page, ""),
+                let locals = rubric.template.PageLocals {
+                    page: rubric.router.page_to_value(page, ""),
                     page_content: "",
                     has_page_content: false,
-                    section: marrow.value.from_list([]),
+                    section: rubric.value.from_list([]),
                     extra: page.extra_globals.clone(),
                 }
                 let og = try {
-                    marrow.assets.generate_og_image(
+                    rubric.assets.generate_og_image(
                         mut reg,
                         cfg.site.url,
                         tpl,
@@ -765,7 +765,7 @@ priv fn resolve_page_directives(
                         parsed_partials,
                     )?
                 } catch {
-                    ae => fail marrow.directives.DirectiveError { tag: "og-image", message: ae.format() }
+                    ae => fail rubric.directives.DirectiveError { tag: "og-image", message: ae.format() }
                 }
                 for dep in og.deps {
                     push_unique(mut asset_deps, mut asset_deps_seen, dep.clone())
@@ -776,15 +776,15 @@ priv fn resolve_page_directives(
                 } else if mode == "rel" {
                     og.url
                 } else if mode == "img" {
-                    let alt_esc = marrow.util.html_escape(d.get_attr("alt") ?? page.title)
-                    let u_esc = marrow.util.html_escape(og.url)
+                    let alt_esc = rubric.util.html_escape(d.get_attr("alt") ?? page.title)
+                    let u_esc = rubric.util.html_escape(og.url)
                     "<img src=\"$u_esc\" width=\"${og.width}\" height=\"${og.height}\" alt=\"$alt_esc\" />"
                 } else {
-                    let u_esc = marrow.util.html_escape(og.abs_url)
+                    let u_esc = rubric.util.html_escape(og.abs_url)
                     "<meta property=\"og:image\" content=\"$u_esc\" />"
                 }
             } else {
-                fail marrow.directives.DirectiveError { tag: d.kind.clone(), message: "unknown directive '<marrow:${d.kind}>'" }
+                fail rubric.directives.DirectiveError { tag: d.kind.clone(), message: "unknown directive '<rubric:${d.kind}>'" }
             }
         }?
     } catch {

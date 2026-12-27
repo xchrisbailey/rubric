@@ -1,7 +1,7 @@
-namespace marrow.data
+namespace rubric.data
 
 pub struct DataResult {
-    pub root: marrow.value.Value
+    pub root: rubric.value.Value
     pub files: Vec<str>
 }
 
@@ -21,7 +21,7 @@ priv fn should_skip_name(name: str) -> bool {
     name.is_empty() || name.starts_with(".") || name.starts_with("_")
 }
 
-priv fn load_dir_rec(dir: str, mut files: Vec<str>) -> marrow.value.Value needs { std.sys.Fs } fails { DataError } {
+priv fn load_dir_rec(dir: str, mut files: Vec<str>) -> rubric.value.Value needs { std.sys.Fs } fails { DataError } {
     let raw_entries = try {
         std.sys.Fs.list(dir)?
     } catch {
@@ -39,17 +39,17 @@ priv fn load_dir_rec(dir: str, mut files: Vec<str>) -> marrow.value.Value needs 
         is_dirs.insert(ent.name.clone(), is_d)
         names.push(ent.name.clone())
     }
-    names.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    names.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
-    let out_entries: Vec<marrow.value.Entry> = []
+    let out_entries: Vec<rubric.value.Entry> = []
     for name in names {
         let full = std.path.join(dir, name)
         let is_d = is_dirs.lookup(name) ?? false
         if is_d {
             let child = load_dir_rec(full, mut files)?
-            marrow.value.entries_set(mut out_entries, name.clone(), move child)
+            rubric.value.entries_set(mut out_entries, name.clone(), move child)
         } else {
-            let (stem, ext) = marrow.util.split_ext(name)
+            let (stem, ext) = rubric.util.split_ext(name)
             if ext == "json" || ext == "yaml" || ext == "yml" || ext == "toml" {
                 let text = try {
                     std.sys.Fs.read_text(full)?
@@ -59,22 +59,22 @@ priv fn load_dir_rec(dir: str, mut files: Vec<str>) -> marrow.value.Value needs 
                 }
                 let parsed = try {
                     if ext == "json" {
-                        marrow.value.parse_json(text)?
+                        rubric.value.parse_json(text)?
                     } else if ext == "toml" {
-                        marrow.value.parse_toml(text)?
+                        rubric.value.parse_toml(text)?
                     } else {
-                        marrow.value.parse_yaml(text)?
+                        rubric.value.parse_yaml(text)?
                     }
                 } catch {
-                    marrow.value.ParseError { message, .. } => fail .ParseFailed { path: full.clone(), message: move message }
+                    rubric.value.ParseError { message, .. } => fail .ParseFailed { path: full.clone(), message: move message }
                 }
                 files.push(move full)
-                marrow.value.entries_set(mut out_entries, move stem, move parsed)
+                rubric.value.entries_set(mut out_entries, move stem, move parsed)
             }
         }
     }
 
-    marrow.value.from_obj(move out_entries)
+    rubric.value.from_obj(move out_entries)
 }
 
 pub fn load_dir(root: str) -> DataResult needs { std.sys.Fs } fails { DataError } {
@@ -85,7 +85,7 @@ pub fn load_dir(root: str) -> DataResult needs { std.sys.Fs } fails { DataError 
         std.sys.IoError { .. } => false
     }
     if !exists {
-        return DataResult { root: marrow.value.empty_obj(), files: [] }
+        return DataResult { root: rubric.value.empty_obj(), files: [] }
     }
     let files: Vec<str> = []
     let val = load_dir_rec(data_dir, mut files)?

@@ -68,12 +68,12 @@ jobs:
           echo "$(dirname "$blood_bin")" >> "$GITHUB_PATH"
           "$blood_bin" --version
 
-      - name: Build Marrow binary
+      - name: Build Rubric binary
         shell: bash
         run: |
           set -euo pipefail
           blood pkg fetch
-          blood build --release -o marrow
+          blood build --release -o rubric
 
       - name: Configure site URL and base_path for Pages
         shell: bash
@@ -87,10 +87,10 @@ jobs:
           from pathlib import Path
 
           base_path = (os.environ.get("PAGES_BASE_PATH") or "").rstrip("/")
-          origin = (os.environ.get("PAGES_ORIGIN") or "https://marrow.dev").rstrip("/")
+          origin = (os.environ.get("PAGES_ORIGIN") or "https://rubric.dev").rstrip("/")
           site_url = f"{origin}{base_path}/"
 
-          cfg_path = Path("site/marrow.toml")
+          cfg_path = Path("site/rubric.toml")
           text = cfg_path.read_text(encoding="utf-8")
 
           # Set top-level base_path
@@ -113,8 +113,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./marrow build -r site --clean --minify --strict --stats
-          ./marrow check -r site --strict
+          ./rubric build -r site --clean --minify --strict --stats
+          ./rubric check -r site --strict
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

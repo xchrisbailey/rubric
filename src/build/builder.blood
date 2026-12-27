@@ -1,4 +1,4 @@
-namespace marrow.builder
+namespace rubric.builder
 
 @derive(Copy)
 pub struct StageTimings {
@@ -64,7 +64,7 @@ pub struct BuildReport {
     pub stages: StageTimings = StageTimings {}
     pub total_output_bytes: u64 = 0u64
     pub largest_outputs: Vec<OutputSizeEntry> = []
-    pub manifest: marrow.graph.BuildManifest
+    pub manifest: rubric.graph.BuildManifest
 }
 
 pub struct BuildError {
@@ -78,7 +78,7 @@ pub fn BuildError.format(e: BuildError) -> str {
 
 
 priv fn compute_config_hash(root: str, opts: BuildOptions) -> str needs { std.sys.Fs } {
-    let cfg_path = std.path.join(root, "marrow.toml")
+    let cfg_path = std.path.join(root, "rubric.toml")
     let raw_opt: Option<str> = try {
         if std.sys.Fs.exists(cfg_path)? {
             .Some(std.sys.Fs.read_text(cfg_path)?)
@@ -103,7 +103,7 @@ priv fn compute_config_hash(root: str, opts: BuildOptions) -> str needs { std.sy
         .None => "-"
     }
     let dev_s = if opts.dev_mode { "dev" } else { "prod" }
-    marrow.util.hash_str_hex8("$raw|$min_s|$dr_s|$cp_s|$dev_s|${opts.out_dir_override}")
+    rubric.util.hash_str_hex8("$raw|$min_s|$dr_s|$cp_s|$dev_s|${opts.out_dir_override}")
 }
 
 priv fn push_unique(mut list: Vec<str>, mut seen: Set<str>, item: str) {
@@ -128,7 +128,7 @@ priv fn remove_stale_output(out_dir: str, rel: str) -> bool needs { std.sys.Fs }
     } catch {
         std.sys.IoError { .. } => false
     }
-    let cur_dir_rel = marrow.util.dirname_of(rel)
+    let cur_dir_rel = rubric.util.dirname_of(rel)
     while !cur_dir_rel.is_empty() && cur_dir_rel != "." && !cur_dir_rel.starts_with("/") && !cur_dir_rel.contains("..") {
         let dir_full = std.path.join(out_dir, cur_dir_rel)
         let is_empty = try {
@@ -149,7 +149,7 @@ priv fn remove_stale_output(out_dir: str, rel: str) -> bool needs { std.sys.Fs }
         if !dir_removed {
             break
         }
-        cur_dir_rel = marrow.util.dirname_of(cur_dir_rel)
+        cur_dir_rel = rubric.util.dirname_of(cur_dir_rel)
     }
     removed
 }
@@ -193,7 +193,7 @@ priv fn copy_static_rec(src_dir: str, out_dir: str, rel_prefix: str, mut outputs
                 std.sys.IoError { .. } => fail BuildError { stage: "static", message: "failed to read $src_full" }
             }
             try {
-                marrow.assets.write_output_bytes(out_dir, rel, bytes.view_of())?
+                rubric.assets.write_output_bytes(out_dir, rel, bytes.view_of())?
             } catch {
                 e => fail BuildError { stage: "static", message: e.format() }
             }
@@ -204,7 +204,7 @@ priv fn copy_static_rec(src_dir: str, out_dir: str, rel_prefix: str, mut outputs
 }
 
 
-priv fn mark_all_template_refs(mut refs: marrow.template.TemplateRefs) {
+priv fn mark_all_template_refs(mut refs: rubric.template.TemplateRefs) {
     refs.uses_pages = true
     refs.uses_sections = true
     refs.uses_tags = true
@@ -214,8 +214,8 @@ priv fn mark_all_template_refs(mut refs: marrow.template.TemplateRefs) {
     refs.uses_term_pages_on_list = true
 }
 
-priv fn scan_raw_template_refs(src: str, mut refs: marrow.template.TemplateRefs) {
-    if src.contains("<marrow:og-image") {
+priv fn scan_raw_template_refs(src: str, mut refs: rubric.template.TemplateRefs) {
+    if src.contains("<rubric:og-image") {
         mark_all_template_refs(mut refs)
         return
     }
@@ -243,23 +243,23 @@ priv fn scan_raw_template_refs(src: str, mut refs: marrow.template.TemplateRefs)
 }
 
 priv fn analyze_site_template_refs(
-    tpl_store: marrow.layouts.TemplateStore,
-    pages: [marrow.router.PageEntry],
-) -> marrow.template.TemplateRefs {
-    let refs = marrow.template.TemplateRefs {}
+    tpl_store: rubric.layouts.TemplateStore,
+    pages: [rubric.router.PageEntry],
+) -> rubric.template.TemplateRefs {
+    let refs = rubric.template.TemplateRefs {}
     for k in tpl_store.parsed_layouts.keys_view() {
         if tpl_store.parsed_layouts.get_view(k) is .Some(nodes) {
-            marrow.template.scan_nodes_refs(nodes.view_of(), mut refs)
+            rubric.template.scan_nodes_refs(nodes.view_of(), mut refs)
         }
     }
     for k in tpl_store.parsed_partials.keys_view() {
         if tpl_store.parsed_partials.get_view(k) is .Some(nodes) {
-            marrow.template.scan_nodes_refs(nodes.view_of(), mut refs)
+            rubric.template.scan_nodes_refs(nodes.view_of(), mut refs)
         }
     }
     for k in tpl_store.layouts.keys_view() {
         if tpl_store.layouts.get_view(k) is .Some(src) {
-            if src.contains("<marrow:og-image") {
+            if src.contains("<rubric:og-image") {
                 mark_all_template_refs(mut refs)
                 return refs
             }
@@ -267,7 +267,7 @@ priv fn analyze_site_template_refs(
     }
     for k in tpl_store.partials.keys_view() {
         if tpl_store.partials.get_view(k) is .Some(src) {
-            if src.contains("<marrow:og-image") {
+            if src.contains("<rubric:og-image") {
                 mark_all_template_refs(mut refs)
                 return refs
             }
@@ -285,7 +285,7 @@ priv fn analyze_site_template_refs(
 
 priv fn run_build_core(
     opts: BuildOptions,
-    move prev_manifest: Option<marrow.graph.BuildManifest>,
+    move prev_manifest: Option<rubric.graph.BuildManifest>,
     changed_paths: [str],
 ) -> BuildReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
     let timer = std.time.Timer.start()
@@ -294,7 +294,7 @@ priv fn run_build_core(
     // 1. Load and apply CLI overrides to config
     let t_cfg = std.time.Timer.start()
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail BuildError { stage: "config", message: e.format() }
     }
@@ -331,23 +331,23 @@ priv fn run_build_core(
     }
 
     let cfg_hash = compute_config_hash(opts.root, opts)
-    let today = marrow.util.today_utc_iso(opts.today_override)
+    let today = rubric.util.today_utc_iso(opts.today_override)
     stages.config_ms = t_cfg.elapsed_ms()
 
     // 2. Load data, routes, layouts & partials
     let t_disc = std.time.Timer.start()
     let data_res = try {
-        marrow.data.load_dir(opts.root)?
+        rubric.data.load_dir(opts.root)?
     } catch {
         e => fail BuildError { stage: "data", message: e.format() }
     }
     let routes = try {
-        marrow.router.discover_with_i18n(opts.root, cfg.site.url, include_drafts, cfg.i18n)?
+        rubric.router.discover_with_i18n(opts.root, cfg.site.url, include_drafts, cfg.i18n)?
     } catch {
         e => fail BuildError { stage: "router", message: e.format() }
     }
     let tpl_store = try {
-        marrow.layouts.load_store(opts.root)?
+        rubric.layouts.load_store(opts.root)?
     } catch {
         e => fail BuildError { stage: "layouts", message: e.format() }
     }
@@ -364,12 +364,12 @@ priv fn run_build_core(
         routes.pages = expand_data_routes(move routes.pages, data_res.root, cfg.site.url, tpl_store.parsed_partials)?
     }
     try {
-        marrow.router.validate_frontmatter_schemas(routes.pages.view_of(), cfg)?
+        rubric.router.validate_frontmatter_schemas(routes.pages.view_of(), cfg)?
     } catch {
         e => fail BuildError { stage: "schema", message: e.format() }
     }
     if has_from_data {
-        marrow.router.compute_section_neighbors(mut routes.pages)
+        rubric.router.compute_section_neighbors(mut routes.pages)
     }
 
     // 3. Analyze template references & taxonomies early so single-pass builds can fuse MD + template + write
@@ -386,7 +386,7 @@ priv fn run_build_core(
         || cfg.search_enabled
         || has_paginated_pages(routes.pages.view_of(), cfg)
 
-    let md_opts = marrow.markdown.MarkdownOptions {
+    let md_opts = rubric.markdown.MarkdownOptions {
         heading_ids: cfg.heading_ids,
         unsafe_html: cfg.unsafe_html,
         highlight: cfg.highlight,
@@ -394,9 +394,9 @@ priv fn run_build_core(
         math: cfg.math,
         anchor_links: cfg.anchor_links,
     }
-    let reg = marrow.assets.new_registry(opts.root, cfg)
+    let reg = rubric.assets.new_registry(opts.root, cfg)
 
-    let pre_md_by_url: Map<str, marrow.markdown.MarkdownResult> = Map.new()
+    let pre_md_by_url: Map<str, rubric.markdown.MarkdownResult> = Map.new()
     if needs_pre_md {
         let md_miss_indices: Vec<u64> = []
         let md_miss_should_cache: Vec<bool> = []
@@ -406,17 +406,17 @@ priv fn run_build_core(
                 continue
             }
             if routes.pages[i].body.contains("{{<") {
-                let wc = marrow.markdown.count_words_plain(routes.pages[i].body)
+                let wc = rubric.markdown.count_words_plain(routes.pages[i].body)
                 routes.pages[i].word_count = wc
-                routes.pages[i].reading_time = marrow.markdown.reading_time_minutes(wc)
+                routes.pages[i].reading_time = rubric.markdown.reading_time_minutes(wc)
                 continue
             }
             if routes.pages[i].body_hash.is_empty() {
-                routes.pages[i].body_hash = marrow.util.hash_str_hex8(routes.pages[i].body)
+                routes.pages[i].body_hash = rubric.util.hash_str_hex8(routes.pages[i].body)
             }
-            let cacheable = marrow.markdown.should_disk_cache(routes.pages[i].body, md_opts)
+            let cacheable = rubric.markdown.should_disk_cache(routes.pages[i].body, md_opts)
             if cacheable {
-                match marrow.markdown.load_md_cache(reg.cache_dir, routes.pages[i].body_hash, md_opts) {
+                match rubric.markdown.load_md_cache(reg.cache_dir, routes.pages[i].body_hash, md_opts) {
                     .Some(cached) => {
                         routes.pages[i].toc = cached.toc.clone()
                         routes.pages[i].word_count = cached.word_count
@@ -436,14 +436,14 @@ priv fn run_build_core(
         }
 
         if !md_miss_indices.is_empty() {
-            let md_outs: Vec<marrow.markdown.MarkdownResult> = if md_miss_indices.len() >= 4u64 {
+            let md_outs: Vec<rubric.markdown.MarkdownResult> = if md_miss_indices.len() >= 4u64 {
                 std.tasks.par_map(md_miss_indices.view_of()) { p_idx =>
-                    marrow.markdown.render_full(routes.pages[p_idx].body, md_opts)
+                    rubric.markdown.render_full(routes.pages[p_idx].body, md_opts)
                 }
             } else {
-                let seq: Vec<marrow.markdown.MarkdownResult> = Vec.with_capacity(md_miss_indices.len())
+                let seq: Vec<rubric.markdown.MarkdownResult> = Vec.with_capacity(md_miss_indices.len())
                 for p_idx in md_miss_indices {
-                    seq.push(marrow.markdown.render_full(routes.pages[p_idx].body, md_opts))
+                    seq.push(rubric.markdown.render_full(routes.pages[p_idx].body, md_opts))
                 }
                 move seq
             }
@@ -451,7 +451,7 @@ priv fn run_build_core(
             for res in move md_outs {
                 let p_idx = md_miss_indices[mi]
                 if md_miss_should_cache[mi] {
-                    marrow.markdown.save_md_cache(reg.cache_dir, routes.pages[p_idx].body_hash, md_opts, res)
+                    rubric.markdown.save_md_cache(reg.cache_dir, routes.pages[p_idx].body_hash, md_opts, res)
                 }
                 mi += 1u64
                 routes.pages[p_idx].toc = res.toc.clone()
@@ -469,7 +469,7 @@ priv fn run_build_core(
     // 3b. Compute series & (demand-driven) related content, index-based taxonomy pages, and pagination
     stages.markdown_ms = t_md.elapsed_ms()
     let t_col = std.time.Timer.start()
-    marrow.router.compute_series_and_related_opts(mut routes.pages, cfg, tpl_refs.uses_related)
+    rubric.router.compute_series_and_related_opts(mut routes.pages, cfg, tpl_refs.uses_related)
     append_taxonomy_pages_with_refs(mut routes.pages, cfg, tpl_store, tpl_refs)
     routes.pages = expand_paginated_pages(move routes.pages, cfg)
 
@@ -478,8 +478,8 @@ priv fn run_build_core(
     let dirty_urls: Set<str> = Set.new()
     let rebuild_feeds = true
     let css_only = false
-    let prev_records_by_url: Map<str, marrow.graph.PageRecord> = Map.new()
-    let prev_page_records: Vec<marrow.graph.PageRecord> = []
+    let prev_records_by_url: Map<str, rubric.graph.PageRecord> = Map.new()
+    let prev_page_records: Vec<rubric.graph.PageRecord> = []
     let prev_outputs: Vec<str> = []
 
     if !opts.clean {
@@ -489,7 +489,7 @@ priv fn run_build_core(
                 for r in pm.pages {
                     prev_records_by_url.insert(r.url_path.clone(), r.clone())
                 }
-                let plan = marrow.graph.plan_incremental(pm, changed_paths, routes.pages.view_of(), opts.root, cfg_hash)
+                let plan = rubric.graph.plan_incremental(pm, changed_paths, routes.pages.view_of(), opts.root, cfg_hash)
                 if !plan.full_rebuild {
                     use_incremental = true
                     dirty_urls = move plan.dirty_urls
@@ -507,20 +507,20 @@ priv fn run_build_core(
     }
 
     // 4. Build shared template globals ONCE (demand-driven so unreferenced collections cost 0 allocations)
-    let col_demand = marrow.router.CollectionDemand {
+    let col_demand = rubric.router.CollectionDemand {
         pages: tpl_refs.uses_pages,
         sections: tpl_refs.uses_sections,
         tags: tpl_refs.uses_tags,
         taxonomies: tpl_refs.uses_taxonomies,
     }
-    let collections = marrow.router.build_collection_values_demand(routes.pages.view_of(), active_tax_cfgs.view_of(), col_demand)
+    let collections = rubric.router.build_collection_values_demand(routes.pages.view_of(), active_tax_cfgs.view_of(), col_demand)
     let site_val = cfg.site_value()
-    let build_val = marrow.value.empty_obj()
-    build_val.set("date", marrow.value.from_str(today.clone()))
-    build_val.set("dev", marrow.value.from_bool(opts.dev_mode))
-    build_val.set("minify", marrow.value.from_bool(cfg.minify))
+    let build_val = rubric.value.empty_obj()
+    build_val.set("date", rubric.value.from_str(today.clone()))
+    build_val.set("dev", rubric.value.from_bool(opts.dev_mode))
+    build_val.set("minify", rubric.value.from_bool(cfg.minify))
 
-    let shared_globals = marrow.value.empty_obj()
+    let shared_globals = rubric.value.empty_obj()
     shared_globals.set("$$site", move site_val)
     shared_globals.set("$$pages", move collections.pages)
     shared_globals.set("$$sections", move collections.sections)
@@ -529,7 +529,7 @@ priv fn run_build_core(
     shared_globals.set("$$data", move data_res.root)
     shared_globals.set("$$build", move build_val)
     if cfg.i18n.enabled {
-        shared_globals.set("$$i18n_default_lang", marrow.value.from_str(cfg.i18n.default_lang.clone()))
+        shared_globals.set("$$i18n_default_lang", rubric.value.from_str(cfg.i18n.default_lang.clone()))
     }
 
     // 5. Prepare page render work (skipping unchanged incremental pages)
@@ -537,7 +537,7 @@ priv fn run_build_core(
     let t_rw = std.time.Timer.start()
     let pages_rendered = 0u64
     let pages_skipped = 0u64
-    let ordered_slots: Vec<Option<marrow.graph.PageRecord>> = []
+    let ordered_slots: Vec<Option<rubric.graph.PageRecord>> = []
     let work_items: Vec<PageRenderWork> = []
     let work_slots: Vec<u64> = []
     for p_idx in 0u64..routes.pages.len() {
@@ -560,9 +560,9 @@ priv fn run_build_core(
         let body_hash = if !page.body_hash.is_empty() {
             page.body_hash.clone()
         } else {
-            marrow.util.hash_str_hex8(page.body)
+            rubric.util.hash_str_hex8(page.body)
         }
-        let cached_md: Option<marrow.markdown.MarkdownResult> = pre_md_by_url.remove(page.url_path)
+        let cached_md: Option<rubric.markdown.MarkdownResult> = pre_md_by_url.remove(page.url_path)
         work_slots.push(ordered_slots.len())
         ordered_slots.push(.None)
         work_items.push(PageRenderWork {
@@ -606,26 +606,26 @@ priv fn run_build_core(
             fail be.clone()
         }
         if ro.md_to_cache is .Some(md_res) {
-            if marrow.markdown.should_disk_cache(routes.pages[ro.page_idx].body, md_opts) {
-                marrow.markdown.save_md_cache(reg.cache_dir, ro.body_hash, md_opts, md_res)
+            if rubric.markdown.should_disk_cache(routes.pages[ro.page_idx].body, md_opts) {
+                rubric.markdown.save_md_cache(reg.cache_dir, ro.body_hash, md_opts, md_res)
             }
         }
     }
 
     // Batch external TS/JS bundling and parallelize all image variants across pages
     let batch_scripts: Vec<str> = []
-    let batch_images: Vec<marrow.assets.ImageRequest> = []
+    let batch_images: Vec<rubric.assets.ImageRequest> = []
     precollect_page_directives(rendered_outs.view_of(), mut batch_scripts, mut batch_images)
     if batch_scripts.len() >= 2u64 {
         try {
-            marrow.assets.bundle_js_batch(mut reg, batch_scripts.view_of())?
+            rubric.assets.bundle_js_batch(mut reg, batch_scripts.view_of())?
         } catch {
             ae => fail BuildError { stage: "script", message: ae.format() }
         }
     }
     if !batch_images.is_empty() {
         try {
-            marrow.assets.process_images_batch(mut reg, batch_images.view_of())?
+            rubric.assets.process_images_batch(mut reg, batch_images.view_of())?
         } catch {
             ae => fail BuildError { stage: "image", message: ae.format() }
         }
@@ -651,7 +651,7 @@ priv fn run_build_core(
 
         // Emit co-located non-image bundle assets alongside the page and track bundle deps
         if !page.bundle_assets.is_empty() {
-            let page_out_dir = marrow.util.dirname_of(page.out_rel)
+            let page_out_dir = rubric.util.dirname_of(page.out_rel)
             for ba in page.bundle_assets {
                 push_unique(mut asset_deps, mut asset_deps_seen, ba.abs_path.clone())
                 if !ba.is_image {
@@ -666,7 +666,7 @@ priv fn run_build_core(
                         "$page_out_dir/${ba.rel_name}"
                     }
                     try {
-                        marrow.assets.write_output_bytes(out_dir, copy_rel, bytes.view_of())?
+                        rubric.assets.write_output_bytes(out_dir, copy_rel, bytes.view_of())?
                     } catch {
                         ae => fail BuildError { stage: "bundle", message: ae.format() }
                     }
@@ -675,7 +675,7 @@ priv fn run_build_core(
             }
         }
 
-        let resolved_html = if ro.html.contains("<marrow:") {
+        let resolved_html = if ro.html.contains("<rubric:") {
             resolve_page_directives(
                 ro.html,
                 cfg,
@@ -708,7 +708,7 @@ priv fn run_build_core(
         let write_outs: Vec<PendingWriteOut> = if pending_writes.len() >= PAR_PAGE_THRESHOLD {
             std.tasks.par_map(pending_writes.view_of()) { pw =>
                 let page = routes.pages[pw.page_idx]
-                let wr: Result<(marrow.graph.PageRecord, str), BuildError> = try {
+                let wr: Result<(rubric.graph.PageRecord, str), BuildError> = try {
                     .Ok(finalize_and_write_page(
                         page,
                         write_ctx,
@@ -747,7 +747,7 @@ priv fn run_build_core(
             let seq: Vec<PendingWriteOut> = Vec.with_capacity(pending_writes.len())
             for pw in move pending_writes {
                 let page = routes.pages[pw.page_idx]
-                let wr: Result<(marrow.graph.PageRecord, str), BuildError> = try {
+                let wr: Result<(rubric.graph.PageRecord, str), BuildError> = try {
                     .Ok(finalize_and_write_page(
                         page,
                         write_ctx,
@@ -800,7 +800,7 @@ priv fn run_build_core(
         }
     }
 
-    let new_records: Vec<marrow.graph.PageRecord> = Vec.with_capacity(ordered_slots.len())
+    let new_records: Vec<rubric.graph.PageRecord> = Vec.with_capacity(ordered_slots.len())
     for slot in move ordered_slots {
         if slot is .Some(rec) {
             new_records.push(move rec)
@@ -809,24 +809,24 @@ priv fn run_build_core(
 
     // 5b. Emit HTML redirect stubs (and optional _redirects) for frontmatter `aliases`
     try {
-        marrow.emit.emit_alias_redirects(routes.pages.view_of(), cfg, out_dir, mut reg)?
+        rubric.emit.emit_alias_redirects(routes.pages.view_of(), cfg, out_dir, mut reg)?
     } catch {
         ee => fail BuildError { stage: ee.stage, message: ee.message }
     }
 
     // 5c. Optional config-driven [sitemap], [robots], and [search] index
     try {
-        marrow.emit.emit_config_sitemap(routes.pages.view_of(), cfg, out_dir, mut reg)?
+        rubric.emit.emit_config_sitemap(routes.pages.view_of(), cfg, out_dir, mut reg)?
     } catch {
         ee => fail BuildError { stage: ee.stage, message: ee.message }
     }
     try {
-        marrow.emit.emit_config_robots(cfg, out_dir, mut reg)?
+        rubric.emit.emit_config_robots(cfg, out_dir, mut reg)?
     } catch {
         ee => fail BuildError { stage: ee.stage, message: ee.message }
     }
     try {
-        marrow.emit.emit_search_index(routes.pages.view_of(), search_html_by_url, cfg, out_dir, mut reg)?
+        rubric.emit.emit_search_index(routes.pages.view_of(), search_html_by_url, cfg, out_dir, mut reg)?
     } catch {
         ee => fail BuildError { stage: ee.stage, message: ee.message }
     }
@@ -843,10 +843,10 @@ priv fn run_build_core(
             feed.path.clone()
         }
         if !use_incremental || rebuild_feeds {
-            let xml = marrow.emit.generate_feed(cfg, feed, routes.pages.view_of(), today)
+            let xml = rubric.emit.generate_feed(cfg, feed, routes.pages.view_of(), today)
             let xml_raw: [u8] = xml
             try {
-                marrow.assets.write_output_bytes(out_dir, rel, xml_raw)?
+                rubric.assets.write_output_bytes(out_dir, rel, xml_raw)?
             } catch {
                 ae => fail BuildError { stage: "feeds", message: ae.format() }
             }
@@ -866,7 +866,7 @@ priv fn run_build_core(
     // 7b. Optional pre-compression (.gz and .zst siblings for compressible outputs >= 256 bytes)
     if cfg.compress {
         try {
-        marrow.emit.emit_precompressed_outputs(out_dir, mut reg)?
+        rubric.emit.emit_precompressed_outputs(out_dir, mut reg)?
     } catch {
         ee => fail BuildError { stage: ee.stage, message: ee.message }
     }
@@ -892,8 +892,8 @@ priv fn run_build_core(
             if !reg.outputs.contains(prev_rec.out_rel) {
                 prune_output_and_compressed(out_dir, prev_rec.out_rel, reg.outputs, mut pruned, mut stale_removed)
                 if !prev_rec.source_path.is_empty() && !prev_rec.source_path.starts_with("<") && !prev_rec.asset_deps.is_empty() {
-                    let src_dir = marrow.util.dirname_of(prev_rec.source_path)
-                    let page_out_dir = marrow.util.dirname_of(prev_rec.out_rel)
+                    let src_dir = rubric.util.dirname_of(prev_rec.source_path)
+                    let page_out_dir = rubric.util.dirname_of(prev_rec.out_rel)
                     if !src_dir.is_empty() {
                         let src_prefix = "$src_dir/"
                         for dep in prev_rec.asset_deps {
@@ -927,11 +927,11 @@ priv fn run_build_core(
     for o in reg.outputs.items_view() {
         out_list.push(o.clone())
     }
-    out_list.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    out_list.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     // Optional strict link & fragment validation
     if opts.strict {
-        let check_rep = marrow.checker.check_built_site(out_dir, out_list.view_of(), cfg.base_path)
+        let check_rep = rubric.checker.check_built_site(out_dir, out_list.view_of(), cfg.base_path)
         if !check_rep.broken.is_empty() {
             let mb = std.bytes.Bytes.new()
             mb.push_str("strict check failed with ")
@@ -955,15 +955,15 @@ priv fn run_build_core(
             }
         }
     }
-    css_urls.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    css_urls.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
-    let manifest = marrow.graph.BuildManifest {
+    let manifest = rubric.graph.BuildManifest {
         version: 1u64,
         config_hash: move cfg_hash,
         pages: move new_records,
         outputs: move out_list,
     }
-    marrow.graph.save_manifest(opts.root, manifest)
+    rubric.graph.save_manifest(opts.root, manifest)
     stages.manifest_ms = t_man.elapsed_ms()
 
     let total_output_bytes = 0u64
@@ -988,7 +988,7 @@ priv fn run_build_core(
             } else if a.bytes < b.bytes {
                 .Greater
             } else {
-                marrow.util.cmp_str(a.rel_path, b.rel_path)
+                rubric.util.cmp_str(a.rel_path, b.rel_path)
             }
         }
         let top_n = if all_sizes.len() < 5u64 { all_sizes.len() } else { 5u64 }
@@ -1025,22 +1025,22 @@ pub fn inspect_routes(
     section_filter: str,
 ) -> RoutesReport needs { std.sys.Fs, std.tasks.Tasks } fails { BuildError } {
     let cfg = try {
-        marrow.config.load(root)?
+        rubric.config.load(root)?
     } catch {
         e => fail BuildError { stage: "config", message: e.format() }
     }
     let data_res = try {
-        marrow.data.load_dir(root)?
+        rubric.data.load_dir(root)?
     } catch {
         e => fail BuildError { stage: "data", message: e.format() }
     }
     let routes = try {
-        marrow.router.discover_with_i18n(root, cfg.site.url, include_drafts || cfg.drafts, cfg.i18n)?
+        rubric.router.discover_with_i18n(root, cfg.site.url, include_drafts || cfg.drafts, cfg.i18n)?
     } catch {
         e => fail BuildError { stage: "router", message: e.format() }
     }
     let tpl_store = try {
-        marrow.layouts.load_store(root)?
+        rubric.layouts.load_store(root)?
     } catch {
         e => fail BuildError { stage: "layouts", message: e.format() }
     }
@@ -1064,7 +1064,7 @@ pub fn inspect_routes(
         if !sec_trim.is_empty() && p.section != sec_trim {
             continue
         }
-        let lchain = marrow.layouts.resolve_chain(p, tpl_store.layouts)
+        let lchain = rubric.layouts.resolve_chain(p, tpl_store.layouts)
         infos.push(RouteInfo {
             url_path: p.url_path.clone(),
             out_rel: p.out_rel.clone(),
@@ -1078,7 +1078,7 @@ pub fn inspect_routes(
             tags: p.tags.clone(),
         })
     }
-    infos.sort_by { a, b => marrow.util.cmp_str(a.url_path, b.url_path) }
+    infos.sort_by { a, b => rubric.util.cmp_str(a.url_path, b.url_path) }
     RoutesReport {
         routes: move infos,
         warnings: cfg.warnings.clone(),
@@ -1086,18 +1086,18 @@ pub fn inspect_routes(
 }
 
 pub fn build_site(opts: BuildOptions) -> BuildReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
-    let prev: Option<marrow.graph.BuildManifest> = if opts.clean { .None } else { marrow.graph.load_manifest(opts.root) }
+    let prev: Option<rubric.graph.BuildManifest> = if opts.clean { .None } else { rubric.graph.load_manifest(opts.root) }
     let empty: Vec<str> = []
     run_build_core(opts, prev, empty.view_of())?
 }
 
-pub fn build_incremental(opts: BuildOptions, prev: marrow.graph.BuildManifest, changed_paths: [str]) -> BuildReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
+pub fn build_incremental(opts: BuildOptions, prev: rubric.graph.BuildManifest, changed_paths: [str]) -> BuildReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
     run_build_core(opts, .Some(prev.clone()), changed_paths)?
 }
 
-priv fn check_site(opts: BuildOptions) -> marrow.checker.CheckReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
+priv fn check_site(opts: BuildOptions) -> rubric.checker.CheckReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks } fails { BuildError } {
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail BuildError { stage: "config", message: e.format() }
     }
@@ -1106,7 +1106,7 @@ priv fn check_site(opts: BuildOptions) -> marrow.checker.CheckReport needs { std
     let build_opts = opts.clone()
     build_opts.strict = false
     let rep = build_site(build_opts)?
-    marrow.checker.check_built_site(out_dir, rep.manifest.outputs.view_of(), cfg.base_path)
+    rubric.checker.check_built_site(out_dir, rep.manifest.outputs.view_of(), cfg.base_path)
 }
 
 
@@ -1120,9 +1120,9 @@ pub fn check_site_opts(
     opts: BuildOptions,
     chk: CheckOptions,
     extra_ignores: [str],
-) -> marrow.checker.CheckReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks, http.Client } fails { BuildError } {
+) -> rubric.checker.CheckReport needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.tasks.Tasks, http.Client } fails { BuildError } {
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail BuildError { stage: "config", message: e.format() }
     }
@@ -1130,7 +1130,7 @@ pub fn check_site_opts(
     let out_dir = std.path.join(opts.root, out_dir_name)
 
     let outputs: Vec<str> = if chk.no_build {
-        marrow.checker.collect_output_files(out_dir)
+        rubric.checker.collect_output_files(out_dir)
     } else {
         let build_opts = opts.clone()
         build_opts.strict = false
@@ -1149,17 +1149,17 @@ pub fn check_site_opts(
         }
     }
 
-    let report = marrow.checker.check_built_site_with_ignore(out_dir, outputs.view_of(), cfg.base_path, ignores.view_of())
+    let report = rubric.checker.check_built_site_with_ignore(out_dir, outputs.view_of(), cfg.base_path, ignores.view_of())
     if chk.check_external {
-        let cache_dir = std.path.join(opts.root, ".marrow/cache")
+        let cache_dir = std.path.join(opts.root, ".rubric/cache")
         let wall = std.sys.Clock.wall()
         let now_secs = if wall.ns > 0 { (wall.ns / 1_000_000_000).to_u64() } else { 0u64 }
-        let (ext_checked, ext_hits, ext_broken) = marrow.checker.check_external_links_with_ignore(
+        let (ext_checked, ext_hits, ext_broken) = rubric.checker.check_external_links_with_ignore(
             out_dir,
             cache_dir,
             outputs.view_of(),
             now_secs,
-            marrow.checker.EXTERNAL_CACHE_TTL_SECS,
+            rubric.checker.EXTERNAL_CACHE_TTL_SECS,
             ignores.view_of(),
         )
         report.external_links_checked = ext_checked

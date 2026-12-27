@@ -1,4 +1,4 @@
-namespace marrow.router
+namespace rubric.router
 
 @derive(Copy, Eq)
 pub enum PageKind {
@@ -46,13 +46,13 @@ pub struct PageEntry {
     pub draft: bool
     pub layout: str
     pub tags: Vec<str>
-    pub params: marrow.value.Value
+    pub params: rubric.value.Value
     pub body: str
     pub raw_frontmatter: str
     pub body_start_line: u64
     pub body_hash: str = ""
     pub frontmatter_hash: str = ""
-    pub toc: Vec<marrow.markdown.TocEntry> = []
+    pub toc: Vec<rubric.markdown.TocEntry> = []
     pub word_count: u64 = 0u64
     pub reading_time: u64 = 0u64
     pub excerpt: str = ""
@@ -63,7 +63,7 @@ pub struct PageEntry {
     pub paginate_section: str = ""
     pub from_data: str = ""
     pub raw_permalink: str = ""
-    pub extra_globals: marrow.value.Value = marrow.value.empty_obj()
+    pub extra_globals: rubric.value.Value = rubric.value.empty_obj()
     pub extra_data_keys: Vec<str> = []
     pub bundle_dir: str = ""
     pub bundle_assets: Vec<BundleAsset> = []
@@ -137,7 +137,7 @@ priv fn collect_files(dir: str, rel_prefix: str, mut out: Vec<(str, str)>) needs
         is_dirs.insert(ent.name.clone(), ent.kind == .Dir)
         names.push(ent.name.clone())
     }
-    names.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    names.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     for name in names {
         let full = std.path.join(dir, name)
@@ -195,11 +195,11 @@ priv fn last_segment(dir: str) -> str {
 }
 
 priv fn is_raster_image_ext(ext: str) -> bool {
-    let lc = marrow.util.ascii_lower(ext)
+    let lc = rubric.util.ascii_lower(ext)
     lc == "png" || lc == "jpg" || lc == "jpeg" || lc == "webp" || lc == "gif" || lc == "bmp" || lc == "qoi" || lc == "ppm"
 }
 
-priv fn is_configured_lang(i18n: marrow.config.I18nConfig, cand: str) -> bool {
+priv fn is_configured_lang(i18n: rubric.config.I18nConfig, cand: str) -> bool {
     for l in i18n.languages {
         if l == cand {
             return true
@@ -238,7 +238,7 @@ priv fn parse_content_file(
     w: ContentFileWork,
     site_url: str,
     include_drafts: bool,
-    i18n: marrow.config.I18nConfig,
+    i18n: rubric.config.I18nConfig,
 ) -> DiscoveredPage needs { std.sys.Fs } {
     let text = try {
         std.sys.Fs.read_text(w.full)?
@@ -254,7 +254,7 @@ priv fn parse_content_file(
     }
 
     let fm = try {
-        marrow.frontmatter.split(text)?
+        rubric.frontmatter.split(text)?
     } catch {
         e => return DiscoveredPage {
             page: .None,
@@ -466,9 +466,9 @@ priv fn parse_content_file(
         }
     }
 
-    let url = marrow.util.join_site_url(site_url, url_path)
-    let body_hash = marrow.util.hash_str_hex8(fm.body)
-    let frontmatter_hash = marrow.util.hash_str_hex8(fm.raw_frontmatter)
+    let url = rubric.util.join_site_url(site_url, url_path)
+    let body_hash = rubric.util.hash_str_hex8(fm.body)
+    let frontmatter_hash = rubric.util.hash_str_hex8(fm.raw_frontmatter)
 
     DiscoveredPage {
         page: .Some(PageEntry {
@@ -508,14 +508,14 @@ priv fn parse_content_file(
 }
 
 priv fn discover(root: str, site_url: str, include_drafts: bool) -> RouteCollection needs { std.sys.Fs, std.tasks.Tasks } fails { RouteError } {
-    discover_with_i18n(root, site_url, include_drafts, marrow.config.I18nConfig {})?
+    discover_with_i18n(root, site_url, include_drafts, rubric.config.I18nConfig {})?
 }
 
 pub fn discover_with_i18n(
     root: str,
     site_url: str,
     include_drafts: bool,
-    i18n: marrow.config.I18nConfig,
+    i18n: rubric.config.I18nConfig,
 ) -> RouteCollection needs { std.sys.Fs, std.tasks.Tasks } fails { RouteError } {
     let content_dir = std.path.join(root, "content")
     let exists = try {
@@ -644,7 +644,7 @@ pub fn discover_with_i18n(
         }
     }
 
-    pages.sort_by { a, b => marrow.util.cmp_str(a.url_path, b.url_path) }
+    pages.sort_by { a, b => rubric.util.cmp_str(a.url_path, b.url_path) }
     if i18n.enabled {
         link_translations(mut pages, i18n)
     }
@@ -652,7 +652,7 @@ pub fn discover_with_i18n(
     RouteCollection { pages: move pages, all_files: move all_files }
 }
 
-priv fn lang_rank(i18n: marrow.config.I18nConfig, lang: str) -> u64 {
+priv fn lang_rank(i18n: rubric.config.I18nConfig, lang: str) -> u64 {
     for i in 0u64..i18n.languages.len() {
         if i18n.languages[i] == lang {
             return i
@@ -661,7 +661,7 @@ priv fn lang_rank(i18n: marrow.config.I18nConfig, lang: str) -> u64 {
     9999u64
 }
 
-pub fn link_translations(mut pages: Vec<PageEntry>, i18n: marrow.config.I18nConfig) {
+pub fn link_translations(mut pages: Vec<PageEntry>, i18n: rubric.config.I18nConfig) {
     let groups: Map<str, Vec<u64>> = Map.new()
     let keys: Vec<str> = []
     for i in 0u64..pages.len() {
@@ -695,7 +695,7 @@ pub fn link_translations(mut pages: Vec<PageEntry>, i18n: marrow.config.I18nConf
             } else if ra > rb {
                 .Greater
             } else {
-                marrow.util.cmp_str(pages[ai].lang, pages[bi].lang)
+                rubric.util.cmp_str(pages[ai].lang, pages[bi].lang)
             }
         }
         let links: Vec<TranslationLink> = Vec.with_capacity(idxs.len())
@@ -730,6 +730,6 @@ pub fn permalink_to_paths(site_url: str, raw_perm: str) -> (str, str, str) {
         out_rel = "$stripped/index.html"
         url_path = "$p/"
     }
-    let url = marrow.util.join_site_url(site_url, url_path)
+    let url = rubric.util.join_site_url(site_url, url_path)
     (move url_path, move out_rel, move url)
 }

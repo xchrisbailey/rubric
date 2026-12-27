@@ -35,7 +35,7 @@
         if (noteEl) {
           noteEl.textContent = row.getAttribute(mode === 'time' ? 'data-note-time' : 'data-note-rss') || '';
         }
-        ['marrow', 'zola', 'hugo'].forEach((tool) => {
+        ['rubric', 'zola', 'hugo'].forEach((tool) => {
           const fill = row.querySelector(`[data-bar="${tool}"]`);
           const val = row.querySelector(`[data-val="${tool}"]`);
           if (fill) {

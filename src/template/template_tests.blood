@@ -1,55 +1,55 @@
-namespace marrow.template
+namespace rubric.template
 
-priv fn make_globals() -> marrow.value.Value {
-    let g = marrow.value.empty_obj()
-    let site = marrow.value.empty_obj()
-    site.set("title", marrow.value.from_str("srcery.computer"))
-    site.set("url", marrow.value.from_str("https://srcery.computer/"))
+priv fn make_globals() -> rubric.value.Value {
+    let g = rubric.value.empty_obj()
+    let site = rubric.value.empty_obj()
+    site.set("title", rubric.value.from_str("srcery.computer"))
+    site.set("url", rubric.value.from_str("https://srcery.computer/"))
     g.set("$$site", move site)
 
-    let page = marrow.value.empty_obj()
-    page.set("title", marrow.value.from_str("Hello <World>"))
-    page.set("content", marrow.value.from_str("<p>Body</p>"))
-    page.set("path", marrow.value.from_str("/design-system/"))
+    let page = rubric.value.empty_obj()
+    page.set("title", rubric.value.from_str("Hello <World>"))
+    page.set("content", rubric.value.from_str("<p>Body</p>"))
+    page.set("path", rubric.value.from_str("/design-system/"))
     g.set("$$page", move page)
 
-    let p1 = marrow.value.empty_obj()
-    p1.set("path", marrow.value.from_str("/musings/old/"))
-    p1.set("title", marrow.value.from_str("Old"))
-    let p1p = marrow.value.empty_obj()
-    p1p.set("date", marrow.value.from_str("2026-10-01"))
-    p1p.set("draft", marrow.value.from_bool(false))
+    let p1 = rubric.value.empty_obj()
+    p1.set("path", rubric.value.from_str("/musings/old/"))
+    p1.set("title", rubric.value.from_str("Old"))
+    let p1p = rubric.value.empty_obj()
+    p1p.set("date", rubric.value.from_str("2026-10-01"))
+    p1p.set("draft", rubric.value.from_bool(false))
     p1.set("params", move p1p)
 
-    let p2 = marrow.value.empty_obj()
-    p2.set("path", marrow.value.from_str("/musings/new/"))
-    p2.set("title", marrow.value.from_str("New"))
-    let p2p = marrow.value.empty_obj()
-    p2p.set("date", marrow.value.from_str("2026-12-16"))
-    p2p.set("draft", marrow.value.from_bool(false))
+    let p2 = rubric.value.empty_obj()
+    p2.set("path", rubric.value.from_str("/musings/new/"))
+    p2.set("title", rubric.value.from_str("New"))
+    let p2p = rubric.value.empty_obj()
+    p2p.set("date", rubric.value.from_str("2026-12-16"))
+    p2p.set("draft", rubric.value.from_bool(false))
     p2.set("params", move p2p)
 
-    let p3 = marrow.value.empty_obj()
-    p3.set("path", marrow.value.from_str("/musings/draft/"))
-    p3.set("title", marrow.value.from_str("Draft"))
-    let p3p = marrow.value.empty_obj()
-    p3p.set("date", marrow.value.from_str("2026-12-20"))
-    p3p.set("draft", marrow.value.from_bool(true))
+    let p3 = rubric.value.empty_obj()
+    p3.set("path", rubric.value.from_str("/musings/draft/"))
+    p3.set("title", rubric.value.from_str("Draft"))
+    let p3p = rubric.value.empty_obj()
+    p3p.set("date", rubric.value.from_str("2026-12-20"))
+    p3p.set("draft", rubric.value.from_bool(true))
     p3.set("params", move p3p)
 
-    g.set("$$pages", marrow.value.from_list([move p1, move p2, move p3]))
+    g.set("$$pages", rubric.value.from_list([move p1, move p2, move p3]))
 
-    let build = marrow.value.empty_obj()
-    build.set("date", marrow.value.from_str("2026-12-24"))
+    let build = rubric.value.empty_obj()
+    build.set("date", rubric.value.from_str("2026-12-24"))
     g.set("$$build", move build)
 
-    let labels = marrow.value.empty_obj()
-    labels.set("iphone", marrow.value.from_str("iPhone"))
-    labels.set("mac", marrow.value.from_str("Mac"))
-    let proj = marrow.value.empty_obj()
+    let labels = rubric.value.empty_obj()
+    labels.set("iphone", rubric.value.from_str("iPhone"))
+    labels.set("mac", rubric.value.from_str("Mac"))
+    let proj = rubric.value.empty_obj()
     proj.set("platformLabels", move labels)
-    proj.set("platforms", marrow.value.from_list([marrow.value.from_str("iphone"), marrow.value.from_str("mac")]))
-    let data = marrow.value.empty_obj()
+    proj.set("platforms", rubric.value.from_list([rubric.value.from_str("iphone"), rubric.value.from_str("mac")]))
+    let data = rubric.value.empty_obj()
     data.set("projects", move proj)
     g.set("$$data", move data)
 
@@ -127,8 +127,8 @@ test "cyclic partial include fails cleanly" {
 }
 
 test "rfc822 and rfc3339 date filters" {
-    assert marrow.util.format_rfc822("2026-12-16") == "Wed, 16 Dec 2026 00:00:00 GMT"
-    assert marrow.util.format_rfc3339("2026-12-16") == "2026-12-16T00:00:00Z"
+    assert rubric.util.format_rfc822("2026-12-16") == "Wed, 16 Dec 2026 00:00:00 GMT"
+    assert rubric.util.format_rfc3339("2026-12-16") == "2026-12-16T00:00:00Z"
 }
 
 test "block partials expose children and slot alongside self-closing partials" {
@@ -137,9 +137,9 @@ test "block partials expose children and slot alongside self-closing partials" {
     partials.insert("badge", "<span>{{ label }}</span>")
     partials.insert("card", "<div class=\"card\"><h2>{{ title }}</h2><div class=\"body\">{{{ children }}}</div><div class=\"slot\">{{{ slot }}}</div></div>")
 
-    let tpl = "{{#var who = \"Marrow\"}}{{#partial src=\"badge\" label=\"Top\"}}{{#partial src=\"card\" title=\"Greeting\"}}<p>Hello {{ who }}!</p>{{/partial}}"
+    let tpl = "{{#var who = \"Rubric\"}}{{#partial src=\"badge\" label=\"Top\"}}{{#partial src=\"card\" title=\"Greeting\"}}<p>Hello {{ who }}!</p>{{/partial}}"
     let out = render_with_partials(tpl, "page.hbs", g, partials)?
-    assert out.html == "<span>Top</span><div class=\"card\"><h2>Greeting</h2><div class=\"body\"><p>Hello Marrow!</p></div><div class=\"slot\"><p>Hello Marrow!</p></div></div>"
+    assert out.html == "<span>Top</span><div class=\"card\"><h2>Greeting</h2><div class=\"body\"><p>Hello Rubric!</p></div><div class=\"slot\"><p>Hello Rubric!</p></div></div>"
     assert out.stats.used_partials.len() == 2u64
 }
 
@@ -191,14 +191,14 @@ test "fused filter pipeline handles where, sort_by, slice, and reverse" {
 
 test "nested each over borrowed lists and loop-local var isolation" {
     let g = make_globals()
-    let nested = marrow.value.from_list([
-        marrow.value.from_obj([
-            marrow.value.Entry { key: "name", value: marrow.value.from_str("A") },
-            marrow.value.Entry { key: "tags", value: marrow.value.from_list([marrow.value.from_str("x"), marrow.value.from_str("y")]) },
+    let nested = rubric.value.from_list([
+        rubric.value.from_obj([
+            rubric.value.Entry { key: "name", value: rubric.value.from_str("A") },
+            rubric.value.Entry { key: "tags", value: rubric.value.from_list([rubric.value.from_str("x"), rubric.value.from_str("y")]) },
         ]),
-        marrow.value.from_obj([
-            marrow.value.Entry { key: "name", value: marrow.value.from_str("B") },
-            marrow.value.Entry { key: "tags", value: marrow.value.from_list([marrow.value.from_str("z")]) },
+        rubric.value.from_obj([
+            rubric.value.Entry { key: "name", value: rubric.value.from_str("B") },
+            rubric.value.Entry { key: "tags", value: rubric.value.from_list([rubric.value.from_str("z")]) },
         ]),
     ])
     g.set("$$groups", move nested)
@@ -218,23 +218,23 @@ test "partial scope isolation with borrowed loop item props" {
 
 test "lazy section borrow via PageLocals.section_name" {
     let g = make_globals()
-    let sec_items = marrow.value.from_list([
-        marrow.value.from_obj([marrow.value.Entry { key: "title", value: marrow.value.from_str("SecA") }]),
-        marrow.value.from_obj([marrow.value.Entry { key: "title", value: marrow.value.from_str("SecB") }]),
+    let sec_items = rubric.value.from_list([
+        rubric.value.from_obj([rubric.value.Entry { key: "title", value: rubric.value.from_str("SecA") }]),
+        rubric.value.from_obj([rubric.value.Entry { key: "title", value: rubric.value.from_str("SecB") }]),
     ])
-    let sections = marrow.value.empty_obj()
+    let sections = rubric.value.empty_obj()
     sections.set("musings", move sec_items)
     g.set("$$sections", move sections)
 
     let nodes = parse_template("{{#each $$section as s}}[{{ s.title }}]{{/each}}", "sec.hbs")?
     let empty_partials: Map<str, Vec<Node>> = Map.new()
     let locals = PageLocals {
-        page: marrow.value.empty_obj(),
+        page: rubric.value.empty_obj(),
         page_content: "",
         has_page_content: false,
-        section: marrow.value.from_list([]),
+        section: rubric.value.from_list([]),
         section_name: "musings",
-        extra: marrow.value.empty_obj(),
+        extra: rubric.value.empty_obj(),
     }
     let out = render_parsed(nodes.view_of(), "sec.hbs", g, locals, empty_partials, 64u64)?
     assert out.html == "[SecA][SecB]"

@@ -1,4 +1,4 @@
-namespace marrow.emit
+namespace rubric.emit
 
 test "html minifier strips comments, collapses whitespace, preserves pre/code/script/style/textarea" {
     let raw = """
@@ -33,11 +33,11 @@ test "html minifier strips comments, collapses whitespace, preserves pre/code/sc
 }
 
 test "render_search_widget_html honors base_path and custom placeholder" {
-    let cfg = marrow.config.Config {
+    let cfg = rubric.config.Config {
         base_path: "/docs",
     }
-    let attrs: Vec<marrow.directives.Attr> = [
-        marrow.directives.Attr { name: "placeholder", value: "Find docs..." },
+    let attrs: Vec<rubric.directives.Attr> = [
+        rubric.directives.Attr { name: "placeholder", value: "Find docs..." },
     ]
     let html = render_search_widget_html(cfg, attrs.view_of())
     assert html.contains("/docs/search-index.json")

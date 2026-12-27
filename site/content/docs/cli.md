@@ -2,18 +2,18 @@
 title: CLI Reference
 order: 2
 chapter: "02"
-summary: Every Marrow subcommand and flag — from scaffolding and publishing to strict link checks, live reload, and self-updates.
+summary: Every Rubric subcommand and flag — from scaffolding and publishing to strict link checks, live reload, and self-updates.
 prev_path: /docs/getting-started/
 prev_title: Getting Started
 next_path: /docs/content-and-markdown/
 next_title: Content & Markdown
 ---
 
-All commands that accept `--root` / `-r` automatically discover `marrow.toml` upward if omitted. Output uses ANSI color when attached to a TTY and honors `NO_COLOR`.
+All commands that accept `--root` / `-r` automatically discover `rubric.toml` upward if omitted. Output uses ANSI color when attached to a TTY and honors `NO_COLOR`.
 
-## `marrow init [dir]`
+## `rubric init [dir]`
 
-Scaffold a starter Marrow project. Refuses to write into a non-empty directory unless `--force` is passed (hidden dotfiles are ignored).
+Scaffold a starter Rubric project. Refuses to write into a non-empty directory unless `--force` is passed (hidden dotfiles are ignored).
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -22,9 +22,9 @@ Scaffold a starter Marrow project. Refuses to write into a non-empty directory u
 | `--git` | `false` | Initialize a git repository in the new project |
 | `--force` | `false` | Allow writing into a non-empty directory |
 
-## `marrow new <target>`
+## `rubric new <target>`
 
-Create a new content file from an archetype in `archetypes/` (for example `marrow new posts/my-post` creates `content/posts/my-post.md`).
+Create a new content file from an archetype in `archetypes/` (for example `rubric new posts/my-post` creates `content/posts/my-post.md`).
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Create a new content file from an archetype in `archetypes/` (for example `marro
 | `--edit` | `false` | Open the created file in `$VISUAL` or `$EDITOR` |
 | `--force` | `false` | Overwrite an existing file |
 
-## `marrow publish <target>`
+## `rubric publish <target>`
 
 Flip a content file's frontmatter `draft` flag while preserving the body verbatim. Handles both single files (`posts/my-post` → `content/posts/my-post.md`) and leaf bundles (`posts/my-bundle` → `content/posts/my-bundle/index.md`).
 
@@ -47,7 +47,7 @@ Flip a content file's frontmatter `draft` flag while preserving the body verbati
 | `--unpublish` | `false` | Set `draft: true` instead of `draft: false` |
 | `--bump-date` (alias `--today`) | `false` | Update frontmatter `date` to today (UTC) |
 
-## `marrow build`
+## `rubric build`
 
 Build the static site into the configured output directory.
 
@@ -64,7 +64,7 @@ Build the static site into the configured output directory.
 | `-w, --watch` | `false` | Watch for changes and rebuild incrementally (no HTTP server) |
 | `--json` | `false` | Emit build report as JSON |
 
-## `marrow routes` (alias: `list`)
+## `rubric routes` (alias: `list`)
 
 Inspect resolved site URLs, layout chains, dates, draft status, and source paths without writing output.
 
@@ -75,7 +75,7 @@ Inspect resolved site URLs, layout chains, dates, draft status, and source paths
 | `--section` | `""` | Filter routes by section name |
 | `--json` | `false` | Emit routes report as JSON |
 
-## `marrow check`
+## `rubric check`
 
 Validate internal links, images, and heading fragments (and optionally external links).
 
@@ -85,12 +85,12 @@ Validate internal links, images, and heading fragments (and optionally external 
 | `-o, --out` | Config `build.out_dir` | Override output directory |
 | `--drafts` | `false` | Include draft pages |
 | `--strict` | `false` | Exit non-zero on any broken link or fragment |
-| `--external` | `false` | Also validate external `http://` and `https://` links (cached in `.marrow/`) |
+| `--external` | `false` | Also validate external `http://` and `https://` links (cached in `.rubric/`) |
 | `--no-build` | `false` | Check existing output directory without rebuilding |
 | `--ignore` | `""` | Comma-separated URL/path glob patterns to ignore (merged with `[check].ignore`) |
 | `--json` | `false` | Emit check report as JSON |
 
-## `marrow dev`
+## `rubric dev`
 
 Serve the site locally with file watching, incremental rebuilds, and SSE live reload. Respects `base_path` by redirecting `/` and `<base_path>` to `<base_path>/`.
 
@@ -104,7 +104,7 @@ Serve the site locally with file watching, incremental rebuilds, and SSE live re
 | `--no-live-reload` | `false` | Disable SSE live-reload script injection |
 | `--open` | `false` | Open the dev server URL in the default browser |
 
-## `marrow preview`
+## `rubric preview`
 
 Build in production mode (drafts excluded, live reload disabled) and serve the generated output locally.
 
@@ -121,17 +121,17 @@ Build in production mode (drafts excluded, live reload disabled) and serve the g
 | `--no-build` | `false` | Serve existing output directory without rebuilding |
 | `--open` | `false` | Open the preview server URL in the default browser |
 
-## `marrow clean`
+## `rubric clean`
 
-Remove the generated output directory (`build.out_dir`) and incremental cache (`.marrow/`). Accepts `-r, --root`.
+Remove the generated output directory (`build.out_dir`) and incremental cache (`.rubric/`). Accepts `-r, --root`.
 
-## `marrow completions <shell>`
+## `rubric completions <shell>`
 
 Print shell completion script for `bash`, `zsh`, or `fish`.
 
-## `marrow update`
+## `rubric update`
 
-Check for and install Marrow updates from GitHub Releases, verifying SHA-256 checksums, replacing the binary atomically, and refreshing any installed shell completions.
+Check for and install Rubric updates from GitHub Releases, verifying SHA-256 checksums, replacing the binary atomically, and refreshing any installed shell completions.
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -140,4 +140,4 @@ Check for and install Marrow updates from GitHub Releases, verifying SHA-256 che
 | `--force` | `false` | Reinstall even if already on the target version |
 | `--json` | `false` | Emit update status as JSON |
 
-Respects `GITHUB_TOKEN` / `GH_TOKEN` (or `MARROW_GITHUB_TOKEN`) for private repositories, and `MARROW_REPO` / `MARROW_API_URL` overrides.
+Respects `GITHUB_TOKEN` / `GH_TOKEN` (or `RUBRIC_GITHUB_TOKEN`) for private repositories, and `RUBRIC_REPO` / `RUBRIC_API_URL` overrides.

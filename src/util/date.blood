@@ -1,4 +1,4 @@
-namespace marrow.util
+namespace rubric.util
 
 priv fn parse_ymd(date_str: str) -> Option<(i64, i64, i64)> {
     let t = date_str.trim()

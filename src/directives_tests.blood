@@ -1,7 +1,7 @@
-namespace marrow.directives
+namespace rubric.directives
 
-test "expand parses single-quoted, double-quoted, and multiple marrow directives" {
-    let html = "<link href=\"<marrow:asset src='img/favicon.svg' />\" /><marrow:style src=\"styles/app.css\" /><marrow:image src=\"img/hero.png\" widths=\"400,800\" alt=\"Hero shot\" />"
+test "expand parses single-quoted, double-quoted, and multiple rubric directives" {
+    let html = "<link href=\"<rubric:asset src='img/favicon.svg' />\" /><rubric:style src=\"styles/app.css\" /><rubric:image src=\"img/hero.png\" widths=\"400,800\" alt=\"Hero shot\" />"
     let out = expand(html) { d =>
         if d.kind == "asset" {
             let s = d.get_attr("src") ?? ""

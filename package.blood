@@ -1,6 +1,6 @@
 Package {
-    name: "marrow"
-    entry: "marrow.main"
+    name: "rubric"
+    entry: "rubric.main"
     ffi: .Some { value: Ffi {} }
     deps: [
         Dep { name: "toml", source: .Blood }

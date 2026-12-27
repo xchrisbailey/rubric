@@ -1,4 +1,4 @@
-namespace marrow.layouts
+namespace rubric.layouts
 
 test "load_store and resolve_chain follow hierarchical layout rules" {
     provide { std.sys.MemFs } {
@@ -16,7 +16,7 @@ test "load_store and resolve_chain follow hierarchical layout rules" {
         assert store.parsed_partials.len() == 1u64
 
         // Post in musings -> musings/single then html
-        let post = marrow.router.PageEntry {
+        let post = rubric.router.PageEntry {
             source_path: "/site/content/musings/p.md",
             rel_path: "musings/p.md",
             out_rel: "musings/p/index.html",
@@ -33,7 +33,7 @@ test "load_store and resolve_chain follow hierarchical layout rules" {
             draft: false,
             layout: "",
             tags: [],
-            params: marrow.value.empty_obj(),
+            params: rubric.value.empty_obj(),
             body: "",
             raw_frontmatter: "",
             body_start_line: 1u64,

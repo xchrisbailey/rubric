@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 pub struct ImageVariant {
     pub width: u32
@@ -41,7 +41,7 @@ priv fn ext_to_mime(ext: str) -> str {
 }
 
 priv fn normalize_format(name: str, orig_ext: str) -> str {
-    let lc = marrow.util.ascii_lower(name.trim())
+    let lc = rubric.util.ascii_lower(name.trim())
     if lc == "original" || lc.is_empty() {
         return orig_ext.clone()
     }
@@ -218,7 +218,7 @@ priv fn encode_external_image(
     let in_path = std.path.join(tmp_dir, "tmp-$tag.png")
     let out_path = std.path.join(tmp_dir, "tmp-$tag.$fmt")
     let wrote = try {
-        marrow.util.write_fast_bytes(in_path, png_bytes.view_of())?
+        rubric.util.write_fast_bytes(in_path, png_bytes.view_of())?
         true
     } catch {
         std.sys.IoError { .. } => false
@@ -307,11 +307,11 @@ pub fn process_images_batch(mut reg: AssetRegistry, requests: [ImageRequest]) ne
         } catch {
             std.sys.IoError { .. } => fail AssetError { asset: req.src_rel.clone(), message: "image not found at '$abs'" }
         }
-        let source_hash = marrow.util.hash_bytes_hex8(raw_bytes.view_of())
+        let source_hash = rubric.util.hash_bytes_hex8(raw_bytes.view_of())
         let meta_path = std.path.join(img_cache_dir, "$source_hash.meta")
         let meta = load_image_meta(meta_path)
-        let base = marrow.util.basename_of(req.src_rel)
-        let (stem, _) = marrow.util.split_ext(base)
+        let base = rubric.util.basename_of(req.src_rel)
+        let (stem, _) = rubric.util.split_ext(base)
 
         let p_idx = prepared.len()
         let needs_decode = !meta.loaded || (req.needs_placeholder && meta.dom_color.is_empty())
@@ -677,7 +677,7 @@ pub fn process_images_batch(mut reg: AssetRegistry, requests: [ImageRequest]) ne
                 let s_idx = encode_jobs[ei].slot_idx
                 let cache_path = prepared[p_idx].slots[s_idx].cache_path.clone()
                 let _ = try {
-                    marrow.util.write_fast_bytes(cache_path, enc.view_of())?
+                    rubric.util.write_fast_bytes(cache_path, enc.view_of())?
                     true
                 } catch {
                     std.sys.IoError { .. } => false
@@ -717,7 +717,7 @@ pub fn process_images_batch(mut reg: AssetRegistry, requests: [ImageRequest]) ne
             if final_enc_opt is .Some(enc) {
                 let cache_path = prepared[p_idx].slots[s_idx].cache_path.clone()
                 let _ = try {
-                    marrow.util.write_fast_bytes(cache_path, enc.view_of())?
+                    rubric.util.write_fast_bytes(cache_path, enc.view_of())?
                     true
                 } catch {
                     std.sys.IoError { .. } => false
@@ -744,13 +744,13 @@ pub fn process_images_batch(mut reg: AssetRegistry, requests: [ImageRequest]) ne
                     height: th,
                     format: fmt.clone(),
                     mime: ext_to_mime(fmt),
-                    url: marrow.util.prefix_base_path(reg.base_path, "/$out_rel"),
+                    url: rubric.util.prefix_base_path(reg.base_path, "/$out_rel"),
                     out_rel: move out_rel,
                 })
                 continue
             }
             if prepared[p_idx].slots[s_idx].encoded is .Some(enc_bytes) {
-                let vhash = marrow.util.hash_bytes_hex8(enc_bytes.view_of())
+                let vhash = rubric.util.hash_bytes_hex8(enc_bytes.view_of())
                 let vkey = prepared[p_idx].slots[s_idx].vkey.clone()
                 if match prepared[p_idx].variant_hashes.get_view(vkey) { .Some(old_vh) => old_vh != vhash, .None => true } {
                     prepared[p_idx].variant_hashes.insert(move vkey, vhash.clone())
@@ -764,7 +764,7 @@ pub fn process_images_batch(mut reg: AssetRegistry, requests: [ImageRequest]) ne
                     height: th,
                     format: fmt.clone(),
                     mime: ext_to_mime(fmt),
-                    url: marrow.util.prefix_base_path(reg.base_path, "/$out_rel"),
+                    url: rubric.util.prefix_base_path(reg.base_path, "/$out_rel"),
                     out_rel: move out_rel,
                 })
             }

@@ -1,4 +1,4 @@
-namespace marrow.template
+namespace rubric.template
 
 @derive(Copy, Eq)
 pub enum UnaryOp {

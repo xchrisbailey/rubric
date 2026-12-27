@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 priv fn hex_u64_8(h: u64) -> str {
     let digits = "0123456789abcdef"
@@ -147,7 +147,7 @@ pub fn render_math_svg(tex: str, display: bool) -> str {
         math.tex.Error.Layout { .. } => .None
     }
     let .Some(mbox) = mbox_opt else {
-        let esc = marrow.util.html_escape(trimmed)
+        let esc = rubric.util.html_escape(trimmed)
         if display {
             return "<div class=\"math math-display math-error\"><code>$esc</code></div>\n"
         }
@@ -165,7 +165,7 @@ pub fn render_math_svg(tex: str, display: bool) -> str {
     } else {
         out.push_str("<span class=\"math math-inline\" role=\"math\" aria-label=\"")
     }
-    marrow.util.html_escape_into(trimmed, mut out)
+    rubric.util.html_escape_into(trimmed, mut out)
     out.push_str("\"><svg class=\"math-svg\" xmlns=\"http://www.w3.org/2000/svg\" width=\"")
     push_f32_2dp(w, mut out)
     out.push_str("\" height=\"")
@@ -238,7 +238,7 @@ pub fn render_math_svg(tex: str, display: bool) -> str {
                     out.push_str("\" font-size=\"")
                     push_f32_2dp(size, mut out)
                     out.push_str("\">")
-                    marrow.util.html_escape_into(tstr, mut out)
+                    rubric.util.html_escape_into(tstr, mut out)
                     out.push_str("</text>")
                 }
             }
@@ -349,7 +349,7 @@ priv fn preprocess_math(src: str) -> (str, Vec<MathSlot>) {
                         if !tex_s.is_empty() {
                             let idx = slots.len()
                             slots.push(MathSlot { html: render_math_svg(tex_s, true), display: true })
-                            out.push_str("@@MARROW_MATH_")
+                            out.push_str("@@RUBRIC_MATH_")
                             out.push_u64(idx)
                             out.push_str("@@")
                             i = close_at + 2u64
@@ -386,7 +386,7 @@ priv fn preprocess_math(src: str) -> (str, Vec<MathSlot>) {
                         let tex_s = tex_v.to_owned()
                         let idx = slots.len()
                         slots.push(MathSlot { html: render_math_svg(tex_s, false), display: false })
-                        out.push_str("@@MARROW_MATH_")
+                        out.push_str("@@RUBRIC_MATH_")
                         out.push_u64(idx)
                         out.push_str("@@")
                         i = close_at + 1u64
@@ -414,7 +414,7 @@ priv fn restore_math_slots(move html: str, slots: [MathSlot]) -> str {
     for i in 0u64..slots.len() {
         let num_s: str = ""
         std.text.push_u64(mut num_s, i)
-        let token = "@@MARROW_MATH_$num_s@@"
+        let token = "@@RUBRIC_MATH_$num_s@@"
         if slots[i].display {
             cur = cur.replace("<p>$token</p>\n", slots[i].html)
             cur = cur.replace("<p>$token</p>", slots[i].html)

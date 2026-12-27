@@ -1,4 +1,4 @@
-# Marrow Workflow Rules
+# Rubric Workflow Rules
 
 ## Branching and Pull Requests
 
@@ -16,5 +16,5 @@ Do all new work on a fresh branch created from up-to-date `main`, and deliver it
 3. Once all phases are merged into the integration branch and full verification (`blood check`, `blood test`, `blood lint src/`) passes, push the integration branch and open a single pull request targeting `main`.
 
 ## Architecture Guardrails
-- Keep `marrow.util` (`src/util/`) a zero-dependency leaf namespace (no `marrow.*` imports).
-- Keep the `marrow.*` namespace dependency graph strictly acyclic (DAG).
+- Keep `rubric.util` (`src/util/`) a zero-dependency leaf namespace (no `rubric.*` imports).
+- Keep the `rubric.*` namespace dependency graph strictly acyclic (DAG).

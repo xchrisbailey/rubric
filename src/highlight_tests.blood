@@ -1,8 +1,8 @@
-namespace marrow.highlight
+namespace rubric.highlight
 
 test "highlight_code highlights rust and shell via pkg/syntax" {
     let rs = highlight_code("rust", "fn main() {\n    let x = 42;\n}\n")
-    assert rs.contains("class=\"marrow-code\"")
+    assert rs.contains("class=\"rubric-code\"")
     assert rs.contains("class=\"language-rust\"")
     assert rs.contains("tok-keyword")
     assert rs.contains("tok-number")

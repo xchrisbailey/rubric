@@ -1,8 +1,8 @@
-namespace marrow.frontmatter
+namespace rubric.frontmatter
 
 pub struct FrontmatterResult {
     pub has_frontmatter: bool
-    pub meta: marrow.value.Value
+    pub meta: rubric.value.Value
     pub body: str
     pub body_start_line: u64
     pub raw_frontmatter: str
@@ -90,7 +90,7 @@ pub fn split(input: str) -> FrontmatterResult fails { FrontmatterError } {
         let body_v: view str = input[start_off..n]
         return FrontmatterResult {
             has_frontmatter: false,
-            meta: marrow.value.empty_obj(),
+            meta: rubric.value.empty_obj(),
             body: body_v.to_owned(),
             body_start_line: 1u64,
             raw_frontmatter: "",
@@ -117,12 +117,12 @@ pub fn split(input: str) -> FrontmatterResult fails { FrontmatterError } {
 
             let parsed = try {
                 if is_yaml {
-                    marrow.value.parse_yaml(raw_fm)?
+                    rubric.value.parse_yaml(raw_fm)?
                 } else {
-                    marrow.value.parse_toml(raw_fm)?
+                    rubric.value.parse_toml(raw_fm)?
                 }
             } catch {
-                marrow.value.ParseError { format, message } => {
+                rubric.value.ParseError { format, message } => {
                     let final_msg = if is_yaml {
                         match detect_unquoted_colon_hint(raw_fm) {
                             .Some(hint) => "$message ($hint)"
@@ -140,7 +140,7 @@ pub fn split(input: str) -> FrontmatterResult fails { FrontmatterError } {
 
             let meta = match parsed {
                 .Obj { .. } => move parsed
-                _ => marrow.value.empty_obj()
+                _ => rubric.value.empty_obj()
             }
 
             return FrontmatterResult {

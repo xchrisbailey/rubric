@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 pub struct ShortcodeError {
     pub message: str
@@ -16,7 +16,7 @@ priv fn is_sc_ident_char(b: u8) -> bool {
     (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || (b >= '0' && b <= '9') || b == '_' || b == '-' || b == '/'
 }
 
-priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>)> {
+priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<rubric.value.Entry>)> {
     let s = inner.trim()
     let n = s.len()
     if n == 0u64 {
@@ -31,7 +31,7 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
     }
     let name_v: view str = s[0..i]
     let name = name_v.to_owned()
-    let args: Vec<marrow.value.Entry> = []
+    let args: Vec<rubric.value.Entry> = []
 
     while i < n {
         while i < n && (s.byte(i) == ' ' || s.byte(i) == '\t' || s.byte(i) == '\n' || s.byte(i) == '\r') {
@@ -58,7 +58,7 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
                 i += 1u64
             }
             if i >= n {
-                marrow.value.entries_set(mut args, move key, marrow.value.from_str(""))
+                rubric.value.entries_set(mut args, move key, rubric.value.from_str(""))
                 break
             }
             let ch = s.byte(i)
@@ -81,7 +81,7 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
                 if i < n {
                     i += 1u64
                 }
-                marrow.value.entries_set(mut args, move key, marrow.value.from_str(vb.to_str() ?? ""))
+                rubric.value.entries_set(mut args, move key, rubric.value.from_str(vb.to_str() ?? ""))
             } else {
                 let vs = i
                 while i < n && s.byte(i) != ' ' && s.byte(i) != '\t' && s.byte(i) != '\n' && s.byte(i) != '\r' {
@@ -90,9 +90,9 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
                 let vv: view str = s[vs..i]
                 let raw_val = vv.to_owned()
                 let parsed_val = if raw_val == "true" {
-                    marrow.value.from_bool(true)
+                    rubric.value.from_bool(true)
                 } else if raw_val == "false" {
-                    marrow.value.from_bool(false)
+                    rubric.value.from_bool(false)
                 } else {
                     let int_opt: Option<i64> = try {
                         .Some(std.num.parse_i64(raw_val)?)
@@ -101,14 +101,14 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
                         std.Overflow { .. } => .None
                     }
                     match int_opt {
-                        .Some(iv) => marrow.value.from_int(iv)
-                        .None => marrow.value.from_str(move raw_val)
+                        .Some(iv) => rubric.value.from_int(iv)
+                        .None => rubric.value.from_str(move raw_val)
                     }
                 }
-                marrow.value.entries_set(mut args, move key, move parsed_val)
+                rubric.value.entries_set(mut args, move key, move parsed_val)
             }
         } else {
-            marrow.value.entries_set(mut args, move key, marrow.value.from_bool(true))
+            rubric.value.entries_set(mut args, move key, rubric.value.from_bool(true))
         }
     }
     .Some((move name, move args))
@@ -120,9 +120,9 @@ priv fn parse_shortcode_call(inner: str) -> Option<(str, Vec<marrow.value.Entry>
 pub fn expand_shortcodes(
     src: str,
     rel_path: str,
-    shared_globals: marrow.value.Value,
-    locals: marrow.template.PageLocals,
-    parsed_partials: Map<str, Vec<marrow.template.Node>>,
+    shared_globals: rubric.value.Value,
+    locals: rubric.template.PageLocals,
+    parsed_partials: Map<str, Vec<rubric.template.Node>>,
 ) -> ShortcodeExpansion fails { ShortcodeError } {
     let out = std.bytes.Bytes.with_capacity(src.len())
     let slots: Vec<str> = []
@@ -205,7 +205,7 @@ pub fn expand_shortcodes(
                         used_partials.push(pname.clone())
                     }
                     let rendered = try {
-                        marrow.template.render_parsed_with_scope(
+                        rubric.template.render_parsed_with_scope(
                             pnodes.view_of(),
                             "partials/$pname.hbs",
                             shared_globals,
@@ -236,7 +236,7 @@ pub fn expand_shortcodes(
                     }
                     let slot_idx = slots.len()
                     slots.push(move rendered.html)
-                    out.push_str("@@MARROW_SC_")
+                    out.push_str("@@RUBRIC_SC_")
                     out.push_u64(slot_idx)
                     out.push_str("@@")
                     i = close_at + 3u64
@@ -266,7 +266,7 @@ pub fn restore_shortcode_slots(html: str, slots: [str]) -> str {
     for i in 0u64..slots.len() {
         let num_s: str = ""
         std.text.push_u64(mut num_s, i)
-        let token = "@@MARROW_SC_$num_s@@"
+        let token = "@@RUBRIC_SC_$num_s@@"
         let wrapped = "<p>$token</p>"
         cur = cur.replace(wrapped, slots[i])
         cur = cur.replace(token, slots[i])

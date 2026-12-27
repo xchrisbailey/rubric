@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 @derive(Copy)
 pub struct MarkdownOptions {
@@ -7,7 +7,7 @@ pub struct MarkdownOptions {
     pub highlight: bool = true
     pub mermaid: bool = true
     pub math: bool = true
-    pub anchor_links: marrow.config.AnchorLinks = .None
+    pub anchor_links: rubric.config.AnchorLinks = .None
     pub footnotes: bool = true
 }
 
@@ -40,16 +40,16 @@ pub fn options_hash(opts: MarkdownOptions) -> str {
     "v3-$h$u$hl$m$ma$an$fn_s"
 }
 
-pub fn toc_to_value(toc: [TocEntry]) -> marrow.value.Value {
-    let items: Vec<marrow.value.Value> = Vec.with_capacity(toc.len())
+pub fn toc_to_value(toc: [TocEntry]) -> rubric.value.Value {
+    let items: Vec<rubric.value.Value> = Vec.with_capacity(toc.len())
     for t in toc {
-        let obj = marrow.value.empty_obj()
-        obj.set("level", marrow.value.from_int(t.level.to_i64()))
-        obj.set("id", marrow.value.from_str(t.id.clone()))
-        obj.set("text", marrow.value.from_str(t.text.clone()))
+        let obj = rubric.value.empty_obj()
+        obj.set("level", rubric.value.from_int(t.level.to_i64()))
+        obj.set("id", rubric.value.from_str(t.id.clone()))
+        obj.set("text", rubric.value.from_str(t.text.clone()))
         items.push(move obj)
     }
-    marrow.value.from_list(move items)
+    rubric.value.from_list(move items)
 }
 
 priv fn is_word_byte(b: u8) -> bool {
@@ -145,7 +145,7 @@ priv fn find_more_marker(src: str) -> Option<(u64, u64)> {
             std.NotFound { .. } => return .None
         }
         let inner_v: view str = src[(start + 4u64)..end]
-        let inner = marrow.util.ascii_lower(inner_v.to_owned().trim())
+        let inner = rubric.util.ascii_lower(inner_v.to_owned().trim())
         if inner == "more" {
             return .Some((start, end + 3u64))
         }
@@ -209,7 +209,7 @@ priv fn parse_callout_header(pbytes: [u8]) -> Option<CalloutHeader> {
         return .None
     }
     let raw_kind_v: view str = first_line[2..close_at]
-    let lc_kind = marrow.util.ascii_lower(raw_kind_v.to_owned().trim())
+    let lc_kind = rubric.util.ascii_lower(raw_kind_v.to_owned().trim())
     let default_title = if lc_kind == "note" {
         "Note"
     } else if lc_kind == "tip" {
@@ -243,7 +243,7 @@ priv fn slice_str(bytes: [u8], sp: md.Span) -> str {
 
 priv fn push_bytes_escaped(data: [u8], mut out: std.bytes.Bytes) {
     let s = std.text.from_utf8_slice(data) ?? ""
-    marrow.util.html_escape_into(s, mut out)
+    rubric.util.html_escape_into(s, mut out)
 }
 
 priv fn push_inline_tag(tag: md.Tag, close: bool, mut out: std.bytes.Bytes) {
@@ -285,7 +285,7 @@ priv fn render_inlines(mut inl: md.Inlines, data: [u8], unsafe_html: bool, mut o
             .Autolink { kind, text, safe } => {
                 let s = std.text.from_utf8_slice(text) ?? ""
                 if img_depth > 0u64 {
-                    marrow.util.html_escape_into(s, mut out)
+                    rubric.util.html_escape_into(s, mut out)
                 } else if safe {
                     out.push_str("<a href=\"")
                     match kind {
@@ -293,12 +293,12 @@ priv fn render_inlines(mut inl: md.Inlines, data: [u8], unsafe_html: bool, mut o
                         .Www => out.push_str("http://")
                         _ => {}
                     }
-                    marrow.util.html_escape_into(s, mut out)
+                    rubric.util.html_escape_into(s, mut out)
                     out.push_str("\">")
-                    marrow.util.html_escape_into(s, mut out)
+                    rubric.util.html_escape_into(s, mut out)
                     out.push_str("</a>")
                 } else {
-                    marrow.util.html_escape_into(s, mut out)
+                    rubric.util.html_escape_into(s, mut out)
                 }
             }
             .Open { tag } => {
@@ -515,7 +515,7 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                             out.push_str("<aside class=\"callout callout-")
                             out.push_str(ch.kind)
                             out.push_str("\">\n<p class=\"callout-title\">")
-                            marrow.util.html_escape_into(ch.title, mut out)
+                            rubric.util.html_escape_into(ch.title, mut out)
                             out.push_str("</p>\n")
                             quote_stack.push(true)
                             next_para_body_offset = .Some(ch.body_offset)
@@ -593,7 +593,7 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                     word_count += count_words_plain(plain)
                     let heading_id: str = ""
                     if opts.heading_ids {
-                        let base_slug = marrow.util.slugify_heading(plain)
+                        let base_slug = rubric.util.slugify_heading(plain)
                         if !base_slug.is_empty() {
                             let seen_n = slug_counts.lookup(base_slug) ?? 0u64
                             let final_slug = if seen_n == 0u64 {
@@ -605,7 +605,7 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                             }
                             slug_counts.insert(move base_slug, seen_n + 1u64)
                             out.push_str(" id=\"")
-                            marrow.util.html_escape_into(final_slug, mut out)
+                            rubric.util.html_escape_into(final_slug, mut out)
                             out.push_str("\"")
                             heading_id = move final_slug
                         }
@@ -613,13 +613,13 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                     out.push_str(">")
                     if opts.anchor_links == .Left && !heading_id.is_empty() {
                         out.push_str("<a class=\"heading-anchor\" href=\"#")
-                        marrow.util.html_escape_into(heading_id, mut out)
+                        rubric.util.html_escape_into(heading_id, mut out)
                         out.push_str("\" aria-hidden=\"true\">#</a>")
                     }
                     render_inlines(mut inl, hbytes, opts.unsafe_html, mut out)
                     if opts.anchor_links == .Right && !heading_id.is_empty() {
                         out.push_str("<a class=\"heading-anchor\" href=\"#")
-                        marrow.util.html_escape_into(heading_id, mut out)
+                        rubric.util.html_escape_into(heading_id, mut out)
                         out.push_str("\" aria-hidden=\"true\">#</a>")
                     }
                     toc.push(TocEntry { level: lvl, id: move heading_id, text: move plain })
@@ -652,7 +652,7 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                     word_count += count_words_plain(plain)
                     if first_para_plain.is_empty() {
                         let trimmed = plain.trim()
-                        if !trimmed.is_empty() && !trimmed.starts_with("@@MARROW_SC_") && !trimmed.starts_with("@@MARROW_MATH_") {
+                        if !trimmed.is_empty() && !trimmed.starts_with("@@RUBRIC_SC_") && !trimmed.starts_with("@@RUBRIC_MATH_") {
                             first_para_plain = move trimmed
                         }
                     }
@@ -670,17 +670,17 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                 }
                 .Code { info, text: cspan } => {
                     let info_str = slice_str(text, info)
-                    let cmeta = marrow.highlight.parse_code_info(info_str)
+                    let cmeta = rubric.highlight.parse_code_info(info_str)
                     let code_str = slice_str(text, cspan)
                     let lc_lang = cmeta.lang.trim()
                     if opts.mermaid && (lc_lang == "mermaid" || lc_lang == "MERMAID") {
                         match render_mermaid_block(code_str) {
                             .Some(fig) => out.push_str(fig)
-                            .None => out.push_str(marrow.highlight.plain_code(cmeta.lang, code_str))
+                            .None => out.push_str(rubric.highlight.plain_code(cmeta.lang, code_str))
                         }
                     } else {
                         word_count += count_words_plain(code_str)
-                        out.push_str(marrow.highlight.highlight_code_meta(cmeta, code_str, opts.highlight))
+                        out.push_str(rubric.highlight.highlight_code_meta(cmeta, code_str, opts.highlight))
                     }
                 }
                 .Raw { text: rspan } => {
@@ -690,7 +690,7 @@ pub fn render_full(src: str, opts: MarkdownOptions) -> MarkdownResult {
                         }
                     } else {
                         let s = slice_str(text, rspan)
-                        marrow.util.html_escape_into(s, mut out)
+                        rubric.util.html_escape_into(s, mut out)
                     }
                 }
                 .Table { text: tspan, layout } => {

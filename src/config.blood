@@ -1,4 +1,4 @@
-namespace marrow.config
+namespace rubric.config
 
 @derive(Copy, Eq)
 pub enum FeedFormat {
@@ -67,7 +67,7 @@ pub struct SiteConfig {
     pub url: str = ""
     pub lang: str = "en"
     pub description: str = ""
-    pub extra: Vec<marrow.value.Entry> = []
+    pub extra: Vec<rubric.value.Entry> = []
 }
 
 pub struct FeedConfig {
@@ -136,7 +136,7 @@ priv fn key_in_list(key: str, known: [str]) -> bool {
 }
 
 priv fn warn_unknown_keys(
-    table: marrow.value.Value,
+    table: rubric.value.Value,
     section_label: str,
     known: [str],
     path: str,
@@ -175,35 +175,35 @@ pub fn default_config() -> Config {
 }
 
 pub fn normalize_site_url(url: str) -> str {
-    marrow.util.normalize_site_url(url)
+    rubric.util.normalize_site_url(url)
 }
 
 pub fn normalize_base_path(raw: str) -> str {
-    marrow.util.normalize_base_path(raw)
+    rubric.util.normalize_base_path(raw)
 }
 
 pub fn prefix_base_path(base_path: str, path: str) -> str {
-    marrow.util.prefix_base_path(base_path, path)
+    rubric.util.prefix_base_path(base_path, path)
 }
 
-pub fn Config.site_value(cfg: Config) -> marrow.value.Value {
-    let entries: Vec<marrow.value.Entry> = []
-    marrow.value.entries_set(mut entries, "title", marrow.value.from_str(cfg.site.title.clone()))
-    marrow.value.entries_set(mut entries, "url", marrow.value.from_str(normalize_site_url(cfg.site.url)))
-    marrow.value.entries_set(mut entries, "base_path", marrow.value.from_str(cfg.base_path.clone()))
-    marrow.value.entries_set(mut entries, "lang", marrow.value.from_str(cfg.site.lang.clone()))
-    marrow.value.entries_set(mut entries, "description", marrow.value.from_str(cfg.site.description.clone()))
+pub fn Config.site_value(cfg: Config) -> rubric.value.Value {
+    let entries: Vec<rubric.value.Entry> = []
+    rubric.value.entries_set(mut entries, "title", rubric.value.from_str(cfg.site.title.clone()))
+    rubric.value.entries_set(mut entries, "url", rubric.value.from_str(normalize_site_url(cfg.site.url)))
+    rubric.value.entries_set(mut entries, "base_path", rubric.value.from_str(cfg.base_path.clone()))
+    rubric.value.entries_set(mut entries, "lang", rubric.value.from_str(cfg.site.lang.clone()))
+    rubric.value.entries_set(mut entries, "description", rubric.value.from_str(cfg.site.description.clone()))
     for e in cfg.site.extra {
-        marrow.value.entries_set(mut entries, e.key.clone(), e.value.clone())
+        rubric.value.entries_set(mut entries, e.key.clone(), e.value.clone())
     }
-    marrow.value.from_obj(move entries)
+    rubric.value.from_obj(move entries)
 }
 
 pub fn parse(src: str, path: str) -> Config fails { ConfigError } {
     let root = try {
-        marrow.value.parse_toml(src)?
+        rubric.value.parse_toml(src)?
     } catch {
-        marrow.value.ParseError { message, .. } => fail .ParseFailed { path: path.clone(), message: move message }
+        rubric.value.ParseError { message, .. } => fail .ParseFailed { path: path.clone(), message: move message }
     }
 
     let cfg = default_config()
@@ -835,7 +835,7 @@ priv fn parse_field_type(raw: str, field_name: str) -> (FieldType, bool) fails {
     } else {
         t.clone()
     }
-    let lc = marrow.util.ascii_lower(clean)
+    let lc = rubric.util.ascii_lower(clean)
     let ft = if lc == "string" || lc == "str" {
         FieldType.String
     } else if lc == "date" {
@@ -854,7 +854,7 @@ priv fn parse_field_type(raw: str, field_name: str) -> (FieldType, bool) fails {
 
 priv fn parse_schema_field(
     name: str,
-    val: marrow.value.Value,
+    val: rubric.value.Value,
     in_required_list: bool,
     has_required_list: bool,
 ) -> SchemaField fails { ConfigError } {
@@ -887,7 +887,7 @@ priv fn parse_schema_field(
 }
 
 pub fn load(root: str) -> Config needs { std.sys.Fs } fails { ConfigError } {
-    let path = std.path.join(root, "marrow.toml")
+    let path = std.path.join(root, "rubric.toml")
     let exists = try {
         std.sys.Fs.exists(path)?
     } catch {

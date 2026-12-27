@@ -1,6 +1,6 @@
-namespace marrow.update
+namespace rubric.update
 
-pub const DEFAULT_REPO: str = "xchrisbailey/marrow"
+pub const DEFAULT_REPO: str = "xchrisbailey/rubric"
 pub const DEFAULT_API_BASE: str = "https://api.github.com"
 pub const MAX_ARCHIVE_BYTES: u64 = 134_217_728u64 // 128 MiB
 pub const MAX_META_BYTES: u64 = 2_097_152u64 // 2 MiB
@@ -47,7 +47,7 @@ pub struct UpdateReport {
 pub struct CompletionDirs {
     pub home: str,
     pub xdg_config_home: str,
-    pub marrow_home: str,
+    pub rubric_home: str,
 }
 
 priv struct ReleaseQuery {
@@ -184,7 +184,7 @@ priv fn cmp_pre(a: str, b: str) -> i8 {
             (.Some(_), .None) => return -1i8,
             (.None, .Some(_)) => return 1i8,
             (.None, .None) => {
-                let ord = marrow.util.cmp_str(ai, bi)
+                let ord = rubric.util.cmp_str(ai, bi)
                 return match ord {
                     .Less => -1i8,
                     .Equal => 0i8,
@@ -218,11 +218,11 @@ pub fn is_newer_version(current: str, candidate: str) -> Result<bool, str> {
 
 pub fn asset_archive_name(version: str, target: str) -> str {
     let v = strip_v_prefix(version)
-    "marrow-$v-$target.tar.gz"
+    "rubric-$v-$target.tar.gz"
 }
 
 pub fn map_arch(uname_m: str) -> Option<str> {
-    let m = marrow.util.ascii_lower(uname_m.trim())
+    let m = rubric.util.ascii_lower(uname_m.trim())
     if m == "arm64" || m == "aarch64" {
         .Some("arm64")
     } else if m == "x86_64" || m == "amd64" {
@@ -262,9 +262,9 @@ pub fn detect_target() -> Result<str, str> needs { std.sys.Process } {
 
 pub fn parse_release_json(body: str) -> Result<ReleaseInfo, str> {
     let root = try {
-        marrow.value.parse_json(body)?
+        rubric.value.parse_json(body)?
     } catch {
-        marrow.value.ParseError { message, .. } => return .Err("invalid release JSON: $message")
+        rubric.value.ParseError { message, .. } => return .Err("invalid release JSON: $message")
     }
     let tag_name = match root.get_view("tag_name") {
         .Some(v) => v.as_str() ?? "",
@@ -349,7 +349,7 @@ pub fn parse_checksums(text: str, filename: str) -> Option<str> {
             move rest
         }
         if entry_name == filename {
-            return .Some(marrow.util.ascii_lower(hash_v.to_owned()))
+            return .Some(rubric.util.ascii_lower(hash_v.to_owned()))
         }
     }
     .None
@@ -368,7 +368,7 @@ pub fn sha256_hex(bytes: [u8]) -> str {
 }
 
 pub fn verify_sha256(bytes: [u8], expected_hex: str) -> bool {
-    let exp = marrow.util.ascii_lower(expected_hex.trim())
+    let exp = rubric.util.ascii_lower(expected_hex.trim())
     if exp.len() != 64u64 {
         return false
     }
@@ -386,7 +386,7 @@ priv fn env_non_empty(name: str) -> Option<str> needs { std.sys.Env } {
 }
 
 priv fn resolve_github_token() -> Option<str> needs { std.sys.Env } {
-    if env_non_empty("MARROW_GITHUB_TOKEN") is .Some(t) { return .Some(move t) }
+    if env_non_empty("RUBRIC_GITHUB_TOKEN") is .Some(t) { return .Some(move t) }
     if env_non_empty("GITHUB_TOKEN") is .Some(t) { return .Some(move t) }
     env_non_empty("GH_TOKEN")
 }
@@ -446,7 +446,7 @@ priv fn fetch_release_info(
     }
     let req = make_get_request(
         url,
-        "marrow/${query.current_version}",
+        "rubric/${query.current_version}",
         "application/vnd.github+json",
         token,
         MAX_META_BYTES,
@@ -503,7 +503,7 @@ priv fn download_asset(
     let req_tok: Option<str> = if use_api { token } else { .None }
     let req = make_get_request(
         url,
-        "marrow/$current_version",
+        "rubric/$current_version",
         accept,
         req_tok,
         max_bytes,
@@ -535,7 +535,7 @@ pub fn replace_binary_atomic(new_binary_bytes: [u8], target_path: str) needs { s
     }
     let pid_s = ""
     std.text.push_u64(mut pid_s, std.sys.Process.pid().to_u64())
-    let tmp_path = std.path.join(parent, ".marrow-update-$pid_s.tmp")
+    let tmp_path = std.path.join(parent, ".rubric-update-$pid_s.tmp")
 
     // Remove any stale temp file from a previous crashed update
     let _ = try {
@@ -563,7 +563,7 @@ pub fn replace_binary_atomic(new_binary_bytes: [u8], target_path: str) needs { s
                 std.sys.IoError { .. } => false
             }
             if kind == .Denied {
-                fail UpdateError { msg: "permission denied writing to $parent (consider installing marrow in ~/.marrow/bin)" }
+                fail UpdateError { msg: "permission denied writing to $parent (consider installing rubric in ~/.rubric/bin)" }
             }
             fail UpdateError { msg: "failed to write updated binary to $tmp_path" }
         }
@@ -605,7 +605,7 @@ pub fn replace_binary_atomic(new_binary_bytes: [u8], target_path: str) needs { s
                 std.sys.IoError { .. } => false
             }
             if kind == .Denied {
-                fail UpdateError { msg: "permission denied replacing $target_path (consider installing marrow in ~/.marrow/bin)" }
+                fail UpdateError { msg: "permission denied replacing $target_path (consider installing rubric in ~/.rubric/bin)" }
             }
             fail UpdateError { msg: "failed to atomically replace $target_path" }
         }
@@ -619,15 +619,15 @@ pub fn extract_binary_from_tar_gz(tar_gz_bytes: [u8], staging_dir: str) -> Vec<u
         e => fail UpdateError { msg: "failed to create staging directory $staging_dir: ${format_io_err(e)}" }
     }
     let archive_path = std.path.join(staging_dir, "release.tar.gz")
-    let bin_path = std.path.join(staging_dir, "marrow")
+    let bin_path = std.path.join(staging_dir, "rubric")
     try {
-        marrow.util.write_fast_bytes(archive_path, tar_gz_bytes)?
+        rubric.util.write_fast_bytes(archive_path, tar_gz_bytes)?
     } catch {
         e => fail UpdateError { msg: "failed to write downloaded archive: ${format_io_err(e)}" }
     }
     let cmd = std.sys.Command {
         program: "tar",
-        args: ["-xzf", archive_path, "-C", staging_dir.clone(), "marrow"],
+        args: ["-xzf", archive_path, "-C", staging_dir.clone(), "rubric"],
         cwd: "",
         stdout: .Capture,
         stderr: .Capture,
@@ -645,10 +645,10 @@ pub fn extract_binary_from_tar_gz(tar_gz_bytes: [u8], staging_dir: str) -> Vec<u
     let bytes = try {
         std.sys.Fs.read(bin_path)?
     } catch {
-        e => fail UpdateError { msg: "extracted archive missing 'marrow' binary: ${format_io_err(e)}" }
+        e => fail UpdateError { msg: "extracted archive missing 'rubric' binary: ${format_io_err(e)}" }
     }
     if bytes.is_empty() {
-        fail UpdateError { msg: "extracted 'marrow' binary is empty" }
+        fail UpdateError { msg: "extracted 'rubric' binary is empty" }
     }
     move bytes
 }
@@ -679,7 +679,7 @@ priv fn refresh_one_completion(new_bin_path: str, shell_name: str, comp_path: st
         return false
     }
     try {
-        marrow.util.write_fast_str(comp_path, out.stdout)?
+        rubric.util.write_fast_str(comp_path, out.stdout)?
         true
     } catch {
         std.sys.IoError { .. } => false
@@ -691,19 +691,19 @@ pub fn refresh_installed_completions(
     dirs: CompletionDirs,
 ) -> Vec<str> needs { std.sys.Fs, std.sys.Process } {
     let refreshed: Vec<str> = []
-    let eff_marrow_home = if !dirs.marrow_home.is_empty() {
-        dirs.marrow_home.clone()
+    let eff_rubric_home = if !dirs.rubric_home.is_empty() {
+        dirs.rubric_home.clone()
     } else if !dirs.home.is_empty() {
-        std.path.join(dirs.home, ".marrow")
+        std.path.join(dirs.home, ".rubric")
     } else {
         ""
     }
-    if !eff_marrow_home.is_empty() {
-        let zsh_path = std.path.join(eff_marrow_home, "completions/_marrow")
+    if !eff_rubric_home.is_empty() {
+        let zsh_path = std.path.join(eff_rubric_home, "completions/_rubric")
         if refresh_one_completion(new_bin_path, "zsh", zsh_path) {
             refreshed.push(move zsh_path)
         }
-        let bash_path = std.path.join(eff_marrow_home, "completions/marrow.bash")
+        let bash_path = std.path.join(eff_rubric_home, "completions/rubric.bash")
         if refresh_one_completion(new_bin_path, "bash", bash_path) {
             refreshed.push(move bash_path)
         }
@@ -716,7 +716,7 @@ pub fn refresh_installed_completions(
         ""
     }
     if !eff_xdg.is_empty() {
-        let fish_path = std.path.join(eff_xdg, "fish/completions/marrow.fish")
+        let fish_path = std.path.join(eff_xdg, "fish/completions/rubric.fish")
         if refresh_one_completion(new_bin_path, "fish", fish_path) {
             refreshed.push(move fish_path)
         }
@@ -725,8 +725,8 @@ pub fn refresh_installed_completions(
 }
 
 pub fn run_update(opts: UpdateOptions) -> UpdateReport needs { std.sys.Env, std.sys.Fs, std.sys.Process, http.Client } fails { UpdateError } {
-    let repo = env_non_empty("MARROW_REPO") ?? DEFAULT_REPO
-    let api_base = env_non_empty("MARROW_API_URL") ?? DEFAULT_API_BASE
+    let repo = env_non_empty("RUBRIC_REPO") ?? DEFAULT_REPO
+    let api_base = env_non_empty("RUBRIC_API_URL") ?? DEFAULT_API_BASE
     let token = resolve_github_token()
 
     let target = match detect_target() {
@@ -807,7 +807,7 @@ pub fn run_update(opts: UpdateOptions) -> UpdateReport needs { std.sys.Env, std.
     }
     let pid_s = ""
     std.text.push_u64(mut pid_s, std.sys.Process.pid().to_u64())
-    let staging_dir = std.path.join(parent_dir, ".marrow-stage-$pid_s")
+    let staging_dir = std.path.join(parent_dir, ".rubric-stage-$pid_s")
     defer {
         let _ = try {
             std.sys.Fs.remove_tree(staging_dir)?
@@ -823,7 +823,7 @@ pub fn run_update(opts: UpdateOptions) -> UpdateReport needs { std.sys.Env, std.
     let comp_dirs = CompletionDirs {
         home: env_non_empty("HOME") ?? "",
         xdg_config_home: env_non_empty("XDG_CONFIG_HOME") ?? "",
-        marrow_home: env_non_empty("MARROW_HOME") ?? "",
+        rubric_home: env_non_empty("RUBRIC_HOME") ?? "",
     }
     let refreshed = refresh_installed_completions(install_path, comp_dirs)
 

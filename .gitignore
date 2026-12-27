@@ -1,10 +1,10 @@
 .blood/
-.marrow/
-marrow
+.rubric/
+rubric
 fixtures/workshop/public/
-fixtures/workshop/.marrow/
+fixtures/workshop/.rubric/
 site/public/
-site/.marrow/
+site/.rubric/
 *.o
 *.dSYM/
 .DS_Store

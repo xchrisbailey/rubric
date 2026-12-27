@@ -1,31 +1,31 @@
-namespace marrow.builder
+namespace rubric.builder
 
 priv fn render_mini_template(
     tpl: str,
     source_name: str,
-    extra: marrow.value.Value,
-    parsed_partials: Map<str, Vec<marrow.template.Node>>,
+    extra: rubric.value.Value,
+    parsed_partials: Map<str, Vec<rubric.template.Node>>,
 ) -> str fails { BuildError } {
     if !tpl.contains("{{") {
         return tpl.clone()
     }
     let nodes = try {
-        marrow.template.parse_template(tpl, source_name)?
+        rubric.template.parse_template(tpl, source_name)?
     } catch {
         te => fail BuildError { stage: "routes", message: te.format() }
     }
-    let locals = marrow.template.PageLocals {
-        page: marrow.value.empty_obj(),
+    let locals = rubric.template.PageLocals {
+        page: rubric.value.empty_obj(),
         page_content: "",
         has_page_content: false,
-        section: marrow.value.from_list([]),
+        section: rubric.value.from_list([]),
         extra: extra.clone(),
     }
     let out = try {
-        marrow.template.render_parsed(
+        rubric.template.render_parsed(
             nodes.view_of(),
             source_name,
-            marrow.value.empty_obj(),
+            rubric.value.empty_obj(),
             locals,
             parsed_partials,
             tpl.len() + 32u64,
@@ -51,12 +51,12 @@ priv fn top_data_key(path: str) -> str {
     }
 }
 
-priv fn default_item_slug(item: marrow.value.Value, idx: u64) -> str {
+priv fn default_item_slug(item: rubric.value.Value, idx: u64) -> str {
     for key in ["slug", "value", "id", "key", "name"] {
         if item.get_view(key) is .Some(v) {
             let s = v.to_display_str().trim()
             if !s.is_empty() {
-                return marrow.util.slugify_heading(s)
+                return rubric.util.slugify_heading(s)
             }
         }
     }
@@ -67,11 +67,11 @@ priv fn default_item_slug(item: marrow.value.Value, idx: u64) -> str {
 
 /// Expands template pages with `from_data` / `paginate_data` frontmatter into N concrete pages.
 pub fn expand_data_routes(
-    move pages: Vec<marrow.router.PageEntry>,
-    data_root: marrow.value.Value,
+    move pages: Vec<rubric.router.PageEntry>,
+    data_root: rubric.value.Value,
     site_url: str,
-    parsed_partials: Map<str, Vec<marrow.template.Node>>,
-) -> Vec<marrow.router.PageEntry> fails { BuildError } {
+    parsed_partials: Map<str, Vec<rubric.template.Node>>,
+) -> Vec<rubric.router.PageEntry> fails { BuildError } {
     let has_from_data = for p in pages {
         if !p.from_data.is_empty() {
             break true
@@ -83,7 +83,7 @@ pub fn expand_data_routes(
         return pages
     }
 
-    let out: Vec<marrow.router.PageEntry> = []
+    let out: Vec<rubric.router.PageEntry> = []
     let seen_outputs: Map<str, str> = Map.new()
 
     for page in pages {
@@ -93,14 +93,14 @@ pub fn expand_data_routes(
             continue
         }
 
-        let items: Vec<marrow.value.Value> = match data_root.get_path_view(page.from_data) {
+        let items: Vec<rubric.value.Value> = match data_root.get_path_view(page.from_data) {
             .Some(v) => match v {
                 .List { items: xs } => xs.clone()
                 .Obj { entries } => {
-                    let list: Vec<marrow.value.Value> = []
+                    let list: Vec<rubric.value.Value> = []
                     for e in entries {
-                        let o = marrow.value.empty_obj()
-                        o.set("key", marrow.value.from_str(e.key.clone()))
+                        let o = rubric.value.empty_obj()
+                        o.set("key", rubric.value.from_str(e.key.clone()))
                         o.set("value", e.value.clone())
                         list.push(move o)
                     }
@@ -120,10 +120,10 @@ pub fn expand_data_routes(
         let dkey = top_data_key(page.from_data)
         for idx in 0u64..items.len() {
             let item = items[idx].clone()
-            let extra = marrow.value.empty_obj()
+            let extra = rubric.value.empty_obj()
             extra.set("item", item.clone())
             extra.set("$$item", item.clone())
-            extra.set("index", marrow.value.from_int(idx.to_i64()))
+            extra.set("index", rubric.value.from_int(idx.to_i64()))
 
             let rendered_perm = if !page.raw_permalink.is_empty() {
                 render_mini_template(page.raw_permalink, page.rel_path, extra, parsed_partials)?
@@ -131,7 +131,7 @@ pub fn expand_data_routes(
                 let islg = default_item_slug(item, idx)
                 if page.section.is_empty() { "/$islg/" } else { "/${page.section}/$islg/" }
             }
-            let (url_path, out_rel, url) = marrow.router.permalink_to_paths(site_url, rendered_perm)
+            let (url_path, out_rel, url) = rubric.router.permalink_to_paths(site_url, rendered_perm)
             if seen_outputs.lookup(out_rel) is .Some(prev_src) {
                 fail BuildError {
                     stage: "routes",
@@ -159,19 +159,19 @@ pub fn expand_data_routes(
         }
     }
 
-    out.sort_by { a, b => marrow.util.cmp_str(a.url_path, b.url_path) }
+    out.sort_by { a, b => rubric.util.cmp_str(a.url_path, b.url_path) }
     out
 }
 
-priv fn sort_pages_newest_first(mut list: Vec<marrow.router.PageEntry>) {
+priv fn sort_pages_newest_first(mut list: Vec<rubric.router.PageEntry>) {
     list.sort_by { a, b =>
-        let da = marrow.util.format_iso_date(a.date)
-        let db = marrow.util.format_iso_date(b.date)
-        let ord = marrow.util.cmp_str(db, da)
+        let da = rubric.util.format_iso_date(a.date)
+        let db = rubric.util.format_iso_date(b.date)
+        let ord = rubric.util.cmp_str(db, da)
         if ord != .Equal {
             ord
         } else {
-            marrow.util.cmp_str(a.url_path, b.url_path)
+            rubric.util.cmp_str(a.url_path, b.url_path)
         }
     }
 }
@@ -193,8 +193,8 @@ priv fn capitalize_first(s: str) -> str {
     s.clone()
 }
 
-pub fn effective_taxonomies(cfg: marrow.config.Config, tpl_store: marrow.layouts.TemplateStore) -> Vec<marrow.config.TaxonomyConfig> {
-    let list: Vec<marrow.config.TaxonomyConfig> = []
+pub fn effective_taxonomies(cfg: rubric.config.Config, tpl_store: rubric.layouts.TemplateStore) -> Vec<rubric.config.TaxonomyConfig> {
+    let list: Vec<rubric.config.TaxonomyConfig> = []
     let seen: Set<str> = Set.new()
     for tc in cfg.taxonomies {
         if !seen.contains(tc.name) {
@@ -205,7 +205,7 @@ pub fn effective_taxonomies(cfg: marrow.config.Config, tpl_store: marrow.layouts
     let wants_tags = cfg.taxonomies_tags || tpl_store.layouts.contains("tags/list") || tpl_store.layouts.contains("tags/single")
     if wants_tags && !seen.contains("tags") {
         seen.insert("tags")
-        list.push(marrow.config.TaxonomyConfig {
+        list.push(rubric.config.TaxonomyConfig {
             name: "tags",
             ordered: false,
             paginate_by: cfg.taxonomy_paginate_by,
@@ -217,15 +217,15 @@ pub fn effective_taxonomies(cfg: marrow.config.Config, tpl_store: marrow.layouts
 /// Generates `/<tax>/` and `/<tax>/<slug>/` taxonomy pages for all configured taxonomies
 /// (preserving backward compatibility with auto `/tags/` when `layouts/tags/*` or `[taxonomies] tags = true`).
 pub fn append_taxonomy_pages(
-    mut pages: Vec<marrow.router.PageEntry>,
-    cfg: marrow.config.Config,
-    tpl_store: marrow.layouts.TemplateStore,
+    mut pages: Vec<rubric.router.PageEntry>,
+    cfg: rubric.config.Config,
+    tpl_store: rubric.layouts.TemplateStore,
 ) {
     append_taxonomy_pages_with_refs(
         mut pages,
         cfg,
         tpl_store,
-        marrow.template.TemplateRefs {
+        rubric.template.TemplateRefs {
             uses_taxonomy_global: true,
             uses_term_pages_on_list: true,
         },
@@ -233,10 +233,10 @@ pub fn append_taxonomy_pages(
 }
 
 pub fn append_taxonomy_pages_with_refs(
-    mut pages: Vec<marrow.router.PageEntry>,
-    cfg: marrow.config.Config,
-    tpl_store: marrow.layouts.TemplateStore,
-    refs: marrow.template.TemplateRefs,
+    mut pages: Vec<rubric.router.PageEntry>,
+    cfg: rubric.config.Config,
+    tpl_store: rubric.layouts.TemplateStore,
+    refs: rubric.template.TemplateRefs,
 ) {
     let active_taxes = effective_taxonomies(cfg, tpl_store)
     if active_taxes.is_empty() {
@@ -252,7 +252,7 @@ pub fn append_taxonomy_pages_with_refs(
         existing_urls.insert(p.url_path.clone())
         if p.is_html && !p.is_section_index && !p.source_path.starts_with("<taxonomy:") {
             source_indices.push(i)
-            iso_dates.push(marrow.util.format_iso_date(p.date))
+            iso_dates.push(rubric.util.format_iso_date(p.date))
         } else {
             iso_dates.push("")
         }
@@ -271,9 +271,9 @@ pub fn append_taxonomy_pages_with_refs(
         let slug_pages: Map<str, Vec<u64>> = Map.new()
 
         for pi in source_indices {
-            let terms = marrow.router.extract_taxonomy_terms(pages[pi], tname)
+            let terms = rubric.router.extract_taxonomy_terms(pages[pi], tname)
             for raw_term in terms {
-                let sl = marrow.util.slugify_heading(raw_term)
+                let sl = rubric.util.slugify_heading(raw_term)
                 if sl.is_empty() {
                     continue
                 }
@@ -291,53 +291,53 @@ pub fn append_taxonomy_pages_with_refs(
             }
         }
 
-        slug_order.sort_by { a, b => marrow.util.cmp_str(a, b) }
+        slug_order.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
         let list_url = "/$tname/"
         let need_list_page = !existing_urls.contains(list_url)
-        let terms_vals: Vec<marrow.value.Value> = if need_list_page { Vec.with_capacity(slug_order.len()) } else { [] }
-        let term_objs: Vec<marrow.value.Value> = Vec.with_capacity(slug_order.len())
+        let terms_vals: Vec<rubric.value.Value> = if need_list_page { Vec.with_capacity(slug_order.len()) } else { [] }
+        let term_objs: Vec<rubric.value.Value> = Vec.with_capacity(slug_order.len())
 
         for sl in slug_order {
             let name = slug_name.lookup(sl) ?? sl.clone()
             let plist = slug_pages.remove(sl) ?? []
             if tax.ordered {
-                plist.sort_by { ai, bi => marrow.router.cmp_series_pages(pages[ai], pages[bi]) }
+                plist.sort_by { ai, bi => rubric.router.cmp_series_pages(pages[ai], pages[bi]) }
             } else {
                 plist.sort_by { ai, bi =>
-                    let ord = marrow.util.cmp_str(iso_dates[bi], iso_dates[ai])
+                    let ord = rubric.util.cmp_str(iso_dates[bi], iso_dates[ai])
                     if ord != .Equal {
                         ord
                     } else {
-                        marrow.util.cmp_str(pages[ai].url_path, pages[bi].url_path)
+                        rubric.util.cmp_str(pages[ai].url_path, pages[bi].url_path)
                     }
                 }
             }
             let pcount = plist.len().to_i64()
-            let pvals: Vec<marrow.value.Value> = Vec.with_capacity(plist.len())
+            let pvals: Vec<rubric.value.Value> = Vec.with_capacity(plist.len())
             for pi in plist {
-                pvals.push(marrow.router.page_to_summary_value(pages[pi]))
+                pvals.push(rubric.router.page_to_summary_value(pages[pi]))
             }
             let tpath = "/$tname/$sl/"
-            let turl = marrow.util.join_site_url(cfg.site.url, tpath)
+            let turl = rubric.util.join_site_url(cfg.site.url, tpath)
 
             if need_list_page && !refs.uses_term_pages_on_list {
-                let meta_obj = marrow.value.empty_obj()
-                meta_obj.set("name", marrow.value.from_str(name.clone()))
-                meta_obj.set("slug", marrow.value.from_str(sl.clone()))
-                meta_obj.set("path", marrow.value.from_str(tpath.clone()))
-                meta_obj.set("url", marrow.value.from_str(turl.clone()))
-                meta_obj.set("count", marrow.value.from_int(pcount))
+                let meta_obj = rubric.value.empty_obj()
+                meta_obj.set("name", rubric.value.from_str(name.clone()))
+                meta_obj.set("slug", rubric.value.from_str(sl.clone()))
+                meta_obj.set("path", rubric.value.from_str(tpath.clone()))
+                meta_obj.set("url", rubric.value.from_str(turl.clone()))
+                meta_obj.set("count", rubric.value.from_int(pcount))
                 terms_vals.push(move meta_obj)
             }
 
-            let term_obj = marrow.value.empty_obj()
-            term_obj.set("name", marrow.value.from_str(move name))
-            term_obj.set("slug", marrow.value.from_str(sl.clone()))
-            term_obj.set("path", marrow.value.from_str(move tpath))
-            term_obj.set("url", marrow.value.from_str(move turl))
-            term_obj.set("count", marrow.value.from_int(pcount))
-            term_obj.set("pages", marrow.value.from_list(move pvals))
+            let term_obj = rubric.value.empty_obj()
+            term_obj.set("name", rubric.value.from_str(move name))
+            term_obj.set("slug", rubric.value.from_str(sl.clone()))
+            term_obj.set("path", rubric.value.from_str(move tpath))
+            term_obj.set("url", rubric.value.from_str(move turl))
+            term_obj.set("count", rubric.value.from_int(pcount))
+            term_obj.set("pages", rubric.value.from_list(move pvals))
 
             if need_list_page && refs.uses_term_pages_on_list {
                 terms_vals.push(term_obj.clone())
@@ -347,14 +347,14 @@ pub fn append_taxonomy_pages_with_refs(
 
         if need_list_page {
             existing_urls.insert(list_url.clone())
-            let extra = marrow.value.empty_obj()
+            let extra = rubric.value.empty_obj()
             if refs.uses_taxonomy_global {
-                let tax_obj = marrow.value.empty_obj()
-                tax_obj.set("name", marrow.value.from_str(tname.clone()))
-                tax_obj.set("terms", marrow.value.from_list(terms_vals.clone()))
+                let tax_obj = rubric.value.empty_obj()
+                tax_obj.set("name", rubric.value.from_str(tname.clone()))
+                tax_obj.set("terms", rubric.value.from_list(terms_vals.clone()))
                 extra.set("$$taxonomy", move tax_obj)
             }
-            extra.set("$$terms", marrow.value.from_list(move terms_vals))
+            extra.set("$$terms", rubric.value.from_list(move terms_vals))
 
             let default_body = if has_list_layout {
                 ""
@@ -363,12 +363,12 @@ pub fn append_taxonomy_pages_with_refs(
             }
             let layout_key = if has_list_layout { list_layout_key.clone() } else { "" }
 
-            pages.push(marrow.router.PageEntry {
+            pages.push(rubric.router.PageEntry {
                 source_path: "<taxonomy:$tname>",
                 rel_path: "$tname/index.hbs",
                 out_rel: "$tname/index.html",
                 url_path: list_url.clone(),
-                url: marrow.util.join_site_url(cfg.site.url, list_url),
+                url: rubric.util.join_site_url(cfg.site.url, list_url),
                 section: tname.clone(),
                 slug: tname.clone(),
                 kind: .Template,
@@ -380,7 +380,7 @@ pub fn append_taxonomy_pages_with_refs(
                 draft: false,
                 layout: move layout_key,
                 tags: [],
-                params: marrow.value.empty_obj(),
+                params: rubric.value.empty_obj(),
                 body: move default_body,
                 raw_frontmatter: "",
                 body_start_line: 1u64,
@@ -398,7 +398,7 @@ pub fn append_taxonomy_pages_with_refs(
             }
             existing_urls.insert(tpath.clone())
             let name = slug_name.lookup(sl) ?? sl.clone()
-            let extra = marrow.value.empty_obj()
+            let extra = rubric.value.empty_obj()
             extra.set("$$term", move term_val)
 
             let default_body = if has_single_layout {
@@ -409,12 +409,12 @@ pub fn append_taxonomy_pages_with_refs(
             let layout_key = if has_single_layout { single_layout_key.clone() } else { "" }
             let eff_pag = if tax.paginate_by > 0u64 { tax.paginate_by } else { cfg.taxonomy_paginate_by }
 
-            pages.push(marrow.router.PageEntry {
+            pages.push(rubric.router.PageEntry {
                 source_path: "<taxonomy:$tname/$sl>",
                 rel_path: "$tname/$sl.hbs",
                 out_rel: "$tname/$sl/index.html",
                 url_path: tpath.clone(),
-                url: marrow.util.join_site_url(cfg.site.url, tpath),
+                url: rubric.util.join_site_url(cfg.site.url, tpath),
                 section: tname.clone(),
                 slug: sl.clone(),
                 kind: .Template,
@@ -426,7 +426,7 @@ pub fn append_taxonomy_pages_with_refs(
                 draft: false,
                 layout: move layout_key,
                 tags: [],
-                params: marrow.value.empty_obj(),
+                params: rubric.value.empty_obj(),
                 body: move default_body,
                 raw_frontmatter: "",
                 body_start_line: 1u64,
@@ -465,7 +465,7 @@ priv fn paginated_url_for(base_url: str, page_num: u64) -> (str, str) {
     (move upath, move out_rel)
 }
 
-priv fn effective_paginate_by(p: marrow.router.PageEntry, cfg: marrow.config.Config) -> u64 {
+priv fn effective_paginate_by(p: rubric.router.PageEntry, cfg: rubric.config.Config) -> u64 {
     if p.paginate_by > 0u64 {
         p.paginate_by
     } else if p.is_section_index && !p.section.is_empty() && !p.source_path.starts_with("<taxonomy:") {
@@ -478,7 +478,7 @@ priv fn effective_paginate_by(p: marrow.router.PageEntry, cfg: marrow.config.Con
     }
 }
 
-pub fn has_paginated_pages(pages: [marrow.router.PageEntry], cfg: marrow.config.Config) -> bool {
+pub fn has_paginated_pages(pages: [rubric.router.PageEntry], cfg: rubric.config.Config) -> bool {
     for p in pages {
         if effective_paginate_by(p, cfg) > 0u64 {
             return true
@@ -490,9 +490,9 @@ pub fn has_paginated_pages(pages: [marrow.router.PageEntry], cfg: marrow.config.
 /// Splits paginated pages (via frontmatter `paginate_by` or config `[pagination]`) into
 /// `/<section>/`, `/<section>/page/2/`, ... exposing `$$paginator.{items, page, total_pages, total_items, prev_url, next_url}`.
 pub fn expand_paginated_pages(
-    move pages: Vec<marrow.router.PageEntry>,
-    cfg: marrow.config.Config,
-) -> Vec<marrow.router.PageEntry> {
+    move pages: Vec<rubric.router.PageEntry>,
+    cfg: rubric.config.Config,
+) -> Vec<rubric.router.PageEntry> {
     if !has_paginated_pages(pages.view_of(), cfg) {
         return pages
     }
@@ -502,19 +502,19 @@ pub fn expand_paginated_pages(
     for i in 0u64..pages.len() {
         let p = pages[i]
         if p.is_html && !p.is_section_index && !p.source_path.starts_with("<taxonomy:") {
-            all_content_ranked.push((i, marrow.util.format_iso_date(p.date)))
+            all_content_ranked.push((i, rubric.util.format_iso_date(p.date)))
         }
     }
     all_content_ranked.sort_by { a, b =>
-        let ord = marrow.util.cmp_str(b.1, a.1)
+        let ord = rubric.util.cmp_str(b.1, a.1)
         if ord != .Equal {
             ord
         } else {
-            marrow.util.cmp_str(pages[a.0].url_path, pages[b.0].url_path)
+            rubric.util.cmp_str(pages[a.0].url_path, pages[b.0].url_path)
         }
     }
 
-    let out: Vec<marrow.router.PageEntry> = []
+    let out: Vec<rubric.router.PageEntry> = []
     for p in pages {
         let eff_per_page = effective_paginate_by(p, cfg)
 
@@ -524,7 +524,7 @@ pub fn expand_paginated_pages(
         }
 
         // Gather items to paginate
-        let all_items: Vec<marrow.value.Value> = []
+        let all_items: Vec<rubric.value.Value> = []
         let has_term_pages = match p.extra_globals.get_view("$$term") {
             .Some(tv) => match tv.get_view("pages") {
                 .Some(pv) => match pv {
@@ -552,7 +552,7 @@ pub fn expand_paginated_pages(
                 if !target_sec.is_empty() && cp.section != target_sec {
                     continue
                 }
-                all_items.push(marrow.router.page_to_summary_value(cp))
+                all_items.push(rubric.router.page_to_summary_value(cp))
             }
         }
 
@@ -568,7 +568,7 @@ pub fn expand_paginated_pages(
             let start = (pg - 1u64) * eff_per_page
             let end_raw = start + eff_per_page
             let end = if end_raw > total_items { total_items } else { end_raw }
-            let slice_items: Vec<marrow.value.Value> = []
+            let slice_items: Vec<rubric.value.Value> = []
             if start < end {
                 for i in start..end {
                     slice_items.push(all_items[i].clone())
@@ -578,30 +578,30 @@ pub fn expand_paginated_pages(
             let (upath, orel) = paginated_url_for(base_url, pg)
             let prev_val = if pg > 1u64 {
                 let (pu, _) = paginated_url_for(base_url, pg - 1u64)
-                marrow.value.from_str(move pu)
+                rubric.value.from_str(move pu)
             } else {
-                marrow.value.null()
+                rubric.value.null()
             }
             let next_val = if pg < total_pages {
                 let (nu, _) = paginated_url_for(base_url, pg + 1u64)
-                marrow.value.from_str(move nu)
+                rubric.value.from_str(move nu)
             } else {
-                marrow.value.null()
+                rubric.value.null()
             }
 
-            let pag_obj = marrow.value.empty_obj()
-            pag_obj.set("items", marrow.value.from_list(move slice_items))
-            pag_obj.set("page", marrow.value.from_int(pg.to_i64()))
-            pag_obj.set("per_page", marrow.value.from_int(eff_per_page.to_i64()))
-            pag_obj.set("total_pages", marrow.value.from_int(total_pages.to_i64()))
-            pag_obj.set("total_items", marrow.value.from_int(total_items.to_i64()))
+            let pag_obj = rubric.value.empty_obj()
+            pag_obj.set("items", rubric.value.from_list(move slice_items))
+            pag_obj.set("page", rubric.value.from_int(pg.to_i64()))
+            pag_obj.set("per_page", rubric.value.from_int(eff_per_page.to_i64()))
+            pag_obj.set("total_pages", rubric.value.from_int(total_pages.to_i64()))
+            pag_obj.set("total_items", rubric.value.from_int(total_items.to_i64()))
             pag_obj.set("prev_url", move prev_val)
             pag_obj.set("next_url", move next_val)
 
             let gen = p.clone()
             gen.url_path = upath.clone()
             gen.out_rel = move orel
-            gen.url = marrow.util.join_site_url(cfg.site.url, upath)
+            gen.url = rubric.util.join_site_url(cfg.site.url, upath)
             gen.extra_globals.set("$$paginator", move pag_obj)
             out.push(move gen)
         }

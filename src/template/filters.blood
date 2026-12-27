@@ -1,6 +1,6 @@
-namespace marrow.template
+namespace rubric.template
 
-priv fn list_contains_val(items: [marrow.value.Value], target: marrow.value.Value) -> bool {
+priv fn list_contains_val(items: [rubric.value.Value], target: rubric.value.Value) -> bool {
     for item in items {
         if item == target {
             return true
@@ -9,36 +9,36 @@ priv fn list_contains_val(items: [marrow.value.Value], target: marrow.value.Valu
     false
 }
 
-pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Value], source: str, line: u64) -> marrow.value.Value fails { TemplateError } {
+pub fn apply_filter(name: str, input: rubric.value.Value, args: [rubric.value.Value], source: str, line: u64) -> rubric.value.Value fails { TemplateError } {
     if name == "lower" {
-        return marrow.value.from_str(marrow.util.ascii_lower(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.ascii_lower(input.to_display_str()))
     }
     if name == "upper" {
-        return marrow.value.from_str(marrow.util.ascii_upper(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.ascii_upper(input.to_display_str()))
     }
     if name == "trim" {
-        return marrow.value.from_str(input.to_display_str().trim())
+        return rubric.value.from_str(input.to_display_str().trim())
     }
     if name == "str" {
-        return marrow.value.from_str(input.to_display_str())
+        return rubric.value.from_str(input.to_display_str())
     }
     if name == "html_escape" {
-        return marrow.value.from_str(marrow.util.html_escape(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.html_escape(input.to_display_str()))
     }
     if name == "xml_escape" {
-        return marrow.value.from_str(marrow.util.xml_escape(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.xml_escape(input.to_display_str()))
     }
     if name == "slugify" {
-        return marrow.value.from_str(marrow.util.slugify_heading(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.slugify_heading(input.to_display_str()))
     }
     if name == "rfc822" {
-        return marrow.value.from_str(marrow.util.format_rfc822(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.format_rfc822(input.to_display_str()))
     }
     if name == "rfc3339" {
-        return marrow.value.from_str(marrow.util.format_rfc3339(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.format_rfc3339(input.to_display_str()))
     }
     if name == "iso_date" {
-        return marrow.value.from_str(marrow.util.format_iso_date(input.to_display_str()))
+        return rubric.value.from_str(rubric.util.format_iso_date(input.to_display_str()))
     }
     if name == "replace" {
         if args.len() < 2u64 {
@@ -47,7 +47,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let s = input.to_display_str()
         let from = args[0].to_display_str()
         let to = args[1].to_display_str()
-        return marrow.value.from_str(s.replace(from, to))
+        return rubric.value.from_str(s.replace(from, to))
     }
     if name == "pad_start" {
         if args.len() < 1u64 {
@@ -57,7 +57,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let target_len = (args[0].as_int() ?? 0).to_u64()
         let fill = if args.len() >= 2u64 { args[1].to_display_str() } else { " " }
         if fill.is_empty() || s.len() >= target_len {
-            return marrow.value.from_str(move s)
+            return rubric.value.from_str(move s)
         }
         let b = std.bytes.Bytes.with_capacity(target_len)
         let needed = target_len - s.len()
@@ -68,38 +68,38 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
             added += 1u64
         }
         b.push_str(s)
-        return marrow.value.from_str(std.bytes.Bytes.into_str_lossy(move b))
+        return rubric.value.from_str(std.bytes.Bytes.into_str_lossy(move b))
     }
     if name == "starts_with" {
         if args.len() < 1u64 {
             fail TemplateError { source: source.clone(), line: line, message: "filter 'starts_with' requires 1 argument" }
         }
-        return marrow.value.from_bool(input.to_display_str().starts_with(args[0].to_display_str()))
+        return rubric.value.from_bool(input.to_display_str().starts_with(args[0].to_display_str()))
     }
     if name == "ends_with" {
         if args.len() < 1u64 {
             fail TemplateError { source: source.clone(), line: line, message: "filter 'ends_with' requires 1 argument" }
         }
-        return marrow.value.from_bool(input.to_display_str().ends_with(args[0].to_display_str()))
+        return rubric.value.from_bool(input.to_display_str().ends_with(args[0].to_display_str()))
     }
     if name == "split" {
         let sep = if args.len() >= 1u64 { args[0].to_display_str() } else { " " }
         let parts = input.to_display_str().split(sep)
-        let items: Vec<marrow.value.Value> = []
+        let items: Vec<rubric.value.Value> = []
         for p in parts {
-            items.push(marrow.value.from_str(p.clone()))
+            items.push(rubric.value.from_str(p.clone()))
         }
-        return marrow.value.from_list(move items)
+        return rubric.value.from_list(move items)
     }
     if name == "default" {
-        let fallback = if args.len() >= 1u64 { args[0].clone() } else { marrow.value.from_str("") }
+        let fallback = if args.len() >= 1u64 { args[0].clone() } else { rubric.value.from_str("") }
         if !input.is_truthy() {
             return fallback
         }
         return input.clone()
     }
     if name == "len" {
-        return marrow.value.from_int(input.len().to_i64())
+        return rubric.value.from_int(input.len().to_i64())
     }
     if name == "join" {
         let sep = if args.len() >= 1u64 { args[0].to_display_str() } else { "" }
@@ -112,33 +112,33 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                     }
                     b.push_str(items[i].to_display_str())
                 }
-                return marrow.value.from_str(std.bytes.Bytes.into_str_lossy(move b))
+                return rubric.value.from_str(std.bytes.Bytes.into_str_lossy(move b))
             }
-            _ => return marrow.value.from_str(input.to_display_str())
+            _ => return rubric.value.from_str(input.to_display_str())
         }
     }
     if name == "first" {
         return match input {
-            .List { items } => if items.len() > 0u64 { items[0].clone() } else { marrow.value.null() }
-            _ => marrow.value.null()
+            .List { items } => if items.len() > 0u64 { items[0].clone() } else { rubric.value.null() }
+            _ => rubric.value.null()
         }
     }
     if name == "last" {
         return match input {
-            .List { items } => if items.len() > 0u64 { items[items.len() - 1u64].clone() } else { marrow.value.null() }
-            _ => marrow.value.null()
+            .List { items } => if items.len() > 0u64 { items[items.len() - 1u64].clone() } else { rubric.value.null() }
+            _ => rubric.value.null()
         }
     }
     if name == "reverse" {
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = Vec.with_capacity(items.len())
+                let out: Vec<rubric.value.Value> = Vec.with_capacity(items.len())
                 let i = items.len()
                 while i > 0u64 {
                     i -= 1u64
                     out.push(items[i].clone())
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
             _ => input.clone()
         }
@@ -155,13 +155,13 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                     let e = args[1].as_int() ?? n.to_i64()
                     if e < 0 { 0u64 } else if e.to_u64() > n { n } else { e.to_u64() }
                 } else { n }
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 if start < end {
                     for i in start..end {
                         out.push(items[i].clone())
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
             _ => input.clone()
         }
@@ -169,13 +169,13 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
     if name == "uniq" {
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     if !list_contains_val(out.view_of(), it) {
                         out.push(it.clone())
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
             _ => input.clone()
         }
@@ -185,9 +185,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
             fail TemplateError { source: source.clone(), line: line, message: "filter 'contains' requires 1 argument" }
         }
         return match input {
-            .List { items } => marrow.value.from_bool(list_contains_val(items.view_of(), args[0]))
-            .Str { v } => marrow.value.from_bool(v.contains(args[0].to_display_str()))
-            _ => marrow.value.from_bool(false)
+            .List { items } => rubric.value.from_bool(list_contains_val(items.view_of(), args[0]))
+            .Str { v } => rubric.value.from_bool(v.contains(args[0].to_display_str()))
+            _ => rubric.value.from_bool(false)
         }
     }
     if name == "where" || name == "where_not" {
@@ -198,7 +198,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let want_truthy = name == "where"
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     let truthy = match it.get_path_view(field) {
                         .Some(fv) => fv.is_truthy()
@@ -208,9 +208,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         out.push(it.clone())
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "where_eq" || name == "where_ne" {
@@ -221,7 +221,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let want_eq = name == "where_eq"
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     let is_eq = match it.get_path_view(field) {
                         .Some(fv) => fv == args[1]
@@ -231,9 +231,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         out.push(it.clone())
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "where_prefix" {
@@ -244,7 +244,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let prefix = args[1].to_display_str()
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     if it.get_path_view(field) is .Some(fv) {
                         let matched = match fv {
@@ -256,9 +256,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         }
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "where_lte" || name == "where_gte" || name == "where_lt" || name == "where_gt" {
@@ -268,10 +268,10 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let field = args[0].to_display_str()
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     if it.get_path_view(field) is .Some(fv) {
-                        let ord = marrow.value.cmp_value(fv, args[1])
+                        let ord = rubric.value.cmp_value(fv, args[1])
                         let ok = if name == "where_lte" {
                             ord != .Greater
                         } else if name == "where_gte" {
@@ -286,9 +286,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         }
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "where_contains" {
@@ -298,7 +298,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let field = args[0].to_display_str()
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     if it.get_path_view(field) is .Some(fv) {
                         let matched = match fv {
@@ -311,9 +311,9 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         }
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "sort_by" {
@@ -321,21 +321,21 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
             fail TemplateError { source: source.clone(), line: line, message: "filter 'sort_by' requires a field path argument" }
         }
         let field = args[0].to_display_str()
-        let desc = args.len() >= 2u64 && marrow.util.ascii_lower(args[1].to_display_str()) == "desc"
+        let desc = args.len() >= 2u64 && rubric.util.ascii_lower(args[1].to_display_str()) == "desc"
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = Vec.with_capacity(items.len())
+                let out: Vec<rubric.value.Value> = Vec.with_capacity(items.len())
                 for it in items {
                     out.push(it.clone())
                 }
                 out.sort_by { a, b =>
                     let ord = match a.get_path_view(field) {
                         .Some(av) => match b.get_path_view(field) {
-                            .Some(bv) => marrow.value.cmp_value(av, bv)
-                            .None => marrow.value.cmp_value(av, marrow.value.null())
+                            .Some(bv) => rubric.value.cmp_value(av, bv)
+                            .None => rubric.value.cmp_value(av, rubric.value.null())
                         }
                         .None => match b.get_path_view(field) {
-                            .Some(bv) => marrow.value.cmp_value(marrow.value.null(), bv)
+                            .Some(bv) => rubric.value.cmp_value(rubric.value.null(), bv)
                             .None => Ordering.Equal
                         }
                     }
@@ -349,7 +349,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                         ord
                     }
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
             _ => input.clone()
         }
@@ -361,17 +361,17 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         let field = args[0].to_display_str()
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     let v = match it.get_path_view(field) {
                         .Some(fv) => fv.to_owned()
-                        .None => marrow.value.null()
+                        .None => rubric.value.null()
                     }
                     out.push(move v)
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_list([])
+            _ => rubric.value.from_list([])
         }
     }
     if name == "map_lookup" {
@@ -380,7 +380,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
         }
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
                     let k = it.to_display_str()
                     let v = match args[0].get_view(k) {
@@ -389,7 +389,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
                     }
                     out.push(move v)
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
             _ => {
                 let k = input.to_display_str()
@@ -403,13 +403,13 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
     if name == "map_lower" {
         return match input {
             .List { items } => {
-                let out: Vec<marrow.value.Value> = []
+                let out: Vec<rubric.value.Value> = []
                 for it in items {
-                    out.push(marrow.value.from_str(marrow.util.ascii_lower(it.to_display_str())))
+                    out.push(rubric.value.from_str(rubric.util.ascii_lower(it.to_display_str())))
                 }
-                marrow.value.from_list(move out)
+                rubric.value.from_list(move out)
             }
-            _ => marrow.value.from_str(marrow.util.ascii_lower(input.to_display_str()))
+            _ => rubric.value.from_str(rubric.util.ascii_lower(input.to_display_str()))
         }
     }
 
@@ -422,7 +422,7 @@ pub fn apply_filter(name: str, input: marrow.value.Value, args: [marrow.value.Va
 
 pub struct FilterStep {
     pub name: str
-    pub args: Vec<marrow.value.Value>
+    pub args: Vec<rubric.value.Value>
     pub line: u64
 }
 
@@ -444,8 +444,8 @@ pub fn is_fusible_list_filter(name: str) -> bool {
 
 priv fn match_filter_item(
     name: str,
-    it: marrow.value.Value,
-    args: [marrow.value.Value],
+    it: rubric.value.Value,
+    args: [rubric.value.Value],
     field: str,
     prefix: str,
 ) -> bool {
@@ -474,7 +474,7 @@ priv fn match_filter_item(
     }
     if name == "where_lte" || name == "where_gte" || name == "where_lt" || name == "where_gt" {
         if it.get_path_view(field) is .Some(fv) {
-            let ord = marrow.value.cmp_value(fv, args[1])
+            let ord = rubric.value.cmp_value(fv, args[1])
             return if name == "where_lte" {
                 ord != .Greater
             } else if name == "where_gte" {
@@ -503,10 +503,10 @@ priv fn match_filter_item(
 /// Applies a chain of list filters over borrowed `items` using an index vector,
 /// cloning only the final surviving elements once at the end.
 pub fn apply_fused_list_filters(
-    items: [marrow.value.Value],
+    items: [rubric.value.Value],
     steps: [FilterStep],
     source: str,
-) -> marrow.value.Value fails { TemplateError } {
+) -> rubric.value.Value fails { TemplateError } {
     let indices: Vec<u64> = Vec.with_capacity(items.len())
     for i in 0u64..items.len() {
         indices.push(i)
@@ -593,15 +593,15 @@ pub fn apply_fused_list_filters(
                 fail TemplateError { source: source.clone(), line: line, message: "filter 'sort_by' requires a field path argument" }
             }
             let field = args[0].to_display_str()
-            let desc = args.len() >= 2u64 && marrow.util.ascii_lower(args[1].to_display_str()) == "desc"
+            let desc = args.len() >= 2u64 && rubric.util.ascii_lower(args[1].to_display_str()) == "desc"
             indices.sort_by { ai, bi =>
                 let ord = match items[ai].get_path_view(field) {
                     .Some(av) => match items[bi].get_path_view(field) {
-                        .Some(bv) => marrow.value.cmp_value(av, bv)
-                        .None => marrow.value.cmp_value(av, marrow.value.null())
+                        .Some(bv) => rubric.value.cmp_value(av, bv)
+                        .None => rubric.value.cmp_value(av, rubric.value.null())
                     }
                     .None => match items[bi].get_path_view(field) {
-                        .Some(bv) => marrow.value.cmp_value(marrow.value.null(), bv)
+                        .Some(bv) => rubric.value.cmp_value(rubric.value.null(), bv)
                         .None => Ordering.Equal
                     }
                 }
@@ -649,43 +649,43 @@ pub fn apply_fused_list_filters(
         }
     }
 
-    let out: Vec<marrow.value.Value> = Vec.with_capacity(indices.len())
+    let out: Vec<rubric.value.Value> = Vec.with_capacity(indices.len())
     for idx in indices {
         out.push(items[idx].clone())
     }
-    marrow.value.from_list(move out)
+    rubric.value.from_list(move out)
 }
 
 /// Applies a filter to an owned `Value`, mutating lists in place to avoid cloning items.
 pub fn apply_filter_owned(
     name: str,
-    move input: marrow.value.Value,
-    args: [marrow.value.Value],
+    move input: rubric.value.Value,
+    args: [rubric.value.Value],
     source: str,
     line: u64,
-) -> marrow.value.Value fails { TemplateError } {
+) -> rubric.value.Value fails { TemplateError } {
     if name == "default" {
         if !input.is_truthy() {
-            return if args.len() >= 1u64 { args[0].clone() } else { marrow.value.from_str("") }
+            return if args.len() >= 1u64 { args[0].clone() } else { rubric.value.from_str("") }
         }
         return input
     }
     if name == "first" {
         return match move input {
-            .List { items } => if items.len() > 0u64 { items[0].clone() } else { marrow.value.null() }
-            _ => marrow.value.null()
+            .List { items } => if items.len() > 0u64 { items[0].clone() } else { rubric.value.null() }
+            _ => rubric.value.null()
         }
     }
     if name == "last" {
         return match move input {
-            .List { items } => if items.len() > 0u64 { items[items.len() - 1u64].clone() } else { marrow.value.null() }
-            _ => marrow.value.null()
+            .List { items } => if items.len() > 0u64 { items[items.len() - 1u64].clone() } else { rubric.value.null() }
+            _ => rubric.value.null()
         }
     }
     if is_fusible_list_filter(name) {
         return match move input {
             .List { items } => {
-                let arg_vec: Vec<marrow.value.Value> = Vec.with_capacity(args.len())
+                let arg_vec: Vec<rubric.value.Value> = Vec.with_capacity(args.len())
                 for a in args {
                     arg_vec.push(a.clone())
                 }
@@ -698,10 +698,10 @@ pub fn apply_filter_owned(
     apply_filter(name, input, args, source, line)?
 }
 
-pub fn apply_map_lookup_view(input: marrow.value.Value, table: marrow.value.Value) -> marrow.value.Value {
+pub fn apply_map_lookup_view(input: rubric.value.Value, table: rubric.value.Value) -> rubric.value.Value {
     match input {
         .List { items } => {
-            let out: Vec<marrow.value.Value> = Vec.with_capacity(items.len())
+            let out: Vec<rubric.value.Value> = Vec.with_capacity(items.len())
             for it in items {
                 let k = it.to_display_str()
                 let v = match table.get_view(k) {
@@ -710,7 +710,7 @@ pub fn apply_map_lookup_view(input: marrow.value.Value, table: marrow.value.Valu
                 }
                 out.push(move v)
             }
-            marrow.value.from_list(move out)
+            rubric.value.from_list(move out)
         }
         _ => {
             let k = input.to_display_str()

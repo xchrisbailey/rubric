@@ -1,4 +1,4 @@
-namespace marrow.template
+namespace rubric.template
 
 pub struct RenderStats {
     pub used_partials: Vec<str>
@@ -18,27 +18,27 @@ pub struct RenderOutput {
 }
 
 pub struct PageLocals {
-    pub page: marrow.value.Value
+    pub page: rubric.value.Value
     pub page_content: str = ""
     pub has_page_content: bool = false
-    pub section: marrow.value.Value
+    pub section: rubric.value.Value
     pub section_name: str = ""
-    pub extra: marrow.value.Value
+    pub extra: rubric.value.Value
 }
 
 priv fn empty_page_locals() -> PageLocals {
     PageLocals {
-        page: marrow.value.empty_obj(),
+        page: rubric.value.empty_obj(),
         page_content: "",
         has_page_content: false,
-        section: marrow.value.from_list([]),
+        section: rubric.value.from_list([]),
         section_name: "",
-        extra: marrow.value.empty_obj(),
+        extra: rubric.value.empty_obj(),
     }
 }
 
 enum BindingVal {
-    Owned { val: marrow.value.Value }
+    Owned { val: rubric.value.Value }
     /// Borrowed reference into `iter_lists[list_slot]` (`item_idx >= 0` indexes a list element; `-1` is whole value)
     IterRef { list_slot: u64, fields: Vec<str> }
     /// Borrowed reference into `shared`/`locals` (`item_idx >= 0` indexes a list element; `-1` is whole value)
@@ -56,7 +56,7 @@ struct Binding {
 struct EvalState {
     bindings: Vec<Binding>
     scope_floor: u64
-    iter_lists: Vec<marrow.value.Value>
+    iter_lists: Vec<rubric.value.Value>
     partial_stack: Vec<str>
     used_partials: Vec<str>
     used_collections: bool
@@ -174,10 +174,10 @@ priv fn record_path_deps(expr: Expr, mut st: EvalState) {
 }
 
 priv fn lookup_global_view(
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     name: str,
-) -> Option<view marrow.value.Value> from { shared, locals } {
+) -> Option<view rubric.value.Value> from { shared, locals } {
     if name == "$$page" {
         if locals.page is .Obj { entries } {
             if !entries.is_empty() {
@@ -216,11 +216,11 @@ priv fn lookup_global_view(
 }
 
 priv fn follow_fields_and_index(
-    root: marrow.value.Value,
+    root: rubric.value.Value,
     fields: [str],
     item_idx: i64,
-) -> Option<view marrow.value.Value> from { root } {
-    let cur: view marrow.value.Value = root
+) -> Option<view rubric.value.Value> from { root } {
+    let cur: view rubric.value.Value = root
     for i in 0u64..fields.len() {
         cur = cur.get_view(fields[i])?
     }
@@ -233,12 +233,12 @@ priv fn follow_fields_and_index(
 
 priv fn resolve_binding_view(
     bindings: [Binding],
-    iter_lists: [marrow.value.Value],
-    shared: marrow.value.Value,
+    iter_lists: [rubric.value.Value],
+    shared: rubric.value.Value,
     locals: PageLocals,
     b_idx: u64,
     depth: u64,
-) -> Option<view marrow.value.Value> from { bindings, iter_lists, shared, locals } {
+) -> Option<view rubric.value.Value> from { bindings, iter_lists, shared, locals } {
     if b_idx >= bindings.len() || depth >= 32u64 {
         return .None
     }
@@ -282,11 +282,11 @@ priv fn lookup_var_idx(bindings: [Binding], scope_floor: u64, name: str) -> Opti
 priv fn lookup_var_view(
     bindings: [Binding],
     scope_floor: u64,
-    iter_lists: [marrow.value.Value],
-    shared: marrow.value.Value,
+    iter_lists: [rubric.value.Value],
+    shared: rubric.value.Value,
     locals: PageLocals,
     name: str,
-) -> Option<view marrow.value.Value> from { bindings, iter_lists, shared, locals } {
+) -> Option<view rubric.value.Value> from { bindings, iter_lists, shared, locals } {
     if lookup_var_idx(bindings, scope_floor, name) is .Some(idx) {
         return resolve_binding_view(bindings, iter_lists, shared, locals, idx, 0u64)
     }
@@ -298,10 +298,10 @@ priv fn resolve_root_and_fields_view(
     fields: [str],
     bindings: [Binding],
     scope_floor: u64,
-    iter_lists: [marrow.value.Value],
-    shared: marrow.value.Value,
+    iter_lists: [rubric.value.Value],
+    shared: rubric.value.Value,
     locals: PageLocals,
-) -> Option<view marrow.value.Value> from { bindings, iter_lists, shared, locals } {
+) -> Option<view rubric.value.Value> from { bindings, iter_lists, shared, locals } {
     let cur = lookup_var_view(bindings, scope_floor, iter_lists, shared, locals, root)?
     follow_fields_and_index(cur, fields, -1)
 }
@@ -310,10 +310,10 @@ priv fn resolve_path_view(
     expr: Expr,
     bindings: [Binding],
     scope_floor: u64,
-    iter_lists: [marrow.value.Value],
-    shared: marrow.value.Value,
+    iter_lists: [rubric.value.Value],
+    shared: rubric.value.Value,
     locals: PageLocals,
-) -> Option<view marrow.value.Value> from { bindings, iter_lists, shared, locals } {
+) -> Option<view rubric.value.Value> from { bindings, iter_lists, shared, locals } {
     match expr {
         .Ident { name } => lookup_var_view(bindings, scope_floor, iter_lists, shared, locals, name)
         .Path { root, fields, is_global, .. } => {
@@ -336,17 +336,17 @@ priv fn resolve_literal_or_path_view(
     expr: Expr,
     bindings: [Binding],
     scope_floor: u64,
-    iter_lists: [marrow.value.Value],
-    shared: marrow.value.Value,
+    iter_lists: [rubric.value.Value],
+    shared: rubric.value.Value,
     locals: PageLocals,
-) -> Option<view marrow.value.Value> from { bindings, iter_lists, shared, locals } {
+) -> Option<view rubric.value.Value> from { bindings, iter_lists, shared, locals } {
     if is_pure_path(expr) && !(locals.has_page_content && is_page_content_expr(expr)) {
         return resolve_path_view(expr, bindings, scope_floor, iter_lists, shared, locals)
     }
     .None
 }
 
-priv fn set_local(mut st: EvalState, block_mark: u64, move name: str, move val: marrow.value.Value) {
+priv fn set_local(mut st: EvalState, block_mark: u64, move name: str, move val: rubric.value.Value) {
     let n = st.bindings.len()
     let i = block_mark
     while i < n {
@@ -360,7 +360,7 @@ priv fn set_local(mut st: EvalState, block_mark: u64, move name: str, move val: 
     st.bindings.push(Binding { key: move name, val: .Owned { val: move val }, item_idx: -1 })
 }
 
-priv fn lookup_i18n_in_lang(i18n_obj: marrow.value.Value, lang: str, key: str) -> Option<str> {
+priv fn lookup_i18n_in_lang(i18n_obj: rubric.value.Value, lang: str, key: str) -> Option<str> {
     let lang_obj = i18n_obj.get_view(lang)?
     // Try direct flat key first (e.g. "nav.home" as a literal key), then dotted path lookup
     if lang_obj.get_view(key) is .Some(v) {
@@ -377,12 +377,12 @@ priv fn lookup_i18n_in_lang(i18n_obj: marrow.value.Value, lang: str, key: str) -
 }
 
 priv fn resolve_i18n_filter(
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     key: str,
-    args: [marrow.value.Value],
+    args: [rubric.value.Value],
     mut st: EvalState,
-) -> marrow.value.Value {
+) -> rubric.value.Value {
     push_unique_str(mut st.used_data_keys, "i18n")
     let def_lang = match shared.get_view("$$i18n_default_lang") {
         .Some(v) => v.as_str() ?? ""
@@ -406,16 +406,16 @@ priv fn resolve_i18n_filter(
     if shared.get_path_view("$$data.i18n") is .Some(i18n_obj) {
         if !target_lang.is_empty() {
             if lookup_i18n_in_lang(i18n_obj, target_lang, key) is .Some(found) {
-                return marrow.value.from_str(move found)
+                return rubric.value.from_str(move found)
             }
         }
         if !def_lang.is_empty() && def_lang != target_lang {
             if lookup_i18n_in_lang(i18n_obj, def_lang, key) is .Some(found) {
-                return marrow.value.from_str(move found)
+                return rubric.value.from_str(move found)
             }
         }
     }
-    marrow.value.from_str(key.clone())
+    rubric.value.from_str(key.clone())
 }
 
 struct PipeCollect {
@@ -431,7 +431,7 @@ struct PipeCollect {
 priv fn collect_pipe_steps(
     expr: Expr,
     mut st: EvalState,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     source: str,
     line: u64,
@@ -442,7 +442,7 @@ priv fn collect_pipe_steps(
             if !is_fusible_list_filter(name) {
                 return .None
             }
-            let eval_args: Vec<marrow.value.Value> = Vec.with_capacity(args.len())
+            let eval_args: Vec<rubric.value.Value> = Vec.with_capacity(args.len())
             for a in args {
                 eval_args.push(eval_expr(mut st, shared, locals, a, source, line)?)
             }
@@ -502,30 +502,30 @@ priv fn can_fuse_pipe_chain(expr: Expr, locals: PageLocals) -> bool {
 
 priv fn eval_expr(
     mut st: EvalState,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     expr: Expr,
     source: str,
     line: u64,
-) -> marrow.value.Value fails { TemplateError } {
+) -> rubric.value.Value fails { TemplateError } {
     match expr {
-        .Null => marrow.value.null()
-        .Bool { v } => marrow.value.from_bool(v)
-        .Int { v } => marrow.value.from_int(v)
-        .Float { v } => marrow.value.from_float(v)
-        .Str { v } => marrow.value.from_str(v.clone())
+        .Null => rubric.value.null()
+        .Bool { v } => rubric.value.from_bool(v)
+        .Int { v } => rubric.value.from_int(v)
+        .Float { v } => rubric.value.from_float(v)
+        .Str { v } => rubric.value.from_str(v.clone())
         .Ident { name } => {
             if name == "$$pages" || name == "$$sections" || name == "$$tags" || name == "$$taxonomies" {
                 st.used_collections = true
             }
             match lookup_var_view(st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals, name) {
                 .Some(v) => v.to_owned()
-                .None => marrow.value.null()
+                .None => rubric.value.null()
             }
         }
         .Path { root, fields, is_global, is_page_content, uses_collections, data_key } => {
             if locals.has_page_content && is_page_content {
-                return marrow.value.from_str(locals.page_content.clone())
+                return rubric.value.from_str(locals.page_content.clone())
             }
             if uses_collections {
                 st.used_collections = true
@@ -533,7 +533,7 @@ priv fn eval_expr(
             if !data_key.is_empty() {
                 push_unique_str(mut st.used_data_keys, data_key)
             }
-            let cur_opt: Option<view marrow.value.Value> = if is_global {
+            let cur_opt: Option<view rubric.value.Value> = if is_global {
                 match lookup_global_view(shared, locals, root) {
                     .Some(rv) => follow_fields_and_index(rv, fields.view_of(), -1)
                     .None => .None
@@ -543,38 +543,38 @@ priv fn eval_expr(
             }
             match cur_opt {
                 .Some(fv) => fv.to_owned()
-                .None => marrow.value.null()
+                .None => rubric.value.null()
             }
         }
         .List { items } => {
-            let out: Vec<marrow.value.Value> = Vec.with_capacity(items.len())
+            let out: Vec<rubric.value.Value> = Vec.with_capacity(items.len())
             for it in items {
                 out.push(eval_expr(mut st, shared, locals, it, source, line)?)
             }
-            marrow.value.from_list(move out)
+            rubric.value.from_list(move out)
         }
         .Member { base, field } => {
             if locals.has_page_content && is_page_content_expr(expr) {
-                return marrow.value.from_str(locals.page_content.clone())
+                return rubric.value.from_str(locals.page_content.clone())
             }
             if is_pure_path(base.view()) {
                 record_path_deps(expr, mut st)
                 if field == "length" {
                     return match resolve_path_view(base.view(), st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals) {
                         .Some(bv) => match bv {
-                            .List { items } => marrow.value.from_int(items.len().to_i64())
-                            .Str { v } => marrow.value.from_int(v.len().to_i64())
+                            .List { items } => rubric.value.from_int(items.len().to_i64())
+                            .Str { v } => rubric.value.from_int(v.len().to_i64())
                             _ => match bv.get_view("length") {
                                 .Some(lv) => lv.to_owned()
-                                .None => marrow.value.null()
+                                .None => rubric.value.null()
                             }
                         }
-                        .None => marrow.value.null()
+                        .None => rubric.value.null()
                     }
                 }
                 return match resolve_path_view(expr, st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals) {
                     .Some(fv) => fv.to_owned()
-                    .None => marrow.value.null()
+                    .None => rubric.value.null()
                 }
             }
             match base.view() {
@@ -588,12 +588,12 @@ priv fn eval_expr(
             let bv = eval_expr(mut st, shared, locals, base.view(), source, line)?
             if field == "length" {
                 match bv {
-                    .List { items } => return marrow.value.from_int(items.len().to_i64())
-                    .Str { v } => return marrow.value.from_int(v.len().to_i64())
+                    .List { items } => return rubric.value.from_int(items.len().to_i64())
+                    .Str { v } => return rubric.value.from_int(v.len().to_i64())
                     _ => {}
                 }
             }
-            bv.get(field) ?? marrow.value.null()
+            bv.get(field) ?? rubric.value.null()
         }
         .Index { base, index } => {
             let iv = eval_expr(mut st, shared, locals, index.view(), source, line)?
@@ -605,32 +605,32 @@ priv fn eval_expr(
                             let idx = iv.as_int() ?? -1
                             match bv.index_view(idx) {
                                 .Some(el) => el.to_owned()
-                                .None => marrow.value.null()
+                                .None => rubric.value.null()
                             }
                         }
                         .Obj { .. } => {
                             let k = iv.to_display_str()
                             match bv.get_view(k) {
                                 .Some(el) => el.to_owned()
-                                .None => marrow.value.null()
+                                .None => rubric.value.null()
                             }
                         }
-                        _ => marrow.value.null()
+                        _ => rubric.value.null()
                     }
-                    .None => marrow.value.null()
+                    .None => rubric.value.null()
                 }
             }
             let bv = eval_expr(mut st, shared, locals, base.view(), source, line)?
             match bv {
                 .List { .. } => {
                     let idx = iv.as_int() ?? -1
-                    bv.index_at(idx) ?? marrow.value.null()
+                    bv.index_at(idx) ?? rubric.value.null()
                 }
                 .Obj { .. } => {
                     let k = iv.to_display_str()
-                    bv.get(k) ?? marrow.value.null()
+                    bv.get(k) ?? rubric.value.null()
                 }
-                _ => marrow.value.null()
+                _ => rubric.value.null()
             }
         }
         .Unary { op, expr: inner } => {
@@ -640,15 +640,15 @@ priv fn eval_expr(
                     .Some(v) => v.is_truthy()
                     .None => false
                 }
-                return marrow.value.from_bool(!truthy)
+                return rubric.value.from_bool(!truthy)
             }
             let v = eval_expr(mut st, shared, locals, inner.view(), source, line)?
             match op {
-                .Not => marrow.value.from_bool(!v.is_truthy())
+                .Not => rubric.value.from_bool(!v.is_truthy())
                 .Neg => match v {
-                    .Int { v: n } => marrow.value.from_int(-n)
-                    .Float { v: f } => marrow.value.from_float(-f)
-                    _ => marrow.value.from_int(0)
+                    .Int { v: n } => rubric.value.from_int(-n)
+                    .Float { v: f } => rubric.value.from_float(-f)
+                    _ => rubric.value.from_int(0)
                 }
             }
         }
@@ -673,25 +673,25 @@ priv fn eval_expr(
                     match right.view() {
                         .Str { v: rs } => {
                             let eq = match lv { .Str { v: ls } => ls == rs, _ => false }
-                            return marrow.value.from_bool(if op == .Eq { eq } else { !eq })
+                            return rubric.value.from_bool(if op == .Eq { eq } else { !eq })
                         }
                         .Int { v: ri } => {
                             let eq = match lv { .Int { v: li } => li == ri, .Float { v: lf } => lf == ri.to_f64(), _ => false }
-                            return marrow.value.from_bool(if op == .Eq { eq } else { !eq })
+                            return rubric.value.from_bool(if op == .Eq { eq } else { !eq })
                         }
                         .Bool { v: rb } => {
                             let eq = match lv { .Bool { v: lb } => lb == rb, _ => false }
-                            return marrow.value.from_bool(if op == .Eq { eq } else { !eq })
+                            return rubric.value.from_bool(if op == .Eq { eq } else { !eq })
                         }
                         .Null => {
                             let eq = lv is .Null
-                            return marrow.value.from_bool(if op == .Eq { eq } else { !eq })
+                            return rubric.value.from_bool(if op == .Eq { eq } else { !eq })
                         }
                         _ => {
                             if resolve_literal_or_path_view(right.view(), st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals) is .Some(rv) {
                                 record_path_deps(right.view(), mut st)
                                 let eq = lv == rv
-                                return marrow.value.from_bool(if op == .Eq { eq } else { !eq })
+                                return rubric.value.from_bool(if op == .Eq { eq } else { !eq })
                             }
                         }
                     }
@@ -727,7 +727,7 @@ priv fn eval_expr(
                         si -= 1u64
                         steps.push(pc.steps[si].clone())
                     }
-                    let base_opt: Option<view marrow.value.Value> = if pc.base_is_global {
+                    let base_opt: Option<view rubric.value.Value> = if pc.base_is_global {
                         match lookup_global_view(shared, locals, pc.base_root) {
                             .Some(rv) => follow_fields_and_index(rv, pc.base_fields.view_of(), -1)
                             .None => .None
@@ -738,9 +738,9 @@ priv fn eval_expr(
                     return match base_opt {
                         .Some(bv) => match bv {
                             .List { items } => apply_fused_list_filters(items.view_of(), steps.view_of(), source)?
-                            _ => marrow.value.from_list([])
+                            _ => rubric.value.from_list([])
                         }
-                        .None => marrow.value.from_list([])
+                        .None => rubric.value.from_list([])
                     }
                 }
             }
@@ -753,7 +753,7 @@ priv fn eval_expr(
                     .None => iv
                 }
             }
-            let eval_args: Vec<marrow.value.Value> = Vec.with_capacity(args.len())
+            let eval_args: Vec<rubric.value.Value> = Vec.with_capacity(args.len())
             for a in args {
                 eval_args.push(eval_expr(mut st, shared, locals, a, source, line)?)
             }
@@ -765,7 +765,7 @@ priv fn eval_expr(
                 record_path_deps(input.view(), mut st)
                 return match resolve_path_view(input.view(), st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals) {
                     .Some(iv) => apply_filter(name, iv, eval_args.view_of(), source, line)?
-                    .None => apply_filter(name, marrow.value.null(), eval_args.view_of(), source, line)?
+                    .None => apply_filter(name, rubric.value.null(), eval_args.view_of(), source, line)?
                 }
             }
             let iv = eval_expr(mut st, shared, locals, input.view(), source, line)?
@@ -784,7 +784,7 @@ priv fn eval_expr(
                 }
             }
             let first = eval_expr(mut st, shared, locals, args[0], source, line)?
-            let rest: Vec<marrow.value.Value> = []
+            let rest: Vec<rubric.value.Value> = []
             for i in 1u64..args.len() {
                 rest.push(eval_expr(mut st, shared, locals, args[i], source, line)?)
             }
@@ -798,7 +798,7 @@ priv fn eval_expr(
 
 priv fn eval_truthy(
     mut st: EvalState,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     expr: Expr,
     source: str,
@@ -818,59 +818,59 @@ priv fn eval_truthy(
     v.is_truthy()
 }
 
-priv fn eval_binary(op: BinOp, lv: marrow.value.Value, rv: marrow.value.Value) -> marrow.value.Value {
+priv fn eval_binary(op: BinOp, lv: rubric.value.Value, rv: rubric.value.Value) -> rubric.value.Value {
     match op {
-        .Eq => marrow.value.from_bool(lv == rv)
-        .Ne => marrow.value.from_bool(lv != rv)
-        .Lt => marrow.value.from_bool(marrow.value.cmp_value(lv, rv) == .Less)
-        .Le => marrow.value.from_bool(marrow.value.cmp_value(lv, rv) != .Greater)
-        .Gt => marrow.value.from_bool(marrow.value.cmp_value(lv, rv) == .Greater)
-        .Ge => marrow.value.from_bool(marrow.value.cmp_value(lv, rv) != .Less)
+        .Eq => rubric.value.from_bool(lv == rv)
+        .Ne => rubric.value.from_bool(lv != rv)
+        .Lt => rubric.value.from_bool(rubric.value.cmp_value(lv, rv) == .Less)
+        .Le => rubric.value.from_bool(rubric.value.cmp_value(lv, rv) != .Greater)
+        .Gt => rubric.value.from_bool(rubric.value.cmp_value(lv, rv) == .Greater)
+        .Ge => rubric.value.from_bool(rubric.value.cmp_value(lv, rv) != .Less)
         .Add => {
             if lv is .Str || rv is .Str {
                 let ls = lv.to_display_str()
                 let rs = rv.to_display_str()
-                return marrow.value.from_str("$ls$rs")
+                return rubric.value.from_str("$ls$rs")
             }
             if lv is .Float || rv is .Float {
                 let lf = lv.as_float() ?? 0.0
                 let rf = rv.as_float() ?? 0.0
-                return marrow.value.from_float(lf + rf)
+                return rubric.value.from_float(lf + rf)
             }
-            marrow.value.from_int((lv.as_int() ?? 0) + (rv.as_int() ?? 0))
+            rubric.value.from_int((lv.as_int() ?? 0) + (rv.as_int() ?? 0))
         }
         .Sub => {
             if lv is .Float || rv is .Float {
-                return marrow.value.from_float((lv.as_float() ?? 0.0) - (rv.as_float() ?? 0.0))
+                return rubric.value.from_float((lv.as_float() ?? 0.0) - (rv.as_float() ?? 0.0))
             }
-            marrow.value.from_int((lv.as_int() ?? 0) - (rv.as_int() ?? 0))
+            rubric.value.from_int((lv.as_int() ?? 0) - (rv.as_int() ?? 0))
         }
         .Mul => {
             if lv is .Float || rv is .Float {
-                return marrow.value.from_float((lv.as_float() ?? 0.0) * (rv.as_float() ?? 0.0))
+                return rubric.value.from_float((lv.as_float() ?? 0.0) * (rv.as_float() ?? 0.0))
             }
-            marrow.value.from_int((lv.as_int() ?? 0) * (rv.as_int() ?? 0))
+            rubric.value.from_int((lv.as_int() ?? 0) * (rv.as_int() ?? 0))
         }
         .Div => {
             let rf = rv.as_float() ?? 0.0
             if rf == 0.0 {
-                return marrow.value.from_int(0)
+                return rubric.value.from_int(0)
             }
             if lv is .Int && rv is .Int {
                 let li = lv.as_int() ?? 0
                 let ri = rv.as_int() ?? 1
                 if ri != 0 && li % ri == 0 {
-                    return marrow.value.from_int(li / ri)
+                    return rubric.value.from_int(li / ri)
                 }
             }
-            marrow.value.from_float((lv.as_float() ?? 0.0) / rf)
+            rubric.value.from_float((lv.as_float() ?? 0.0) / rf)
         }
         .Mod => {
             let ri = rv.as_int() ?? 0
             if ri == 0 {
-                return marrow.value.from_int(0)
+                return rubric.value.from_int(0)
             }
-            marrow.value.from_int((lv.as_int() ?? 0) % ri)
+            rubric.value.from_int((lv.as_int() ?? 0) % ri)
         }
         .And => rv
         .Or => lv
@@ -944,7 +944,7 @@ priv fn make_ref_binding(
 
 priv fn render_nodes(
     mut st: EvalState,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     partials: Map<str, Vec<Node>>,
     incoming_blocks: [BlockEntry],
@@ -961,7 +961,7 @@ priv fn render_nodes(
                     if raw {
                         out.push_str(locals.page_content)
                     } else {
-                        marrow.util.html_escape_into(locals.page_content, mut out)
+                        rubric.util.html_escape_into(locals.page_content, mut out)
                     }
                 } else if is_pure_path(expr) {
                     record_path_deps(expr, mut st)
@@ -1032,7 +1032,7 @@ priv fn render_nodes(
                         let idx_slot: Option<u64> = match index_name {
                             .Some(inm) => {
                                 let s = st.bindings.len()
-                                st.bindings.push(Binding { key: inm.clone(), val: .Owned { val: marrow.value.from_int(0) }, item_idx: -1 })
+                                st.bindings.push(Binding { key: inm.clone(), val: .Owned { val: rubric.value.from_int(0) }, item_idx: -1 })
                                 .Some(s)
                             }
                             .None => .None
@@ -1041,7 +1041,7 @@ priv fn render_nodes(
                         for idx in 0u64..list_len {
                             st.bindings[item_slot].item_idx = idx.to_i64()
                             if idx_slot is .Some(s) {
-                                st.bindings[s].val = .Owned { val: marrow.value.from_int(idx.to_i64()) }
+                                st.bindings[s].val = .Owned { val: rubric.value.from_int(idx.to_i64()) }
                             }
                             render_nodes(mut st, shared, locals, partials, incoming_blocks, body.view_of(), source, loop_inner_mark, mut out)?
                             st.bindings.truncate(loop_inner_mark)
@@ -1063,7 +1063,7 @@ priv fn render_nodes(
                         let idx_slot: Option<u64> = match index_name {
                             .Some(inm) => {
                                 let s = st.bindings.len()
-                                st.bindings.push(Binding { key: inm.clone(), val: .Owned { val: marrow.value.from_int(0) }, item_idx: -1 })
+                                st.bindings.push(Binding { key: inm.clone(), val: .Owned { val: rubric.value.from_int(0) }, item_idx: -1 })
                                 .Some(s)
                             }
                             .None => .None
@@ -1072,7 +1072,7 @@ priv fn render_nodes(
                         for idx in 0u64..list_len {
                             st.bindings[item_slot].item_idx = idx.to_i64()
                             if idx_slot is .Some(s) {
-                                st.bindings[s].val = .Owned { val: marrow.value.from_int(idx.to_i64()) }
+                                st.bindings[s].val = .Owned { val: rubric.value.from_int(idx.to_i64()) }
                             }
                             render_nodes(mut st, shared, locals, partials, incoming_blocks, body.view_of(), source, loop_inner_mark, mut out)?
                             st.bindings.truncate(loop_inner_mark)
@@ -1138,8 +1138,8 @@ priv fn render_nodes(
                     let child_buf = std.bytes.Bytes.new()
                     render_nodes(mut st, shared, locals, partials, incoming_blocks, body.view_of(), source, block_mark, mut child_buf)?
                     let child_html = std.bytes.Bytes.into_str_lossy(move child_buf)
-                    prop_bindings.push(Binding { key: "children", val: .Owned { val: marrow.value.from_str(child_html.clone()) }, item_idx: -1 })
-                    prop_bindings.push(Binding { key: "slot", val: .Owned { val: marrow.value.from_str(move child_html) }, item_idx: -1 })
+                    prop_bindings.push(Binding { key: "children", val: .Owned { val: rubric.value.from_str(child_html.clone()) }, item_idx: -1 })
+                    prop_bindings.push(Binding { key: "slot", val: .Owned { val: rubric.value.from_str(move child_html) }, item_idx: -1 })
                 }
 
                 let partial_label = "partials/$src.hbs"
@@ -1191,7 +1191,7 @@ priv fn render_nodes(
 pub fn render_parsed_with_blocks(
     nodes: [Node],
     source_name: str,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     partials: Map<str, Vec<Node>>,
     incoming_blocks: [BlockEntry],
@@ -1224,7 +1224,7 @@ pub fn render_parsed_with_blocks(
 pub fn render_parsed(
     nodes: [Node],
     source_name: str,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     partials: Map<str, Vec<Node>>,
     capacity_hint: u64,
@@ -1236,10 +1236,10 @@ pub fn render_parsed(
 pub fn render_parsed_with_scope(
     nodes: [Node],
     source_name: str,
-    shared: marrow.value.Value,
+    shared: rubric.value.Value,
     locals: PageLocals,
     partials: Map<str, Vec<Node>>,
-    move initial_frame: Vec<marrow.value.Entry>,
+    move initial_frame: Vec<rubric.value.Entry>,
     capacity_hint: u64,
 ) -> RenderOutput fails { TemplateError } {
     let bindings: Vec<Binding> = Vec.with_capacity(initial_frame.len())
@@ -1270,7 +1270,7 @@ pub fn render_parsed_with_scope(
     }
 }
 
-priv fn render_with_partials(src: str, source_name: str, globals: marrow.value.Value, partials: Map<str, str>) -> RenderOutput fails { TemplateError } {
+priv fn render_with_partials(src: str, source_name: str, globals: rubric.value.Value, partials: Map<str, str>) -> RenderOutput fails { TemplateError } {
     let nodes = parse_template(src, source_name)?
     let parsed_partials: Map<str, Vec<Node>> = Map.new()
     for k in partials.keys_view() {
@@ -1283,7 +1283,7 @@ priv fn render_with_partials(src: str, source_name: str, globals: marrow.value.V
     render_parsed(nodes.view_of(), source_name, globals, locals, parsed_partials, src.len() + 64u64)?
 }
 
-priv fn render(src: str, source_name: str, globals: marrow.value.Value) -> RenderOutput fails { TemplateError } {
+priv fn render(src: str, source_name: str, globals: rubric.value.Value) -> RenderOutput fails { TemplateError } {
     let nodes = parse_template(src, source_name)?
     let empty_partials: Map<str, Vec<Node>> = Map.new()
     let locals = empty_page_locals()

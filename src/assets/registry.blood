@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 pub struct AssetError {
     pub asset: str
@@ -23,13 +23,13 @@ pub struct AssetRegistry {
     pub cache_dir: str
     pub base_path: str
     pub minify: bool
-    pub js_bundler: marrow.config.JsBundler
+    pub js_bundler: rubric.config.JsBundler
     pub default_widths: Vec<u32>
     pub default_formats: Vec<str>
     pub jpeg_quality: u32
     pub webp_quality: u32
     pub avif_quality: u32
-    pub image_encoder: marrow.config.ImageEncoder
+    pub image_encoder: rubric.config.ImageEncoder
     pub emitted: Map<str, EmittedAsset>
     pub processed_images: Map<str, ProcessedImage>
     pub outputs: Set<str>
@@ -37,9 +37,9 @@ pub struct AssetRegistry {
     pub cache_misses: u64
 }
 
-pub fn new_registry(root: str, cfg: marrow.config.Config) -> AssetRegistry {
+pub fn new_registry(root: str, cfg: rubric.config.Config) -> AssetRegistry {
     let out_dir = std.path.join(root, cfg.out_dir)
-    let cache_dir = std.path.join(root, ".marrow/cache")
+    let cache_dir = std.path.join(root, ".rubric/cache")
     AssetRegistry {
         root: root.clone(),
         out_dir: move out_dir,
@@ -62,8 +62,8 @@ pub fn new_registry(root: str, cfg: marrow.config.Config) -> AssetRegistry {
 }
 
 pub fn hashed_filename(src_rel: str, hash8: str) -> str {
-    let base = marrow.util.basename_of(src_rel)
-    let (stem, ext) = marrow.util.split_ext(base)
+    let base = rubric.util.basename_of(src_rel)
+    let (stem, ext) = rubric.util.split_ext(base)
     if ext.is_empty() {
         "$stem.$hash8"
     } else {
@@ -73,7 +73,7 @@ pub fn hashed_filename(src_rel: str, hash8: str) -> str {
 
 pub fn write_output_bytes(out_dir: str, out_rel: str, bytes: [u8]) needs { std.sys.Fs } fails { AssetError } {
     let full = std.path.join(out_dir, out_rel)
-    let parent = marrow.util.dirname_of(full)
+    let parent = rubric.util.dirname_of(full)
     if !parent.is_empty() {
         try {
             std.sys.Fs.make_dir_all(parent)?
@@ -82,7 +82,7 @@ pub fn write_output_bytes(out_dir: str, out_rel: str, bytes: [u8]) needs { std.s
         }
     }
     try {
-        marrow.util.write_fast_bytes(full, bytes)?
+        rubric.util.write_fast_bytes(full, bytes)?
     } catch {
         std.sys.IoError { .. } => fail AssetError { asset: out_rel.clone(), message: "failed to write output file '$full'" }
     }
@@ -127,7 +127,7 @@ pub fn emit_static_asset(mut reg: AssetRegistry, src_rel: str) -> EmittedAsset n
     } catch {
         std.sys.IoError { .. } => fail AssetError { asset: src_rel.clone(), message: "asset not found at '$abs'" }
     }
-    let hash8 = marrow.util.hash_bytes_hex8(bytes.view_of())
+    let hash8 = rubric.util.hash_bytes_hex8(bytes.view_of())
     let out_rel = hashed_filename(src_rel, hash8)
     write_hashed_output_if_missing(reg.out_dir, out_rel, bytes.view_of())?
     reg.outputs.insert(out_rel.clone())
@@ -135,7 +135,7 @@ pub fn emit_static_asset(mut reg: AssetRegistry, src_rel: str) -> EmittedAsset n
     let asset = EmittedAsset {
         src_rel: src_rel.clone(),
         out_rel: out_rel.clone(),
-        url: marrow.util.prefix_base_path(reg.base_path, "/$out_rel"),
+        url: rubric.util.prefix_base_path(reg.base_path, "/$out_rel"),
         hash8: move hash8,
         deps: [move abs],
     }

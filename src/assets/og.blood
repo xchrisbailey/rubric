@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 pub struct OgImageResult {
     pub url: str
@@ -25,15 +25,15 @@ priv fn parse_dim_u64(raw: Option<str>, fallback: u64) -> u64 {
 
 /// Renders an SVG Handlebars template (from `partials/<template>.hbs` or `assets/<template>`),
 /// rasterizes it to RGBA8 via Blood's first-party `pkg/svg`, encodes a content-hashed PNG via
-/// `pkg/image`, and caches the PNG under `.marrow/cache/og/`.
+/// `pkg/image`, and caches the PNG under `.rubric/cache/og/`.
 pub fn generate_og_image(
     mut reg: AssetRegistry,
     site_url: str,
     template_name: str,
-    attrs: [marrow.directives.Attr],
-    shared_globals: marrow.value.Value,
-    locals: marrow.template.PageLocals,
-    parsed_partials: Map<str, Vec<marrow.template.Node>>,
+    attrs: [rubric.directives.Attr],
+    shared_globals: rubric.value.Value,
+    locals: rubric.template.PageLocals,
+    parsed_partials: Map<str, Vec<rubric.template.Node>>,
 ) -> OgImageResult needs { std.sys.Fs } fails { AssetError } {
     let width = parse_dim_u64(
         for a in attrs { if a.name == "width" { break .Some(a.value.clone()) } } else { .None },
@@ -45,9 +45,9 @@ pub fn generate_og_image(
     )
 
     // Build initial scope frame from all directive attributes
-    let frame: Vec<marrow.value.Entry> = []
+    let frame: Vec<rubric.value.Entry> = []
     for a in attrs {
-        marrow.value.entries_set(mut frame, a.name.clone(), marrow.value.from_str(a.value.clone()))
+        rubric.value.entries_set(mut frame, a.name.clone(), rubric.value.from_str(a.value.clone()))
     }
 
     let deps: Vec<str> = []
@@ -57,7 +57,7 @@ pub fn generate_og_image(
     match parsed_partials.get_view(template_name) {
         .Some(nodes) => {
             let out = try {
-                marrow.template.render_parsed_with_scope(
+                rubric.template.render_parsed_with_scope(
                     nodes.view_of(),
                     "partials/$template_name.hbs",
                     shared_globals,
@@ -89,12 +89,12 @@ pub fn generate_og_image(
                 std.Malformed { .. } => fail AssetError { asset: template_name.clone(), message: "invalid UTF-8 in '$chosen'" }
             }
             let nodes = try {
-                marrow.template.parse_template(src, chosen)?
+                rubric.template.parse_template(src, chosen)?
             } catch {
                 te => fail AssetError { asset: template_name.clone(), message: te.format() }
             }
             let out = try {
-                marrow.template.render_parsed_with_scope(
+                rubric.template.render_parsed_with_scope(
                     nodes.view_of(),
                     chosen,
                     shared_globals,
@@ -112,7 +112,7 @@ pub fn generate_og_image(
     }
 
     let svg_bytes = std.bytes.of_str(rendered_svg)
-    let key_str = "${marrow.util.hash_bytes_hex8(svg_bytes.view_of())}-${width}x${height}"
+    let key_str = "${rubric.util.hash_bytes_hex8(svg_bytes.view_of())}-${width}x${height}"
     let og_cache_dir = std.path.join(reg.cache_dir, "og")
     let cache_path = std.path.join(og_cache_dir, "$key_str.png")
 
@@ -150,7 +150,7 @@ pub fn generate_og_image(
             }
             let _ = try {
                 std.sys.Fs.make_dir_all(og_cache_dir)?
-                marrow.util.write_fast_bytes(cache_path, encoded.view_of())?
+                rubric.util.write_fast_bytes(cache_path, encoded.view_of())?
                 true
             } catch {
                 std.sys.IoError { .. } => false
@@ -159,17 +159,17 @@ pub fn generate_og_image(
         }
     }
 
-    let base = marrow.util.basename_of(template_name)
-    let (stem, _) = marrow.util.split_ext(base)
-    let clean_stem = marrow.util.slugify_heading(stem)
+    let base = rubric.util.basename_of(template_name)
+    let (stem, _) = rubric.util.split_ext(base)
+    let clean_stem = rubric.util.slugify_heading(stem)
     let eff_stem = if clean_stem.is_empty() { "og" } else { move clean_stem }
-    let png_hash = marrow.util.hash_bytes_hex8(png_bytes.view_of())
+    let png_hash = rubric.util.hash_bytes_hex8(png_bytes.view_of())
     let out_rel = "og-$eff_stem.$png_hash.png"
     write_hashed_output_if_missing(reg.out_dir, out_rel, png_bytes.view_of())?
     reg.outputs.insert(out_rel.clone())
 
-    let rel_url = marrow.util.prefix_base_path(reg.base_path, "/$out_rel")
-    let abs_url = marrow.util.join_site_url(site_url, rel_url)
+    let rel_url = rubric.util.prefix_base_path(reg.base_path, "/$out_rel")
+    let abs_url = rubric.util.join_site_url(site_url, rel_url)
 
     OgImageResult {
         url: move rel_url,

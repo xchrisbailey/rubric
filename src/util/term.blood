@@ -1,4 +1,4 @@
-namespace marrow.util
+namespace rubric.util
 
 pub fn use_color(fd: i32) -> bool needs { std.sys.Stdio, std.sys.Env } {
     if !std.sys.Stdio.is_tty(fd) {

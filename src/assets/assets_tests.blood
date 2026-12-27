@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 priv fn make_test_png(w: u32, h: u32) -> Vec<u8> fails { image.Error } {
     let total = w.to_u64() * h.to_u64() * 4u64
@@ -24,7 +24,7 @@ test "bundle_css resolves recursive imports, rewrites url() assets, and minifies
         std.sys.write_text("/site/assets/styles/components/btn.css", "/* button */\n.btn { color: red; }\n")?
         std.sys.write_text("/site/assets/styles/app.css", "@import \"./fonts.css\";\n@import url(\"./components/btn.css\");\nbody { margin: 0; }\n")?
 
-        let cfg = marrow.config.default_config()
+        let cfg = rubric.config.default_config()
         cfg.minify = true
         let reg = new_registry("/site", cfg)
 
@@ -48,7 +48,7 @@ test "bundle_css detects import cycles" {
         std.sys.write_text("/site/assets/styles/a.css", "@import \"./b.css\";\n")?
         std.sys.write_text("/site/assets/styles/b.css", "@import \"./a.css\";\n")?
 
-        let reg = new_registry("/site", marrow.config.default_config())
+        let reg = new_registry("/site", rubric.config.default_config())
         let cyclic = try {
             let _ = bundle_css(mut reg, "styles/a.css")?
             false
@@ -66,7 +66,7 @@ test "bundle_js native fallback inlines relative js imports and rejects ts" {
         std.sys.write_text("/site/assets/scripts/site.js", "import \"./helper.js\";\nconsole.log(GREETING);")?
         std.sys.write_text("/site/assets/scripts/typed.ts", "const x: number = 1;")?
 
-        let cfg = marrow.config.default_config()
+        let cfg = rubric.config.default_config()
         cfg.js_bundler = .Native
         let reg = new_registry("/site", cfg)
 
@@ -94,7 +94,7 @@ test "process_image resizes png to webp and png, verifies decoded dimensions, an
         assert png_bytes.len() > 0u64
         std.sys.Fs.write("/site/assets/img/hero.png", png_bytes)?
 
-        let cfg = marrow.config.default_config()
+        let cfg = rubric.config.default_config()
         cfg.image_widths = [40u32, 80u32, 200u32]
         cfg.image_formats = ["webp", "original"]
         let reg = new_registry("/site", cfg)
@@ -130,8 +130,8 @@ test "process_image resizes png to webp and png, verifies decoded dimensions, an
         assert checked_webp
 
         let html = render_picture_html(proc, [
-            marrow.directives.Attr { name: "alt", value: "Hero" },
-            marrow.directives.Attr { name: "sizes", value: "100vw" },
+            rubric.directives.Attr { name: "alt", value: "Hero" },
+            rubric.directives.Attr { name: "sizes", value: "100vw" },
         ])
         assert html.contains("<picture>")
         assert html.contains("type=\"image/webp\"")
@@ -147,10 +147,10 @@ test "process_image resizes png to webp and png, verifies decoded dimensions, an
 
         // Prove .meta fast-path skips reading cached variant files when public/ outputs exist:
         // remove all cached .webp/.png variant blobs (keeping .meta and public/ outputs).
-        let img_cache_entries = std.sys.Fs.list("/site/.marrow/cache/images")?
+        let img_cache_entries = std.sys.Fs.list("/site/.rubric/cache/images")?
         for ent in img_cache_entries {
             if !ent.name.ends_with(".meta") {
-                std.sys.Fs.remove(std.path.join("/site/.marrow/cache/images", ent.name))?
+                std.sys.Fs.remove(std.path.join("/site/.rubric/cache/images", ent.name))?
             }
         }
         let reg3 = new_registry("/site", cfg)
@@ -167,7 +167,7 @@ test "lossy webp encoder falls back seamlessly to native pkg/image when cwebp un
         let png_bytes = make_test_png(40u32, 20u32)?
         std.sys.Fs.write("/site/assets/img/card.png", png_bytes)?
 
-        let cfg = marrow.config.default_config()
+        let cfg = rubric.config.default_config()
         cfg.image_widths = [40u32]
         cfg.image_formats = ["webp", "avif", "original"]
         cfg.image_encoder = .Auto
@@ -197,7 +197,7 @@ test "v3 phase 3: LQIP blur and color placeholders cached in .meta" {
         let png_bytes = make_test_png(32u32, 24u32)?
         std.sys.Fs.write("/lqip/assets/img/photo.png", png_bytes)?
 
-        let cfg = marrow.config.default_config()
+        let cfg = rubric.config.default_config()
         cfg.image_widths = [32u32]
         cfg.image_formats = ["original"]
         let reg = new_registry("/lqip", cfg)
@@ -207,17 +207,17 @@ test "v3 phase 3: LQIP blur and color placeholders cached in .meta" {
         assert proc.dom_color.len() == 7u64
         assert proc.lqip_grid.split(",").len() == 16u64
 
-        let blur_attrs: Vec<marrow.directives.Attr> = [
-            marrow.directives.Attr { name: "alt", value: "Photo" },
-            marrow.directives.Attr { name: "placeholder", value: "blur" },
+        let blur_attrs: Vec<rubric.directives.Attr> = [
+            rubric.directives.Attr { name: "alt", value: "Photo" },
+            rubric.directives.Attr { name: "placeholder", value: "blur" },
         ]
         let blur_html = render_picture_html(proc, blur_attrs.view_of())
         assert blur_html.contains("style=\"background:url(&quot;data:image/svg+xml,")
         assert blur_html.contains("background-color:${proc.dom_color}\"")
 
-        let color_attrs: Vec<marrow.directives.Attr> = [
-            marrow.directives.Attr { name: "alt", value: "Photo" },
-            marrow.directives.Attr { name: "placeholder", value: "color" },
+        let color_attrs: Vec<rubric.directives.Attr> = [
+            rubric.directives.Attr { name: "alt", value: "Photo" },
+            rubric.directives.Attr { name: "placeholder", value: "color" },
         ]
         let color_html = render_picture_html(proc, color_attrs.view_of())
         assert color_html.contains("style=\"background:${proc.dom_color}\"")

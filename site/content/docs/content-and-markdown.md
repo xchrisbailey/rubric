@@ -13,13 +13,13 @@ next_title: Templates & Directives
 
 - **Formats**: Markdown (`.md`) and template pages (`.hbs`).
 - **Frontmatter**: YAML (`---`) or TOML (`+++`) frontmatter supports standard fields (`title`, `date`, `draft`, `summary`, `tags`, etc.) plus arbitrary custom keys validated against optional `[collections.<section>]` schemas.
-- **Leaf page bundles**: Place a page at `content/posts/my-post/index.md` alongside sibling images or files; relative links and images in the page are automatically rewritten through Marrow's `<marrow:image>` / `<marrow:asset>` pipeline.
+- **Leaf page bundles**: Place a page at `content/posts/my-post/index.md` alongside sibling images or files; relative links and images in the page are automatically rewritten through Rubric's `<rubric:image>` / `<rubric:asset>` pipeline.
 - **Generated routes**: Supports data-driven pages (`from_data`), section and taxonomy pagination, custom taxonomies (including ordered `series`), related content, and multi-language i18n routing.
-- **Incremental builds**: Tracks dependency edges between pages, partials, layouts, data files, and assets in `.marrow/` so single-page edits rebuild only affected outputs.
+- **Incremental builds**: Tracks dependency edges between pages, partials, layouts, data files, and assets in `.rubric/` so single-page edits rebuild only affected outputs.
 
 ## Build Pipeline
 
-This diagram is rendered natively by Marrow at build time — zero client-side Mermaid JavaScript is shipped:
+This diagram is rendered natively by Rubric at build time — zero client-side Mermaid JavaScript is shipped:
 
 ```mermaid
 flowchart LR
@@ -54,14 +54,14 @@ $$
 GitHub and Obsidian-style callouts work out of the box for `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]`, and `[!CAUTION]`:
 
 > [!NOTE]
-> Every callout, diagram, and equation on this page was compiled into static HTML and inline SVG by the native Marrow binary.
+> Every callout, diagram, and equation on this page was compiled into static HTML and inline SVG by the native Rubric binary.
 
 > [!TIP]
 > Add `<!-- more -->` inside a Markdown post to set an explicit excerpt boundary, and read `$page.word_count` or `$page.reading_time` in your layout.
 
 ## Footnotes & Shortcodes
 
-Marrow supports Markdown footnotes[^native] as well as `{{< name key="val" >}}` shortcode expansion inside Markdown content.
+Rubric supports Markdown footnotes[^native] as well as `{{< name key="val" >}}` shortcode expansion inside Markdown content.
 
 GFM tables, task lists, strikethrough, and autolinks are enabled automatically:
 
