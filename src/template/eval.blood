@@ -1016,7 +1016,7 @@ priv fn render_nodes(
             }
             .Each { list_expr, item_name, index_name, body, line } => {
                 // Fast path: iterate borrowed global/local list without cloning ANY item!
-                let ref_opt = make_ref_binding(list_expr, item_name.clone(), mut st, locals)
+                let ref_opt = make_ref_binding(list_expr, item_name, mut st, locals)
                 if ref_opt is .Some(ref_bind) {
                     let list_len = match resolve_path_view(list_expr, st.bindings.view_of(), st.scope_floor, st.iter_lists.view_of(), shared, locals) {
                         .Some(lv) => match lv {
@@ -1113,7 +1113,7 @@ priv fn render_nodes(
                 // Evaluate props in caller scope BEFORE raising scope_floor
                 let prop_bindings: Vec<Binding> = Vec.with_capacity(props.len() + (if has_body { 2u64 } else { 0u64 }))
                 for prop in props {
-                    let b = match make_ref_binding(prop.expr, prop.name.clone(), mut st, locals) {
+                    let b = match make_ref_binding(prop.expr, prop.name, mut st, locals) {
                         .Some(rb) => move rb
                         .None => {
                             let pv = eval_expr(mut st, shared, locals, prop.expr, source, line)?

@@ -653,7 +653,7 @@ priv fn run_build_core(
         if !page.bundle_assets.is_empty() {
             let page_out_dir = rubric.util.dirname_of(page.out_rel)
             for ba in page.bundle_assets {
-                push_unique(mut asset_deps, mut asset_deps_seen, ba.abs_path.clone())
+                push_unique(mut asset_deps, mut asset_deps_seen, ba.abs_path)
                 if !ba.is_image {
                     let bytes = try {
                         std.sys.Fs.read(ba.abs_path)?
