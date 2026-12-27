@@ -1,6 +1,6 @@
 [site]
 title = "Rubric"
-url = "https://rubric.dev/"
+url = "https://rubric.srcery.computer/"
 lang = "en"
 description = "Born in Blood. Built for raw speed. A fast, single-binary static site generator with zero JavaScript runtime."
 version = "0.4.0"

@@ -87,7 +87,7 @@ jobs:
           from pathlib import Path
 
           base_path = (os.environ.get("PAGES_BASE_PATH") or "").rstrip("/")
-          origin = (os.environ.get("PAGES_ORIGIN") or "https://rubric.dev").rstrip("/")
+          origin = (os.environ.get("PAGES_ORIGIN") or "https://rubric.srcery.computer").rstrip("/")
           site_url = f"{origin}{base_path}/"
 
           cfg_path = Path("site/rubric.toml")
