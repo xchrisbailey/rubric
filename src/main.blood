@@ -1,6 +1,6 @@
 namespace rubric
 
-pub const RUBRIC_VERSION: str = "0.3.1"
+pub const RUBRIC_VERSION: str = "0.4.0"
 
 /// Rubric — fast native static site generator written in Blood.
 @derive(cli.Command)
