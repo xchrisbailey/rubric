@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 test "renders gfm headings with deduplicated ids, tables, and task lists" {
     let src = """
@@ -13,7 +13,7 @@ test "renders gfm headings with deduplicated ids, tables, and task lists" {
 
 | Name | Speed |
 | :--- | ---: |
-| Marrow | Fast |
+| Rubric | Fast |
 """
     let html = render(src, MarkdownOptions {})
     assert html.contains("<h1 id=\"intro\">Intro</h1>")
@@ -157,7 +157,7 @@ test "v3 phase 2: GitHub/Obsidian callouts and nested blockquotes" {
 
 test "v3 phase 2: GFM footnotes emit superscripts, backlinks, and footnotes section" {
     let src = """
-Marrow is fast[^perf] and pure Blood[^blood]. Again[^perf].
+Rubric is fast[^perf] and pure Blood[^blood]. Again[^perf].
 
 [^perf]: Builds in milliseconds with **zero** JS runtime.
 [^blood]: Written in Blood 0.0.19.

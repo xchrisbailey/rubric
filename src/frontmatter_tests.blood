@@ -1,13 +1,13 @@
-namespace marrow.frontmatter
+namespace rubric.frontmatter
 
 test "split yaml frontmatter and body" {
     let src = "---\ntitle: \"Hello World\"\ndate: 2026-12-16\ndraft: false\nnoindex: true\n---\n\n# Body\n"
     let res = split(src)?
     assert res.has_frontmatter
-    assert res.meta.get("title") == .Some(marrow.value.from_str("Hello World"))
-    assert res.meta.get("date") == .Some(marrow.value.from_str("2026-12-16"))
-    assert res.meta.get("draft") == .Some(marrow.value.from_bool(false))
-    assert res.meta.get("noindex") == .Some(marrow.value.from_bool(true))
+    assert res.meta.get("title") == .Some(rubric.value.from_str("Hello World"))
+    assert res.meta.get("date") == .Some(rubric.value.from_str("2026-12-16"))
+    assert res.meta.get("draft") == .Some(rubric.value.from_bool(false))
+    assert res.meta.get("noindex") == .Some(rubric.value.from_bool(true))
     assert res.body == "\n# Body\n"
     assert res.body_start_line == 7u64
 }
@@ -16,8 +16,8 @@ test "split toml frontmatter" {
     let src = "+++\ntitle = \"TOML Post\"\ndraft = true\n+++\nHello!\n"
     let res = split(src)?
     assert res.has_frontmatter
-    assert res.meta.get("title") == .Some(marrow.value.from_str("TOML Post"))
-    assert res.meta.get("draft") == .Some(marrow.value.from_bool(true))
+    assert res.meta.get("title") == .Some(rubric.value.from_str("TOML Post"))
+    assert res.meta.get("draft") == .Some(rubric.value.from_bool(true))
     assert res.body == "Hello!\n"
 }
 

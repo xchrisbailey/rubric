@@ -1,4 +1,4 @@
-namespace marrow.emit
+namespace rubric.emit
 
 pub struct EmitError {
     pub stage: str
@@ -25,18 +25,18 @@ priv fn alias_to_out_rel(alias_raw: str) -> (str, str) {
 }
 
 priv fn render_redirect_stub(target_url: str, canonical_url: str) -> str {
-    let t_esc = marrow.util.html_escape(target_url)
-    let c_esc = marrow.util.html_escape(canonical_url)
+    let t_esc = rubric.util.html_escape(target_url)
+    let c_esc = rubric.util.html_escape(canonical_url)
     "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\" />\n<title>Redirecting to $t_esc</title>\n<link rel=\"canonical\" href=\"$c_esc\" />\n<meta http-equiv=\"refresh\" content=\"0; url=$t_esc\" />\n<meta name=\"robots\" content=\"noindex\" />\n</head>\n<body>\n<p>Redirecting to <a href=\"$t_esc\">$t_esc</a>...</p>\n</body>\n</html>\n"
 }
 
 /// Emits HTML `<meta http-equiv="refresh">` redirect stubs for every frontmatter `aliases` entry,
 /// and an optional `_redirects` file (Cloudflare Pages / Netlify format) when enabled in config.
 pub fn emit_alias_redirects(
-    pages: [marrow.router.PageEntry],
-    cfg: marrow.config.Config,
+    pages: [rubric.router.PageEntry],
+    cfg: rubric.config.Config,
     out_dir: str,
-    mut reg: marrow.assets.AssetRegistry,
+    mut reg: rubric.assets.AssetRegistry,
 ) needs { std.sys.Fs } fails { EmitError } {
     let red_lines = std.bytes.Bytes.new()
     let count = 0u64
@@ -45,7 +45,7 @@ pub fn emit_alias_redirects(
         if p.aliases.is_empty() {
             continue
         }
-        let target_rel = marrow.util.prefix_base_path(cfg.base_path, p.url_path)
+        let target_rel = rubric.util.prefix_base_path(cfg.base_path, p.url_path)
         let canonical = if !p.url.is_empty() { p.url.clone() } else { target_rel.clone() }
         for raw_alias in p.aliases {
             let (alias_url, alias_out_rel) = alias_to_out_rel(raw_alias)
@@ -55,12 +55,12 @@ pub fn emit_alias_redirects(
             let stub_html = render_redirect_stub(target_rel, canonical)
             let raw_bytes: [u8] = stub_html
             try {
-                marrow.assets.write_output_bytes(out_dir, alias_out_rel, raw_bytes)?
+                rubric.assets.write_output_bytes(out_dir, alias_out_rel, raw_bytes)?
             } catch {
                 ae => fail EmitError { stage: "aliases", message: ae.format() }
             }
             reg.outputs.insert(move alias_out_rel)
-            red_lines.push_str(marrow.util.prefix_base_path(cfg.base_path, alias_url))
+            red_lines.push_str(rubric.util.prefix_base_path(cfg.base_path, alias_url))
             red_lines.push_byte(' ')
             red_lines.push_str(target_rel)
             red_lines.push_str(" 301\n")
@@ -71,7 +71,7 @@ pub fn emit_alias_redirects(
     if cfg.emit_redirects_file && count > 0u64 && !reg.outputs.contains("_redirects") {
         let bytes = std.bytes.Bytes.into_vec(move red_lines)
         try {
-            marrow.assets.write_output_bytes(out_dir, "_redirects", bytes.view_of())?
+            rubric.assets.write_output_bytes(out_dir, "_redirects", bytes.view_of())?
         } catch {
             ae => fail EmitError { stage: "aliases", message: ae.format() }
         }
@@ -81,10 +81,10 @@ pub fn emit_alias_redirects(
 
 /// Optional config-driven `[sitemap]` generator (skipped if user provided custom `content/sitemap.xml.hbs`).
 pub fn emit_config_sitemap(
-    pages: [marrow.router.PageEntry],
-    cfg: marrow.config.Config,
+    pages: [rubric.router.PageEntry],
+    cfg: rubric.config.Config,
     out_dir: str,
-    mut reg: marrow.assets.AssetRegistry,
+    mut reg: rubric.assets.AssetRegistry,
 ) needs { std.sys.Fs } fails { EmitError } {
     if !cfg.sitemap_enabled {
         return
@@ -115,16 +115,16 @@ pub fn emit_config_sitemap(
         let loc = if !p.url.is_empty() {
             p.url.clone()
         } else {
-            marrow.util.join_site_url(cfg.site.url, marrow.util.prefix_base_path(cfg.base_path, p.url_path))
+            rubric.util.join_site_url(cfg.site.url, rubric.util.prefix_base_path(cfg.base_path, p.url_path))
         }
         out.push_str("  <url>\n    <loc>")
-        out.push_str(marrow.util.xml_escape(loc))
+        out.push_str(rubric.util.xml_escape(loc))
         out.push_str("</loc>\n")
         if !p.date.is_empty() {
-            let iso = marrow.util.format_iso_date(p.date)
+            let iso = rubric.util.format_iso_date(p.date)
             if !iso.is_empty() {
                 out.push_str("    <lastmod>")
-                out.push_str(marrow.util.xml_escape(iso))
+                out.push_str(rubric.util.xml_escape(iso))
                 out.push_str("</lastmod>\n")
             }
         }
@@ -133,7 +133,7 @@ pub fn emit_config_sitemap(
     out.push_str("</urlset>\n")
     let bytes = std.bytes.Bytes.into_vec(move out)
     try {
-        marrow.assets.write_output_bytes(out_dir, rel, bytes.view_of())?
+        rubric.assets.write_output_bytes(out_dir, rel, bytes.view_of())?
     } catch {
         ae => fail EmitError { stage: "sitemap", message: ae.format() }
     }
@@ -142,9 +142,9 @@ pub fn emit_config_sitemap(
 
 /// Optional config-driven `[robots]` generator (skipped if user provided custom `content/robots.txt.hbs`).
 pub fn emit_config_robots(
-    cfg: marrow.config.Config,
+    cfg: rubric.config.Config,
     out_dir: str,
-    mut reg: marrow.assets.AssetRegistry,
+    mut reg: rubric.assets.AssetRegistry,
 ) needs { std.sys.Fs } fails { EmitError } {
     if !cfg.robots_enabled || reg.outputs.contains("robots.txt") {
         return
@@ -162,14 +162,14 @@ pub fn emit_config_robots(
         out.push_byte('\n')
     }
     if cfg.robots_sitemap && !cfg.site.url.is_empty() {
-        let sm_url = marrow.util.join_site_url(cfg.site.url, marrow.util.prefix_base_path(cfg.base_path, cfg.sitemap_path))
+        let sm_url = rubric.util.join_site_url(cfg.site.url, rubric.util.prefix_base_path(cfg.base_path, cfg.sitemap_path))
         out.push_str("Sitemap: ")
         out.push_str(sm_url)
         out.push_byte('\n')
     }
     let bytes = std.bytes.Bytes.into_vec(move out)
     try {
-        marrow.assets.write_output_bytes(out_dir, "robots.txt", bytes.view_of())?
+        rubric.assets.write_output_bytes(out_dir, "robots.txt", bytes.view_of())?
     } catch {
         ae => fail EmitError { stage: "robots", message: ae.format() }
     }

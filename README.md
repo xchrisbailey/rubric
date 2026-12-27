@@ -1,6 +1,6 @@
-# Marrow
+# Rubric
 
-Marrow is a fast, native static site generator written in [Blood](https://blood-lang.org). It compiles to a single binary with no JavaScript runtime requirement, renders Markdown, syntax highlighting, Mermaid diagrams, LaTeX math, templates, feeds, search indexes, and responsive images natively, and supports incremental builds and SSE live reload.
+Rubric is a fast, native static site generator written in [Blood](https://blood-lang.org). It compiles to a single binary with no JavaScript runtime requirement, renders Markdown, syntax highlighting, Mermaid diagrams, LaTeX math, templates, feeds, search indexes, and responsive images natively, and supports incremental builds and SSE live reload.
 
 ## Highlights
 
@@ -9,13 +9,13 @@ Marrow is a fast, native static site generator written in [Blood](https://blood-
 - **Batteries-included Markdown** — GFM, native syntax highlighting (with line highlighting, line numbers, and titles), Mermaid SVG diagrams, LaTeX math to SVG, GitHub/Obsidian callouts, footnotes, excerpts, auto-TOC, reading time, and shortcodes.
 - **Expressive templates** — `{{ expr }}`, raw `{{{ expr }}}`, conditionals, loops, variables, partials, layout inheritance (`#block`/`#override`/`#fill`), `#expect` assertions, i18n, and 35+ filters.
 - **Asset & media pipeline** — CSS/JS bundling, fingerprinted assets, inline assets, responsive `<picture>` images (`webp` / original + LQIP placeholders), dynamic OG images, SEO meta tags, RSS/Atom/JSON feeds, sitemaps, `robots.txt`, client-side search index, and `.gz`/`.zst` pre-compression.
-- **Developer-friendly CLI** — starter templates (`minimal`, `blog`, `docs`), leaf page bundles, `publish`/`unpublish`, route inspection, link/fragment checking (internal & external), live-reload dev server, production preview server, upward `marrow.toml` discovery, `--json` output, colorized TTY output (`NO_COLOR`-aware), and shell completions.
+- **Developer-friendly CLI** — starter templates (`minimal`, `blog`, `docs`), leaf page bundles, `publish`/`unpublish`, route inspection, link/fragment checking (internal & external), live-reload dev server, production preview server, upward `rubric.toml` discovery, `--json` output, colorized TTY output (`NO_COLOR`-aware), and shell completions.
 
 ## Benchmarks
 
 Measured on Apple Silicon (`blood build --release --opt 3 --lto full`, 2 warmups + 9 runs, median wall clock and peak RSS via `/usr/bin/time -l`) against Zola `0.23.6` and Hugo `0.172.3`:
 
-| Benchmark | Marrow | Zola `0.23.6` | Hugo `0.172.3` | Marrow Peak RSS |
+| Benchmark | Rubric | Zola `0.23.6` | Hugo `0.172.3` | Rubric Peak RSS |
 | --- | --- | --- | --- | --- |
 | **100 Posts (cold)** | **13.0 ms** (7,706 p/s) | 22.1 ms | 57.9 ms | **8.6 MB** (vs 18.9 / 72.1 MB) |
 | **500 Posts (cold)** | **34.9 ms** (14,309 p/s) | 48.2 ms | 92.5 ms | **10.8 MB** (vs 27.0 / 83.5 MB) |
@@ -28,22 +28,22 @@ Measured on Apple Silicon (`blood build --release --opt 3 --lto full`, 2 warmups
 
 ## Installation
 
-Install the latest prebuilt binary (adds `~/.marrow/bin` to your `PATH` and enables completions for `zsh`, `bash`, or `fish`):
+Install the latest prebuilt binary (adds `~/.rubric/bin` to your `PATH` and enables completions for `zsh`, `bash`, or `fish`):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/xchrisbailey/marrow/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/xchrisbailey/rubric/main/install.sh | sh
 ```
 
 If installing from a private repository, pass `GITHUB_TOKEN` (or `GH_TOKEN`). Supported environment variables and flags:
 
 | Variable / Flag | Default | Description |
 | --- | --- | --- |
-| `MARROW_VERSION` / `--version` | `latest` | Pin a specific release tag (e.g. `v0.3.0`) |
-| `MARROW_HOME` | `~/.marrow` | Base install directory (completions stored under `$MARROW_HOME/completions`) |
-| `MARROW_INSTALL_DIR` / `--dir` | `$MARROW_HOME/bin` | Binary install directory |
-| `MARROW_SHELL` / `--shell` | `$SHELL` | Override detected shell (`zsh`, `bash`, `fish`, `sh`) |
-| `MARROW_NO_MODIFY_PATH` / `--no-modify-path` | `0` | Skip editing shell rc files for `PATH` |
-| `MARROW_NO_COMPLETIONS` / `--no-completions` | `0` | Skip installing shell completions |
+| `RUBRIC_VERSION` / `--version` | `latest` | Pin a specific release tag (e.g. `v0.3.0`) |
+| `RUBRIC_HOME` | `~/.rubric` | Base install directory (completions stored under `$RUBRIC_HOME/completions`) |
+| `RUBRIC_INSTALL_DIR` / `--dir` | `$RUBRIC_HOME/bin` | Binary install directory |
+| `RUBRIC_SHELL` / `--shell` | `$SHELL` | Override detected shell (`zsh`, `bash`, `fish`, `sh`) |
+| `RUBRIC_NO_MODIFY_PATH` / `--no-modify-path` | `0` | Skip editing shell rc files for `PATH` |
+| `RUBRIC_NO_COMPLETIONS` / `--no-completions` | `0` | Skip installing shell completions |
 | `GITHUB_TOKEN` / `GH_TOKEN` | — | Auth token for private GitHub Releases |
 
 ## Building from Source
@@ -51,74 +51,74 @@ If installing from a private repository, pass `GITHUB_TOKEN` (or `GH_TOKEN`). Su
 Requires the Blood toolchain (`blood`). From the repository root:
 
 ```sh
-blood build --release --opt 3 --lto full -o marrow
+blood build --release --opt 3 --lto full -o rubric
 ```
 
-Place `./marrow` somewhere on your `PATH` (for example `/usr/local/bin/marrow`).
+Place `./rubric` somewhere on your `PATH` (for example `/usr/local/bin/rubric`).
 
 ### Shell Completions
 
-Marrow generates completions for `bash`, `zsh`, and `fish`:
+Rubric generates completions for `bash`, `zsh`, and `fish`:
 
 ```sh
 # zsh
-marrow completions zsh > "${fpath[1]}/_marrow"
+rubric completions zsh > "${fpath[1]}/_rubric"
 
 # bash
-marrow completions bash > /etc/bash_completion.d/marrow
+rubric completions bash > /etc/bash_completion.d/rubric
 
 # fish
-marrow completions fish > ~/.config/fish/completions/marrow.fish
+rubric completions fish > ~/.config/fish/completions/rubric.fish
 ```
 
 ## Quick Start
 
 ```sh
 # Scaffold a new blog site and initialize git
-marrow init my-site --template blog --git
+rubric init my-site --template blog --git
 cd my-site
 
 # Start the live-reload dev server and open it in your browser
-marrow dev --open
+rubric dev --open
 
 # Create a draft post (add --bundle for posts/hello-world/index.md, --edit to open in $VISUAL/$EDITOR)
-marrow new posts/hello-world --tags "blood,ssg"
+rubric new posts/hello-world --tags "blood,ssg"
 
 # Flip draft: false and set date to today (UTC)
-marrow publish posts/hello-world --bump-date
+rubric publish posts/hello-world --bump-date
 
 # Build with minification and strict link checking
-marrow build --minify --strict --stats
+rubric build --minify --strict --stats
 
 # Preview the production output locally (default port 4173)
-marrow preview --open
+rubric preview --open
 ```
 
 ## Project Layout
 
-A Marrow project is anchored by `marrow.toml`. When `--root` / `-r` is omitted, Marrow searches upward from the current working directory to find `marrow.toml`, so CLI commands work from any subdirectory.
+A Rubric project is anchored by `rubric.toml`. When `--root` / `-r` is omitted, Rubric searches upward from the current working directory to find `rubric.toml`, so CLI commands work from any subdirectory.
 
 ```text
 my-site/
-├── marrow.toml         # Site and build configuration
+├── rubric.toml         # Site and build configuration
 ├── content/            # Markdown (.md) and template (.hbs) pages and page bundles
 ├── layouts/            # Outer HTML shell (html.hbs) and section/single/list layouts
 ├── partials/           # Reusable template snippets included via {{#partial src="..."}}
-├── archetypes/         # Frontmatter/content templates used by `marrow new`
+├── archetypes/         # Frontmatter/content templates used by `rubric new`
 ├── data/               # JSON/TOML/YAML data exposed globally as $data
 ├── assets/             # Processed CSS, JS, images, and inline assets
 ├── static/             # Copied verbatim into the output directory
 ├── public/             # Generated site output (configurable via build.out_dir)
-└── .marrow/            # Incremental build cache and external link check cache
+└── .rubric/            # Incremental build cache and external link check cache
 ```
 
 ## CLI Reference
 
-All commands that accept `--root` / `-r` automatically discover `marrow.toml` upward if omitted. Output uses ANSI color when attached to a TTY and honors `NO_COLOR`.
+All commands that accept `--root` / `-r` automatically discover `rubric.toml` upward if omitted. Output uses ANSI color when attached to a TTY and honors `NO_COLOR`.
 
-### `marrow init [dir]`
+### `rubric init [dir]`
 
-Scaffold a starter Marrow project. Refuses to write into a non-empty directory unless `--force` is passed (hidden dotfiles are ignored).
+Scaffold a starter Rubric project. Refuses to write into a non-empty directory unless `--force` is passed (hidden dotfiles are ignored).
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -127,9 +127,9 @@ Scaffold a starter Marrow project. Refuses to write into a non-empty directory u
 | `--git` | `false` | Initialize a git repository in the new project |
 | `--force` | `false` | Allow writing into a non-empty directory |
 
-### `marrow new <target>`
+### `rubric new <target>`
 
-Create a new content file from an archetype in `archetypes/` (for example `marrow new posts/my-post` creates `content/posts/my-post.md`).
+Create a new content file from an archetype in `archetypes/` (for example `rubric new posts/my-post` creates `content/posts/my-post.md`).
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ Create a new content file from an archetype in `archetypes/` (for example `marro
 | `--edit` | `false` | Open the created file in `$VISUAL` or `$EDITOR` |
 | `--force` | `false` | Overwrite an existing file |
 
-### `marrow publish <target>`
+### `rubric publish <target>`
 
 Flip a content file's frontmatter `draft` flag while preserving the body verbatim. Handles both single files (`posts/my-post` → `content/posts/my-post.md`) and leaf bundles (`posts/my-bundle` → `content/posts/my-bundle/index.md`).
 
@@ -152,7 +152,7 @@ Flip a content file's frontmatter `draft` flag while preserving the body verbati
 | `--unpublish` | `false` | Set `draft: true` instead of `draft: false` |
 | `--bump-date` (alias `--today`) | `false` | Update frontmatter `date` to today (UTC) |
 
-### `marrow build`
+### `rubric build`
 
 Build the static site into the configured output directory.
 
@@ -169,7 +169,7 @@ Build the static site into the configured output directory.
 | `-w, --watch` | `false` | Watch for changes and rebuild incrementally (no HTTP server) |
 | `--json` | `false` | Emit build report as JSON |
 
-### `marrow routes` (alias: `list`)
+### `rubric routes` (alias: `list`)
 
 Inspect resolved site URLs, layout chains, dates, draft status, and source paths without writing output.
 
@@ -180,7 +180,7 @@ Inspect resolved site URLs, layout chains, dates, draft status, and source paths
 | `--section` | `""` | Filter routes by section name |
 | `--json` | `false` | Emit routes report as JSON |
 
-### `marrow check`
+### `rubric check`
 
 Validate internal links, images, and heading fragments (and optionally external links).
 
@@ -190,12 +190,12 @@ Validate internal links, images, and heading fragments (and optionally external 
 | `-o, --out` | Config `build.out_dir` | Override output directory |
 | `--drafts` | `false` | Include draft pages |
 | `--strict` | `false` | Exit non-zero on any broken link or fragment |
-| `--external` | `false` | Also validate external `http://` and `https://` links (cached in `.marrow/`) |
+| `--external` | `false` | Also validate external `http://` and `https://` links (cached in `.rubric/`) |
 | `--no-build` | `false` | Check existing output directory without rebuilding |
 | `--ignore` | `""` | Comma-separated URL/path glob patterns to ignore (merged with `[check].ignore`) |
 | `--json` | `false` | Emit check report as JSON |
 
-### `marrow dev`
+### `rubric dev`
 
 Serve the site locally with file watching, incremental rebuilds, and SSE live reload. Respects `base_path` by redirecting `/` and `<base_path>` to `<base_path>/`.
 
@@ -209,7 +209,7 @@ Serve the site locally with file watching, incremental rebuilds, and SSE live re
 | `--no-live-reload` | `false` | Disable SSE live-reload script injection |
 | `--open` | `false` | Open the dev server URL in the default browser |
 
-### `marrow preview`
+### `rubric preview`
 
 Build in production mode (drafts excluded, live reload disabled) and serve the generated output locally.
 
@@ -226,17 +226,17 @@ Build in production mode (drafts excluded, live reload disabled) and serve the g
 | `--no-build` | `false` | Serve existing output directory without rebuilding |
 | `--open` | `false` | Open the preview server URL in the default browser |
 
-### `marrow clean`
+### `rubric clean`
 
-Remove the generated output directory (`build.out_dir`) and incremental cache (`.marrow/`). Accepts `-r, --root`.
+Remove the generated output directory (`build.out_dir`) and incremental cache (`.rubric/`). Accepts `-r, --root`.
 
-### `marrow completions <shell>`
+### `rubric completions <shell>`
 
 Print shell completion script for `bash`, `zsh`, or `fish`.
 
-### `marrow update`
+### `rubric update`
 
-Check for and install Marrow updates from GitHub Releases, verifying SHA-256 checksums, replacing the binary atomically, and refreshing any installed shell completions.
+Check for and install Rubric updates from GitHub Releases, verifying SHA-256 checksums, replacing the binary atomically, and refreshing any installed shell completions.
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -245,15 +245,15 @@ Check for and install Marrow updates from GitHub Releases, verifying SHA-256 che
 | `--force` | `false` | Reinstall even if already on the target version |
 | `--json` | `false` | Emit update status as JSON |
 
-Respects `GITHUB_TOKEN` / `GH_TOKEN` (or `MARROW_GITHUB_TOKEN`) for private repositories, and `MARROW_REPO` / `MARROW_API_URL` overrides.
+Respects `GITHUB_TOKEN` / `GH_TOKEN` (or `RUBRIC_GITHUB_TOKEN`) for private repositories, and `RUBRIC_REPO` / `RUBRIC_API_URL` overrides.
 
 ## Content & Routing
 
 - **Formats**: Markdown (`.md`) and template pages (`.hbs`).
 - **Frontmatter**: YAML (`---`) or TOML (`+++`) frontmatter supports standard fields (`title`, `date`, `draft`, `summary`, `tags`, etc.) plus arbitrary custom keys validated against optional `[collections.<section>]` schemas.
-- **Leaf page bundles**: Place a page at `content/posts/my-post/index.md` alongside sibling images or files; relative links and images in the page are automatically rewritten through Marrow's `<marrow:image>` / `<marrow:asset>` pipeline.
+- **Leaf page bundles**: Place a page at `content/posts/my-post/index.md` alongside sibling images or files; relative links and images in the page are automatically rewritten through Rubric's `<rubric:image>` / `<rubric:asset>` pipeline.
 - **Generated routes**: Supports data-driven pages (`from_data`), section and taxonomy pagination, custom taxonomies (including ordered `series`), related content, and multi-language i18n routing.
-- **Incremental builds**: Tracks dependency edges between pages, partials, layouts, data files, and assets in `.marrow/` so single-page edits rebuild only affected outputs.
+- **Incremental builds**: Tracks dependency edges between pages, partials, layouts, data files, and assets in `.rubric/` so single-page edits rebuild only affected outputs.
 
 ## Markdown Features
 
@@ -299,34 +299,34 @@ Apply filters with pipes, e.g. `{{ $sections.posts | sort_by("date", "desc") | f
 - **Strings & formatting**: `lower`, `upper`, `trim`, `str`, `html_escape`, `xml_escape`, `slugify`, `rfc822`, `rfc3339`, `iso_date`, `replace`, `pad_start`, `starts_with`, `ends_with`, `split`, `default`, `t` (i18n lookup)
 - **Collections & queries**: `len`, `join`, `first`, `last`, `reverse`, `slice`, `uniq`, `contains`, `where`, `where_not`, `where_eq`, `where_ne`, `where_prefix`, `where_lte`, `where_gte`, `where_lt`, `where_gt`, `where_contains`, `sort_by`, `pluck`, `map_lookup`, `map_lower`
 
-## `<marrow:*>` Directives
+## `<rubric:*>` Directives
 
 Directives can be used inside layouts, partials, and rendered HTML pages:
 
 | Directive | Key Attributes | Output |
 | --- | --- | --- |
-| `<marrow:asset>` | `src` | Emits fingerprinted static asset and outputs its URL |
-| `<marrow:inline>` | `src` | Inlines file contents verbatim (e.g. inline SVG icons) |
-| `<marrow:style>` | `src`, `inline="true"` | Bundles CSS and emits `<link rel="stylesheet">` (or `<style>` when `inline="true"`) |
-| `<marrow:script>` | `src`, `type="classic"` | Bundles JS and emits `<script type="module">` (or classic `<script>`) |
-| `<marrow:image>` | `src`, `widths`, `formats`, `placeholder`, `alt`, etc. | Generates responsive image variants and emits `<picture>` HTML (with optional LQIP placeholder) |
-| `<marrow:feed-link>` | `path` | Emits `<link rel="alternate">` pointing to the configured feed |
-| `<marrow:search>` | widget attributes | Renders client-side search widget bound to the generated search index |
-| `<marrow:seo>` | meta attributes | Emits canonical, Open Graph, and Twitter Card meta tags |
-| `<marrow:og-image>` | `template` (or `src`), `as="meta\|url\|rel\|img"`, `alt` | Renders a template-driven OG image and emits meta tag, URL, or `<img>` |
+| `<rubric:asset>` | `src` | Emits fingerprinted static asset and outputs its URL |
+| `<rubric:inline>` | `src` | Inlines file contents verbatim (e.g. inline SVG icons) |
+| `<rubric:style>` | `src`, `inline="true"` | Bundles CSS and emits `<link rel="stylesheet">` (or `<style>` when `inline="true"`) |
+| `<rubric:script>` | `src`, `type="classic"` | Bundles JS and emits `<script type="module">` (or classic `<script>`) |
+| `<rubric:image>` | `src`, `widths`, `formats`, `placeholder`, `alt`, etc. | Generates responsive image variants and emits `<picture>` HTML (with optional LQIP placeholder) |
+| `<rubric:feed-link>` | `path` | Emits `<link rel="alternate">` pointing to the configured feed |
+| `<rubric:search>` | widget attributes | Renders client-side search widget bound to the generated search index |
+| `<rubric:seo>` | meta attributes | Emits canonical, Open Graph, and Twitter Card meta tags |
+| `<rubric:og-image>` | `template` (or `src`), `as="meta\|url\|rel\|img"`, `alt` | Renders a template-driven OG image and emits meta tag, URL, or `<img>` |
 
-## Configuration (`marrow.toml`)
+## Configuration (`rubric.toml`)
 
-Marrow warns on unrecognized config keys across known sections so typos are caught early. Custom keys under `[site]`, `[collections]`, `[taxonomies]`, and `[pagination.sections]` are unrestricted.
+Rubric warns on unrecognized config keys across known sections so typos are caught early. Custom keys under `[site]`, `[collections]`, `[taxonomies]`, and `[pagination.sections]` are unrestricted.
 
 ```toml
 base_path = "" # Optional subpath prefix (e.g. "/docs")
 
 [site]
-title = "My Marrow Site"
+title = "My Rubric Site"
 url = "https://example.com/"
 lang = "en"
-description = "Built with Marrow in Blood."
+description = "Built with Rubric in Blood."
 # Any extra keys are exposed on $site.<key>
 
 [build]
@@ -427,7 +427,7 @@ ignore = ["/drafts/*", "https://example.com/private/*"]
 ### Source Layout
 
 - `src/main.blood` — CLI definitions (`cli.Command`), output formatting, JSON reporting, and completions.
-- `src/config.blood` — `marrow.toml` parsing, validation, and unknown-key warnings.
+- `src/config.blood` — `rubric.toml` parsing, validation, and unknown-key warnings.
 - `src/scaffold.blood` — `init`, `new`, `publish`, and `clean`.
 - `src/util/` — zero-dependency leaf namespace (`date`, `fs`, `path`, `term`, `text`).
 - `src/content/` — routing, layout resolution, collections, and schema validation.
@@ -441,8 +441,8 @@ ignore = ["/drafts/*", "https://example.com/private/*"]
 
 ### Guardrails & Verification
 
-- Keep `marrow.util` (`src/util/`) a **zero-dependency leaf namespace** (no `marrow.*` imports).
-- Keep the `marrow.*` namespace dependency graph **strictly acyclic (DAG)**.
+- Keep `rubric.util` (`src/util/`) a **zero-dependency leaf namespace** (no `rubric.*` imports).
+- Keep the `rubric.*` namespace dependency graph **strictly acyclic (DAG)**.
 - Run all three checks before opening a PR:
 
 ```sh

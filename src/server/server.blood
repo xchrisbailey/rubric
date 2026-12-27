@@ -1,4 +1,4 @@
-namespace marrow.server
+namespace rubric.server
 
 pub struct DevOptions {
     pub root: str
@@ -59,8 +59,8 @@ pub fn parse_ipv4(host: str) -> u32 {
 }
 
 pub fn mime_for_path(path: str) -> str {
-    let (_, ext) = marrow.util.split_ext(path)
-    let lc = marrow.util.ascii_lower(ext)
+    let (_, ext) = rubric.util.split_ext(path)
+    let lc = rubric.util.ascii_lower(ext)
     if lc == "html" || lc == "htm" { "text/html; charset=utf-8" }
     else if lc == "css" { "text/css; charset=utf-8" }
     else if lc == "js" || lc == "mjs" { "text/javascript; charset=utf-8" }
@@ -179,12 +179,12 @@ pub fn DevHandler.new_with_base(move files: Map<str, Vec<u8>>, spa_fallback: boo
         sse_clients: [],
         last_error: .None,
         spa_fallback: spa_fallback,
-        base_path: marrow.util.normalize_base_path(base_path),
+        base_path: rubric.util.normalize_base_path(base_path),
     }
 }
 
 pub fn looks_like_asset_path(req_path: str) -> bool {
-    let base = marrow.util.basename_of(req_path)
+    let base = rubric.util.basename_of(req_path)
     base.contains(".")
 }
 
@@ -225,8 +225,8 @@ impl http.StreamHandler for DevHandler {
         }
 
         // SSE live-reload endpoint (works at root and under base_path)
-        let sse_prefixed = if !h.base_path.is_empty() { "${h.base_path}/__marrow/events" } else { "" }
-        if path == "/__marrow/events" || (!sse_prefixed.is_empty() && path == sse_prefixed) {
+        let sse_prefixed = if !h.base_path.is_empty() { "${h.base_path}/__rubric/events" } else { "" }
+        if path == "/__rubric/events" || (!sse_prefixed.is_empty() && path == sse_prefixed) {
             h.sse_clients.push(id)
             return .StartSse {
                 config: http.SseConfig {
@@ -305,7 +305,7 @@ impl http.StreamHandler for DevHandler {
                         write_status_response(mut tx, 404u16, "text/html; charset=utf-8", custom_404.view_of(), date, close, is_head)
                     }
                     .None => {
-                        let body = std.bytes.of_str("<!doctype html><html><head><meta charset=\"utf-8\"><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>No route matches this path.</p>${marrow.builder.DEV_RELOAD_SCRIPT}</body></html>")
+                        let body = std.bytes.of_str("<!doctype html><html><head><meta charset=\"utf-8\"><title>404 Not Found</title></head><body><h1>404 Not Found</h1><p>No route matches this path.</p>${rubric.builder.DEV_RELOAD_SCRIPT}</body></html>")
                         write_status_response(mut tx, 404u16, "text/html; charset=utf-8", body.view_of(), date, close, is_head)
                     }
                 }
@@ -332,18 +332,18 @@ impl http.StreamHandler for DevHandler {
 }
 
 pub fn format_reload_sse_payload(css_only: bool, pages_rendered: u64, css_urls: [str]) -> str {
-    let obj = marrow.value.empty_obj()
+    let obj = rubric.value.empty_obj()
     let is_css = css_only && !css_urls.is_empty()
-    obj.set("kind", marrow.value.from_str(if is_css { "css" } else { "full" }))
-    obj.set("rendered", marrow.value.from_int(pages_rendered.to_i64()))
+    obj.set("kind", rubric.value.from_str(if is_css { "css" } else { "full" }))
+    obj.set("rendered", rubric.value.from_int(pages_rendered.to_i64()))
     if is_css {
-        let uvals: Vec<marrow.value.Value> = Vec.with_capacity(css_urls.len())
+        let uvals: Vec<rubric.value.Value> = Vec.with_capacity(css_urls.len())
         for u in css_urls {
-            uvals.push(marrow.value.from_str(u.clone()))
+            uvals.push(rubric.value.from_str(u.clone()))
         }
-        obj.set("urls", marrow.value.from_list(move uvals))
+        obj.set("urls", rubric.value.from_list(move uvals))
     }
-    marrow.value.to_json(obj)
+    rubric.value.to_json(obj)
 }
 
 pub fn broadcast_sse(
@@ -454,13 +454,13 @@ priv fn open_browser(url: str) needs { std.sys.Process } {
 
 pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Stdio, std.tasks.Tasks } fails { ServerError } {
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail ServerError { message: e.format() }
     }
     let out_dir = std.path.join(opts.root, cfg.out_dir)
 
-    let build_opts = marrow.builder.BuildOptions {
+    let build_opts = rubric.builder.BuildOptions {
         root: opts.root.clone(),
         drafts_override: .Some(opts.drafts),
         dev_mode: true,
@@ -468,12 +468,12 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
     }
 
     let initial = try {
-        marrow.builder.build_site(build_opts)?
+        rubric.builder.build_site(build_opts)?
     } catch {
         e => fail ServerError { message: "initial build failed: ${e.format()}" }
     }
     let last_manifest = initial.manifest
-    println_out("marrow built ${initial.pages_rendered} pages, ${initial.feeds_written} feeds, ${initial.assets_emitted} assets in ${initial.elapsed_ms}ms")
+    println_out("rubric built ${initial.pages_rendered} pages, ${initial.feeds_written} feeds, ${initial.assets_emitted} assets in ${initial.elapsed_ms}ms")
 
     let addr = parse_ipv4(opts.host)
     let (listener, bound_port) = bind_with_fallback(addr, opts.port, 20u16)?
@@ -506,7 +506,7 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
     }
 
     let wcfg = watch.Config {
-        ignore: [cfg.out_dir.clone(), ".marrow", ".git", "node_modules"],
+        ignore: [cfg.out_dir.clone(), ".rubric", ".git", "node_modules"],
         coalesce_ms: 50u64,
         gitignore: true,
     }
@@ -526,7 +526,7 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
     let url = "http://${opts.host}:$bound_port${cfg.base_path}/"
     let drafts_s = if opts.drafts { "on" } else { "off" }
     let lr_s = if opts.live_reload { "on" } else { "off" }
-    println_out("marrow dev server listening at $url (drafts: $drafts_s, live-reload: $lr_s, watching ${opts.root})")
+    println_out("rubric dev server listening at $url (drafts: $drafts_s, live-reload: $lr_s, watching ${opts.root})")
     if opts.open {
         open_browser(url)
     }
@@ -564,8 +564,8 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
                 event_seq += 1u64
                 let eid: str = ""
                 std.text.push_u64(mut eid, event_seq)
-                let rebuild_res: Result<marrow.builder.BuildReport, marrow.builder.BuildError> = try {
-                    .Ok(marrow.builder.build_incremental(build_opts, last_manifest, changed.view_of())?)
+                let rebuild_res: Result<rubric.builder.BuildReport, rubric.builder.BuildError> = try {
+                    .Ok(rubric.builder.build_incremental(build_opts, last_manifest, changed.view_of())?)
                 } catch {
                     be => .Err(be)
                 }
@@ -581,15 +581,15 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
                             0u64
                         }
                         let mode_tag = if rep.css_only { " (css-only)" } else { "" }
-                        println_out("marrow rebuilt ${rep.pages_rendered} pages (skipped ${rep.pages_skipped})$mode_tag in ${rep.elapsed_ms}ms -> notified $pushed client(s)")
+                        println_out("rubric rebuilt ${rep.pages_rendered} pages (skipped ${rep.pages_skipped})$mode_tag in ${rep.elapsed_ms}ms -> notified $pushed client(s)")
                     }
                     .Err(be) => {
                         let msg = be.format()
                         std.sys.Stdio.eprintln("rebuild error: $msg")
                         handler.last_error = .Some(msg.clone())
-                        let err_obj = marrow.value.empty_obj()
-                        err_obj.set("message", marrow.value.from_str(move msg))
-                        let payload = marrow.value.to_json(err_obj)
+                        let err_obj = rubric.value.empty_obj()
+                        err_obj.set("message", rubric.value.from_str(move msg))
+                        let payload = rubric.value.to_json(err_obj)
                         let _ = broadcast_sse(mut reactor, transport, mut handler, "error", eid, payload, make_now().ms)
                     }
                 }
@@ -604,7 +604,7 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
 /// locally without file watching or live-reload injection.
 pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Net, std.sys.Poll, std.sys.Stdio, std.tasks.Tasks } fails { ServerError } {
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail ServerError { message: e.format() }
     }
@@ -612,7 +612,7 @@ pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs
     let out_dir = std.path.join(opts.root, out_dir_name)
 
     if !opts.no_build {
-        let build_opts = marrow.builder.BuildOptions {
+        let build_opts = rubric.builder.BuildOptions {
             root: opts.root.clone(),
             out_dir_override: opts.out_dir_override.clone(),
             minify_override: if opts.minify { .Some(true) } else { .None },
@@ -623,11 +623,11 @@ pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs
             live_reload: false,
         }
         let rep = try {
-            marrow.builder.build_site(build_opts)?
+            rubric.builder.build_site(build_opts)?
         } catch {
             e => fail ServerError { message: "preview build failed: ${e.format()}" }
         }
-        println_out("marrow built ${rep.pages_rendered} pages, ${rep.feeds_written} feeds, ${rep.assets_emitted} assets in ${rep.elapsed_ms}ms")
+        println_out("rubric built ${rep.pages_rendered} pages, ${rep.feeds_written} feeds, ${rep.assets_emitted} assets in ${rep.elapsed_ms}ms")
     }
 
     let addr = parse_ipv4(opts.host)
@@ -664,7 +664,7 @@ pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs
     let handler = DevHandler.new_with_base(move snapshot, cfg.dev_spa_fallback, cfg.base_path)
 
     let url = "http://${opts.host}:$bound_port${cfg.base_path}/"
-    println_out("marrow preview serving $out_dir at $url (Ctrl-C to stop)")
+    println_out("rubric preview serving $out_dir at $url (Ctrl-C to stop)")
     if opts.open {
         open_browser(url)
     }
@@ -681,23 +681,23 @@ pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs
     }
     0u8
 }
-pub fn watch_build(opts: marrow.builder.BuildOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio, std.tasks.Tasks } fails { ServerError } {
+pub fn watch_build(opts: rubric.builder.BuildOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Stdio, std.tasks.Tasks } fails { ServerError } {
     let cfg = try {
-        marrow.config.load(opts.root)?
+        rubric.config.load(opts.root)?
     } catch {
         e => fail ServerError { message: e.format() }
     }
     let initial = try {
-        marrow.builder.build_site(opts)?
+        rubric.builder.build_site(opts)?
     } catch {
         e => fail ServerError { message: "initial build failed: ${e.format()}" }
     }
     let last_manifest = initial.manifest
-    println_out("marrow built ${initial.pages_rendered} pages, ${initial.feeds_written} feeds, ${initial.assets_emitted} assets in ${initial.elapsed_ms}ms")
-    println_out("marrow watching ${opts.root} for changes (Ctrl-C to stop)")
+    println_out("rubric built ${initial.pages_rendered} pages, ${initial.feeds_written} feeds, ${initial.assets_emitted} assets in ${initial.elapsed_ms}ms")
+    println_out("rubric watching ${opts.root} for changes (Ctrl-C to stop)")
 
     let wcfg = watch.Config {
-        ignore: [cfg.out_dir.clone(), ".marrow", ".git", "node_modules"],
+        ignore: [cfg.out_dir.clone(), ".rubric", ".git", "node_modules"],
         coalesce_ms: 50u64,
         gitignore: true,
     }
@@ -729,15 +729,15 @@ pub fn watch_build(opts: marrow.builder.BuildOptions) -> u8 needs { std.os.Libc,
                 }
             }
             if !changed.is_empty() {
-                let rebuild_res: Result<marrow.builder.BuildReport, marrow.builder.BuildError> = try {
-                    .Ok(marrow.builder.build_incremental(opts, last_manifest, changed.view_of())?)
+                let rebuild_res: Result<rubric.builder.BuildReport, rubric.builder.BuildError> = try {
+                    .Ok(rubric.builder.build_incremental(opts, last_manifest, changed.view_of())?)
                 } catch {
                     be => .Err(be)
                 }
                 match move rebuild_res {
                     .Ok(rep) => {
                         last_manifest = move rep.manifest
-                        println_out("marrow rebuilt ${rep.pages_rendered} pages (skipped ${rep.pages_skipped}) in ${rep.elapsed_ms}ms")
+                        println_out("rubric rebuilt ${rep.pages_rendered} pages (skipped ${rep.pages_skipped}) in ${rep.elapsed_ms}ms")
                     }
                     .Err(be) => {
                         std.sys.Stdio.eprintln("rebuild error: ${be.format()}")

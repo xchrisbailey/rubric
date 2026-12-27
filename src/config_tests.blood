@@ -1,6 +1,6 @@
-namespace marrow.config
+namespace rubric.config
 
-test "parse full marrow.toml config" {
+test "parse full rubric.toml config" {
     let src = """
 [site]
 title = "srcery.computer"
@@ -41,7 +41,7 @@ format = "atom"
 title = "Musings Atom"
 section = "musings"
 """
-    let cfg = parse(src, "marrow.toml")?
+    let cfg = parse(src, "rubric.toml")?
     assert cfg.site.title == "srcery.computer"
     assert cfg.site.url == "https://srcery.computer/"
     assert cfg.out_dir == "dist"
@@ -57,10 +57,10 @@ section = "musings"
     assert cfg.feeds[0].limit == 20u64
 
     let sv = cfg.site_value()
-    assert sv.get("author") == .Some(marrow.value.from_str("Chris"))
+    assert sv.get("author") == .Some(rubric.value.from_str("Chris"))
 }
 
-test "load falls back to defaults when marrow.toml absent" {
+test "load falls back to defaults when rubric.toml absent" {
     provide { std.sys.MemFs } {
         std.sys.Fs.make_dir_all("/site")?
         let cfg = load("/site")?
@@ -72,7 +72,7 @@ test "load falls back to defaults when marrow.toml absent" {
 
 test "invalid bundler fails with ConfigError" {
     let bad = try {
-        let _ = parse("[assets.js]\nbundler = \"webpack\"\n", "marrow.toml")?
+        let _ = parse("[assets.js]\nbundler = \"webpack\"\n", "rubric.toml")?
         false
     } catch {
         ConfigError.InvalidValue { field, .. } => field == "assets.js.bundler"
@@ -91,7 +91,7 @@ custom_extra = "ok"
 [markdown]
 highlight = true
 """
-    let valid_cfg = parse(valid_src, "marrow.toml")?
+    let valid_cfg = parse(valid_src, "rubric.toml")?
     assert valid_cfg.warnings.is_empty()
 
     let typo_src = """
@@ -103,7 +103,7 @@ higlight = false
 [build]
 out_directory = "dist"
 """
-    let typo_cfg = parse(typo_src, "marrow.toml")?
+    let typo_cfg = parse(typo_src, "rubric.toml")?
     assert typo_cfg.warnings.len() == 3u64
     assert typo_cfg.warnings[0].contains("unknown_top")
     assert typo_cfg.warnings[1].contains("build.out_directory") || typo_cfg.warnings[1].contains("markdown.higlight")

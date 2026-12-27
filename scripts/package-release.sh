@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-# Package a Marrow release tarball and update checksums.txt.
+# Package a Rubric release tarball and update checksums.txt.
 #
 # Usage:
 #   scripts/package-release.sh [--target <target>] [--out <dir>] [--binary <path>] [--version <ver>]
@@ -18,7 +18,7 @@ Usage: scripts/package-release.sh [options]
 Options:
   --target <target>   Target triple (darwin-arm64, darwin-x86_64, linux-x86_64, linux-arm64)
   --out <dir>         Output directory for archive and checksums.txt (default: dist)
-  --binary <path>     Use an existing marrow binary instead of building from source
+  --binary <path>     Use an existing rubric binary instead of building from source
   --version <ver>     Expected version (without leading 'v')
   -h, --help          Show this help message
 EOF
@@ -103,7 +103,7 @@ case "$TARGET" in
         ;;
 esac
 
-TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/marrow-pkg.XXXXXX")"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/rubric-pkg.XXXXXX")"
 trap 'rm -rf "$TMP_DIR"' EXIT HUP INT TERM
 
 STAGE_DIR="$TMP_DIR/stage"
@@ -111,19 +111,19 @@ mkdir -p "$STAGE_DIR"
 
 if [ -n "$BINARY" ]; then
     [ -f "$BINARY" ] || { echo "error: binary not found: $BINARY" >&2; exit 1; }
-    cp "$BINARY" "$STAGE_DIR/marrow"
+    cp "$BINARY" "$STAGE_DIR/rubric"
 else
     command -v blood >/dev/null 2>&1 || { echo "error: blood compiler not found on PATH" >&2; exit 1; }
-    echo "Building marrow release binary for $TARGET..."
-    blood build --release --opt 3 --lto full -o "$STAGE_DIR/marrow"
+    echo "Building rubric release binary for $TARGET..."
+    blood build --release --opt 3 --lto full -o "$STAGE_DIR/rubric"
 fi
 
-chmod 755 "$STAGE_DIR/marrow"
+chmod 755 "$STAGE_DIR/rubric"
 
-BIN_VERSION="$("$STAGE_DIR/marrow" --version | tr -d '\r\n')"
+BIN_VERSION="$("$STAGE_DIR/rubric" --version | tr -d '\r\n')"
 BIN_VERSION="${BIN_VERSION#v}"
 if [ -z "$BIN_VERSION" ]; then
-    echo "error: could not determine version from marrow --version" >&2
+    echo "error: could not determine version from rubric --version" >&2
     exit 1
 fi
 
@@ -139,10 +139,10 @@ else
 fi
 
 mkdir -p "$OUT_DIR"
-ARCHIVE_NAME="marrow-${VERSION}-${TARGET}.tar.gz"
+ARCHIVE_NAME="rubric-${VERSION}-${TARGET}.tar.gz"
 ARCHIVE_PATH="$OUT_DIR/$ARCHIVE_NAME"
 
-tar -czf "$ARCHIVE_PATH" -C "$STAGE_DIR" marrow
+tar -czf "$ARCHIVE_PATH" -C "$STAGE_DIR" rubric
 
 CHECKSUMS_PATH="$OUT_DIR/checksums.txt"
 HASH="$(sha256_file "$ARCHIVE_PATH")"

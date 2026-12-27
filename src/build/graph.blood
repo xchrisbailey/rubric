@@ -1,4 +1,4 @@
-namespace marrow.graph
+namespace rubric.graph
 
 pub struct PageRecord {
     pub source_path: str
@@ -28,15 +28,15 @@ pub struct InvalidationPlan {
     pub css_only: bool
 }
 
-priv fn str_vec_to_val(xs: [str]) -> marrow.value.Value {
-    let items: Vec<marrow.value.Value> = Vec.with_capacity(xs.len())
+priv fn str_vec_to_val(xs: [str]) -> rubric.value.Value {
+    let items: Vec<rubric.value.Value> = Vec.with_capacity(xs.len())
     for x in xs {
-        items.push(marrow.value.from_str(x.clone()))
+        items.push(rubric.value.from_str(x.clone()))
     }
-    marrow.value.from_list(move items)
+    rubric.value.from_list(move items)
 }
 
-priv fn val_to_str_vec(v: Option<marrow.value.Value>) -> Vec<str> {
+priv fn val_to_str_vec(v: Option<rubric.value.Value>) -> Vec<str> {
     let out: Vec<str> = []
     if v is .Some(val) {
         match val {
@@ -53,33 +53,33 @@ priv fn val_to_str_vec(v: Option<marrow.value.Value>) -> Vec<str> {
     out
 }
 
-pub fn manifest_to_value(m: BuildManifest) -> marrow.value.Value {
-    let root = marrow.value.empty_obj()
-    root.set("version", marrow.value.from_int(m.version.to_i64()))
-    root.set("config_hash", marrow.value.from_str(m.config_hash.clone()))
+pub fn manifest_to_value(m: BuildManifest) -> rubric.value.Value {
+    let root = rubric.value.empty_obj()
+    root.set("version", rubric.value.from_int(m.version.to_i64()))
+    root.set("config_hash", rubric.value.from_str(m.config_hash.clone()))
 
-    let page_vals: Vec<marrow.value.Value> = Vec.with_capacity(m.pages.len())
+    let page_vals: Vec<rubric.value.Value> = Vec.with_capacity(m.pages.len())
     for p in m.pages {
-        let pv = marrow.value.empty_obj()
-        pv.set("source_path", marrow.value.from_str(p.source_path.clone()))
-        pv.set("out_rel", marrow.value.from_str(p.out_rel.clone()))
-        pv.set("url_path", marrow.value.from_str(p.url_path.clone()))
-        pv.set("frontmatter_hash", marrow.value.from_str(p.frontmatter_hash.clone()))
-        pv.set("body_hash", marrow.value.from_str(p.body_hash.clone()))
-        pv.set("output_hash", marrow.value.from_str(p.output_hash.clone()))
+        let pv = rubric.value.empty_obj()
+        pv.set("source_path", rubric.value.from_str(p.source_path.clone()))
+        pv.set("out_rel", rubric.value.from_str(p.out_rel.clone()))
+        pv.set("url_path", rubric.value.from_str(p.url_path.clone()))
+        pv.set("frontmatter_hash", rubric.value.from_str(p.frontmatter_hash.clone()))
+        pv.set("body_hash", rubric.value.from_str(p.body_hash.clone()))
+        pv.set("output_hash", rubric.value.from_str(p.output_hash.clone()))
         pv.set("checked_layouts", str_vec_to_val(p.checked_layouts.view_of()))
         pv.set("used_partials", str_vec_to_val(p.used_partials.view_of()))
         pv.set("used_data_keys", str_vec_to_val(p.used_data_keys.view_of()))
-        pv.set("used_collections", marrow.value.from_bool(p.used_collections))
+        pv.set("used_collections", rubric.value.from_bool(p.used_collections))
         pv.set("asset_deps", str_vec_to_val(p.asset_deps.view_of()))
         page_vals.push(move pv)
     }
-    root.set("pages", marrow.value.from_list(move page_vals))
+    root.set("pages", rubric.value.from_list(move page_vals))
     root.set("outputs", str_vec_to_val(m.outputs.view_of()))
     root
 }
 
-pub fn manifest_from_value(v: marrow.value.Value) -> BuildManifest {
+pub fn manifest_from_value(v: rubric.value.Value) -> BuildManifest {
     let m = BuildManifest {}
     if v.get("version") is .Some(ver) {
         if ver.as_int() is .Some(n) {
@@ -96,16 +96,16 @@ pub fn manifest_from_value(v: marrow.value.Value) -> BuildManifest {
             .List { items } => {
                 for it in items {
                     let rec = PageRecord {
-                        source_path: (it.get("source_path") ?? marrow.value.null()).as_str() ?? "",
-                        out_rel: (it.get("out_rel") ?? marrow.value.null()).as_str() ?? "",
-                        url_path: (it.get("url_path") ?? marrow.value.null()).as_str() ?? "",
-                        frontmatter_hash: (it.get("frontmatter_hash") ?? marrow.value.null()).as_str() ?? "",
-                        body_hash: (it.get("body_hash") ?? marrow.value.null()).as_str() ?? "",
-                        output_hash: (it.get("output_hash") ?? marrow.value.null()).as_str() ?? "",
+                        source_path: (it.get("source_path") ?? rubric.value.null()).as_str() ?? "",
+                        out_rel: (it.get("out_rel") ?? rubric.value.null()).as_str() ?? "",
+                        url_path: (it.get("url_path") ?? rubric.value.null()).as_str() ?? "",
+                        frontmatter_hash: (it.get("frontmatter_hash") ?? rubric.value.null()).as_str() ?? "",
+                        body_hash: (it.get("body_hash") ?? rubric.value.null()).as_str() ?? "",
+                        output_hash: (it.get("output_hash") ?? rubric.value.null()).as_str() ?? "",
                         checked_layouts: val_to_str_vec(it.get("checked_layouts")),
                         used_partials: val_to_str_vec(it.get("used_partials")),
                         used_data_keys: val_to_str_vec(it.get("used_data_keys")),
-                        used_collections: (it.get("used_collections") ?? marrow.value.null()).as_bool() ?? false,
+                        used_collections: (it.get("used_collections") ?? rubric.value.null()).as_bool() ?? false,
                         asset_deps: val_to_str_vec(it.get("asset_deps")),
                     }
                     m.pages.push(move rec)
@@ -192,7 +192,7 @@ priv fn parse_manifest_cursor(src: [u8]) -> BuildManifest fails { std.json.Bad }
 }
 
 pub fn load_manifest(root: str) -> Option<BuildManifest> needs { std.sys.Fs } {
-    let path = std.path.join(root, ".marrow/cache/manifest.json")
+    let path = std.path.join(root, ".rubric/cache/manifest.json")
     let exists = try { std.sys.Fs.exists(path)? } catch { std.sys.IoError { .. } => false }
     if !exists {
         return .None
@@ -223,7 +223,7 @@ priv fn push_json_str_vec(xs: [str], mut out: std.bytes.Bytes) {
 }
 
 pub fn save_manifest(root: str, m: BuildManifest) needs { std.sys.Fs } {
-    let cache_dir = std.path.join(root, ".marrow/cache")
+    let cache_dir = std.path.join(root, ".rubric/cache")
     let path = std.path.join(cache_dir, "manifest.json")
     let out = std.bytes.Bytes.with_capacity(256u64 + m.pages.len() * 256u64)
     out.push_str("{\"version\":")
@@ -265,7 +265,7 @@ pub fn save_manifest(root: str, m: BuildManifest) needs { std.sys.Fs } {
     out.push_byte('}')
     let _ = try {
         std.sys.Fs.make_dir_all(cache_dir)?
-        marrow.util.write_fast_bytes(path, out.view_of())?
+        rubric.util.write_fast_bytes(path, out.view_of())?
         true
     } catch {
         std.sys.IoError { .. } => false
@@ -309,8 +309,8 @@ priv fn strip_root_prefix(root: str, p: str) -> str {
             return v.to_owned()
         }
     }
-    if p.ends_with("/marrow.toml") {
-        return "marrow.toml"
+    if p.ends_with("/rubric.toml") {
+        return "rubric.toml"
     }
     if p.starts_with("./") {
         let v: view str = p[2..p.len()]
@@ -351,7 +351,7 @@ priv fn first_data_key(sub: str) -> str {
         let v: view str = sub[0..at]
         return v.to_owned()
     }
-    let (stem, _) = marrow.util.split_ext(sub)
+    let (stem, _) = rubric.util.split_ext(sub)
     stem
 }
 
@@ -359,7 +359,7 @@ priv fn first_data_key(sub: str) -> str {
 pub fn plan_incremental(
     prev: BuildManifest,
     changed_paths: [str],
-    current_pages: [marrow.router.PageEntry],
+    current_pages: [rubric.router.PageEntry],
     root: str,
     current_config_hash: str,
 ) -> InvalidationPlan {
@@ -380,7 +380,7 @@ pub fn plan_incremental(
         prev_by_rel.insert(strip_root_prefix(root, rec.source_path), rec.clone())
         prev_by_url.insert(rec.url_path.clone())
     }
-    let cur_by_rel: Map<str, marrow.router.PageEntry> = Map.new()
+    let cur_by_rel: Map<str, rubric.router.PageEntry> = Map.new()
     let cur_by_url: Set<str> = Set.new()
     for p in current_pages {
         cur_by_rel.insert(strip_root_prefix(root, p.source_path), p.clone())
@@ -413,7 +413,7 @@ pub fn plan_incremental(
     for raw_p in changed_paths {
         let rel = strip_root_prefix(root, raw_p)
 
-        if rel == "marrow.toml" {
+        if rel == "rubric.toml" {
             return InvalidationPlan {
                 full_rebuild: true,
                 dirty_urls: move dirty_urls,
@@ -456,7 +456,7 @@ pub fn plan_incremental(
                 let cur_fm_hash = if !cur_page.frontmatter_hash.is_empty() {
                     cur_page.frontmatter_hash.clone()
                 } else {
-                    marrow.util.hash_str_hex8(cur_page.raw_frontmatter)
+                    rubric.util.hash_str_hex8(cur_page.raw_frontmatter)
                 }
                 match prev_by_rel.lookup(rel) {
                     .Some(prev_rec) => {

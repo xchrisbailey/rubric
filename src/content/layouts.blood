@@ -1,10 +1,10 @@
-namespace marrow.layouts
+namespace rubric.layouts
 
 pub struct TemplateStore {
     pub layouts: Map<str, str>
     pub partials: Map<str, str>
-    pub parsed_layouts: Map<str, Vec<marrow.template.Node>>
-    pub parsed_partials: Map<str, Vec<marrow.template.Node>>
+    pub parsed_layouts: Map<str, Vec<rubric.template.Node>>
+    pub parsed_partials: Map<str, Vec<rubric.template.Node>>
     pub layout_files: Vec<str>
     pub partial_files: Vec<str>
 }
@@ -42,7 +42,7 @@ priv fn load_hbs_dir(
     rel_prefix: str,
     label_prefix: str,
     mut map: Map<str, str>,
-    mut parsed: Map<str, Vec<marrow.template.Node>>,
+    mut parsed: Map<str, Vec<rubric.template.Node>>,
     mut files: Vec<str>,
 ) needs { std.sys.Fs } fails { LayoutError } {
     let entries = try {
@@ -60,7 +60,7 @@ priv fn load_hbs_dir(
         is_dirs.insert(ent.name.clone(), ent.kind == .Dir)
         names.push(ent.name.clone())
     }
-    names.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    names.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     for name in names {
         let full = std.path.join(dir, name)
@@ -78,7 +78,7 @@ priv fn load_hbs_dir(
                 }
                 let label = "$label_prefix/$key.hbs"
                 let nodes = try {
-                    marrow.template.parse_template(text, label)?
+                    rubric.template.parse_template(text, label)?
                 } catch {
                     te => fail .ParseFailed { path: full.clone(), message: te.format() }
                 }
@@ -93,8 +93,8 @@ priv fn load_hbs_dir(
 pub fn load_store(root: str) -> TemplateStore needs { std.sys.Fs } fails { LayoutError } {
     let layouts: Map<str, str> = Map.new()
     let partials: Map<str, str> = Map.new()
-    let parsed_layouts: Map<str, Vec<marrow.template.Node>> = Map.new()
-    let parsed_partials: Map<str, Vec<marrow.template.Node>> = Map.new()
+    let parsed_layouts: Map<str, Vec<rubric.template.Node>> = Map.new()
+    let parsed_partials: Map<str, Vec<rubric.template.Node>> = Map.new()
     let layout_files: Vec<str> = []
     let partial_files: Vec<str> = []
 
@@ -129,7 +129,7 @@ pub struct LayoutChain {
 
 priv fn starts_with_doctype(html: str) -> bool {
     let t = html.trim()
-    let lc = marrow.util.ascii_lower(if t.len() > 16u64 {
+    let lc = rubric.util.ascii_lower(if t.len() > 16u64 {
         let v: view str = t[0..16]
         v.to_owned()
     } else {
@@ -139,7 +139,7 @@ priv fn starts_with_doctype(html: str) -> bool {
 }
 
 /// Resolves the ordered inner-to-outer layout chain for a page.
-pub fn resolve_chain(page: marrow.router.PageEntry, layouts: Map<str, str>) -> LayoutChain {
+pub fn resolve_chain(page: rubric.router.PageEntry, layouts: Map<str, str>) -> LayoutChain {
     let chain: Vec<str> = []
     let checked: Vec<str> = []
 

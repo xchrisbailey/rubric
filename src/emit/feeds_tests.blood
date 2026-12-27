@@ -1,7 +1,7 @@
-namespace marrow.emit
+namespace rubric.emit
 
-priv fn sample_page(slug: str, title: str, date: str, draft: bool, summary: str) -> marrow.router.PageEntry {
-    marrow.router.PageEntry {
+priv fn sample_page(slug: str, title: str, date: str, draft: bool, summary: str) -> rubric.router.PageEntry {
+    rubric.router.PageEntry {
         source_path: "/site/content/musings/$slug.md",
         rel_path: "musings/$slug.md",
         out_rel: "musings/$slug/index.html",
@@ -18,7 +18,7 @@ priv fn sample_page(slug: str, title: str, date: str, draft: bool, summary: str)
         draft: draft,
         layout: "",
         tags: ["blood"],
-        params: marrow.value.empty_obj(),
+        params: rubric.value.empty_obj(),
         body: "",
         raw_frontmatter: "",
         body_start_line: 1u64,
@@ -26,12 +26,12 @@ priv fn sample_page(slug: str, title: str, date: str, draft: bool, summary: str)
 }
 
 test "generate_rss and generate_atom exclude drafts and future posts and escape xml" {
-    let cfg = marrow.config.default_config()
+    let cfg = rubric.config.default_config()
     cfg.site.title = "srcery.computer"
     cfg.site.url = "https://srcery.computer/"
     cfg.site.lang = "en"
 
-    let rss_cfg = marrow.config.FeedConfig {
+    let rss_cfg = rubric.config.FeedConfig {
         path: "/musings/feed.xml",
         format: .Rss,
         title: "Musings — srcery.computer",
@@ -41,7 +41,7 @@ test "generate_rss and generate_atom exclude drafts and future posts and escape 
         exclude_future: true,
         limit: 10u64,
     }
-    let atom_cfg = marrow.config.FeedConfig {
+    let atom_cfg = rubric.config.FeedConfig {
         path: "/musings/atom.xml",
         format: .Atom,
         title: "Musings Atom",
@@ -53,7 +53,7 @@ test "generate_rss and generate_atom exclude drafts and future posts and escape 
     }
     cfg.feeds = [rss_cfg.clone(), atom_cfg.clone()]
 
-    let pages: Vec<marrow.router.PageEntry> = [
+    let pages: Vec<rubric.router.PageEntry> = [
         sample_page("old", "Old Post", "2026-10-01", false, "First"),
         sample_page("new", "New <Post> & More", "2026-12-16", false, "Second & latest"),
         sample_page("draft", "Draft Post", "2026-12-20", true, "Hidden"),
@@ -79,7 +79,7 @@ test "generate_rss and generate_atom exclude drafts and future posts and escape 
     assert link.contains("Musings — srcery.computer")
 
     // JSON Feed 1.1
-    let json_cfg = marrow.config.FeedConfig {
+    let json_cfg = rubric.config.FeedConfig {
         path: "/musings/feed.json",
         format: .Json,
         title: "Musings JSON",
@@ -91,15 +91,15 @@ test "generate_rss and generate_atom exclude drafts and future posts and escape 
     }
     cfg.feeds.push(json_cfg.clone())
     let jf = generate_feed(cfg, json_cfg, pages.view_of(), "2026-12-24")
-    let parsed = marrow.value.parse_json(jf)?
-    assert (parsed.get("version") ?? marrow.value.null()).as_str() == .Some("https://jsonfeed.org/version/1.1")
-    assert (parsed.get("title") ?? marrow.value.null()).as_str() == .Some("Musings JSON")
-    assert (parsed.get("feed_url") ?? marrow.value.null()).as_str() == .Some("https://srcery.computer/musings/feed.json")
+    let parsed = rubric.value.parse_json(jf)?
+    assert (parsed.get("version") ?? rubric.value.null()).as_str() == .Some("https://jsonfeed.org/version/1.1")
+    assert (parsed.get("title") ?? rubric.value.null()).as_str() == .Some("Musings JSON")
+    assert (parsed.get("feed_url") ?? rubric.value.null()).as_str() == .Some("https://srcery.computer/musings/feed.json")
     match parsed.get("items") {
         .Some(.List { items }) => {
             assert items.len() == 2u64
-            assert (items[0].get("title") ?? marrow.value.null()).as_str() == .Some("New <Post> & More")
-            assert (items[0].get("date_published") ?? marrow.value.null()).as_str() == .Some("2026-12-16T00:00:00Z")
+            assert (items[0].get("title") ?? rubric.value.null()).as_str() == .Some("New <Post> & More")
+            assert (items[0].get("date_published") ?? rubric.value.null()).as_str() == .Some("2026-12-16T00:00:00Z")
         }
         _ => assert false
     }

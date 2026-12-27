@@ -1,4 +1,4 @@
-namespace marrow.checker
+namespace rubric.checker
 
 test "scan_html_ids_and_links captures ids, hrefs, and srcs" {
     let ids: Set<str> = Set.new()

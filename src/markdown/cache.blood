@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 pub const MD_CACHE_SIZE_THRESHOLD: u64 = 32768u64
 
@@ -58,21 +58,21 @@ pub fn should_disk_cache(body: str, opts: MarkdownOptions) -> bool {
 }
 
 priv fn serialize_md_cache(res: MarkdownResult) -> str {
-    let meta = marrow.value.empty_obj()
-    meta.set("wc", marrow.value.from_int(res.word_count.to_i64()))
-    meta.set("rt", marrow.value.from_int(res.reading_time.to_i64()))
-    meta.set("ex", marrow.value.from_str(res.excerpt.clone()))
-    let toc_items: Vec<marrow.value.Value> = Vec.with_capacity(res.toc.len())
+    let meta = rubric.value.empty_obj()
+    meta.set("wc", rubric.value.from_int(res.word_count.to_i64()))
+    meta.set("rt", rubric.value.from_int(res.reading_time.to_i64()))
+    meta.set("ex", rubric.value.from_str(res.excerpt.clone()))
+    let toc_items: Vec<rubric.value.Value> = Vec.with_capacity(res.toc.len())
     for t in res.toc {
-        let tv = marrow.value.empty_obj()
-        tv.set("l", marrow.value.from_int(t.level.to_i64()))
-        tv.set("i", marrow.value.from_str(t.id.clone()))
-        tv.set("t", marrow.value.from_str(t.text.clone()))
+        let tv = rubric.value.empty_obj()
+        tv.set("l", rubric.value.from_int(t.level.to_i64()))
+        tv.set("i", rubric.value.from_str(t.id.clone()))
+        tv.set("t", rubric.value.from_str(t.text.clone()))
         toc_items.push(move tv)
     }
-    meta.set("toc", marrow.value.from_list(move toc_items))
+    meta.set("toc", rubric.value.from_list(move toc_items))
     let b = std.bytes.Bytes.with_capacity(res.html.len() + 128u64)
-    marrow.value.push_json_into(meta, mut b)
+    rubric.value.push_json_into(meta, mut b)
     b.push_byte('\n')
     b.push_str(res.html)
     b.to_str() ?? ""
@@ -88,9 +88,9 @@ priv fn deserialize_md_cache(raw: str) -> Option<MarkdownResult> {
     let meta_v: view str = raw[0..nl]
     let html_v: view str = raw[(nl + 1u64)..raw.len()]
     let meta = try {
-        marrow.value.parse_json(meta_v.to_owned())?
+        rubric.value.parse_json(meta_v.to_owned())?
     } catch {
-        marrow.value.ParseError { .. } => return .None
+        rubric.value.ParseError { .. } => return .None
     }
     let wc = match meta.get_view("wc") {
         .Some(v) => (v.as_int() ?? 0).to_u64()
@@ -152,7 +152,7 @@ pub fn save_md_cache(cache_dir: str, body_hash: str, opts: MarkdownOptions, res:
     let raw: [u8] = serialized
     let _ = try {
         std.sys.Fs.make_dir_all(md_dir)?
-        marrow.util.write_fast_bytes(cache_path, raw)?
+        rubric.util.write_fast_bytes(cache_path, raw)?
         true
     } catch {
         std.sys.IoError { .. } => false

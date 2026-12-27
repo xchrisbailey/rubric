@@ -1,4 +1,4 @@
-namespace marrow.markdown
+namespace rubric.markdown
 
 struct FootnoteEntry {
     id: str
@@ -195,7 +195,7 @@ priv fn preprocess_footnotes(src: str) -> FootnotePreprocess {
                             .Some(existing) => existing
                             .None => {
                                 let new_idx = ordered.len()
-                                let slug = marrow.util.slugify_heading(id)
+                                let slug = rubric.util.slugify_heading(id)
                                 let safe_slug = if slug.is_empty() {
                                     let ns: str = ""
                                     std.text.push_u64(mut ns, new_idx + 1u64)
@@ -232,7 +232,7 @@ priv fn preprocess_footnotes(src: str) -> FootnotePreprocess {
                         let slot_html = "<sup class=\"footnote-ref\" id=\"$ref_id\"><a href=\"#fn-$fslug\">$num_s</a></sup>"
                         let slot_idx = ref_slots.len()
                         ref_slots.push(move slot_html)
-                        out.push_str("@@MARROW_FN_")
+                        out.push_str("@@RUBRIC_FN_")
                         out.push_u64(slot_idx)
                         out.push_str("@@")
                         i = close_at + 1u64
@@ -263,7 +263,7 @@ priv fn restore_footnote_slots(move html: str, slots: [str]) -> str {
     for i in 0u64..slots.len() {
         let num_s: str = ""
         std.text.push_u64(mut num_s, i)
-        cur = cur.replace("@@MARROW_FN_$num_s@@", slots[i])
+        cur = cur.replace("@@RUBRIC_FN_$num_s@@", slots[i])
     }
     cur
 }
@@ -285,13 +285,13 @@ priv fn render_footnotes_section(ordered: [FootnoteEntry], opts: MarkdownOptions
     out.push_str("<section class=\"footnotes\" role=\"doc-endnotes\">\n<hr />\n<ol>\n")
     for entry in ordered {
         out.push_str("<li id=\"fn-")
-        marrow.util.html_escape_into(entry.slug, mut out)
+        rubric.util.html_escape_into(entry.slug, mut out)
         out.push_str("\">\n")
         let rendered = render_full(entry.body, inner_opts).html
         let backlinks = std.bytes.Bytes.new()
         for rid in entry.ref_ids {
             backlinks.push_str(" <a href=\"#")
-            marrow.util.html_escape_into(rid, mut backlinks)
+            rubric.util.html_escape_into(rid, mut backlinks)
             backlinks.push_str("\" class=\"footnote-backref\" aria-label=\"Back to content\">&#8617;</a>")
         }
         let bl_str = backlinks.to_str() ?? ""

@@ -1,10 +1,10 @@
 ---
-title: "Marrow — Static sites, down to the bone"
+title: "Rubric — Static sites, set in crimson"
 summary: "A fast, native static site generator written in Blood. Single binary, zero JavaScript runtime, built-in Markdown, Mermaid, LaTeX, responsive images, and live reload."
 body_class: "surface-dark"
 ---
 <section class="hero">
-  <marrow:image src="img/expressway-hero.jpg" widths="800,1400" sizes="100vw" placeholder="blur" loading="eager" fetchpriority="high" class="hero-art" alt="Hand-inked dark expressway at midnight with twin crimson taillight ribbons" />
+  <rubric:image src="img/expressway-hero.jpg" widths="800,1400" sizes="100vw" placeholder="blur" loading="eager" fetchpriority="high" class="hero-art" alt="Hand-inked dark expressway at midnight with twin crimson taillight ribbons" />
   <div class="hero-vignette" aria-hidden="true"></div>
 
   {{#partial src="nav" surface="dark"}}
@@ -12,20 +12,20 @@ body_class: "surface-dark"
   <div class="hero-body">
     <div class="hero-stack">
       <div class="masthead-row">
-        <svg class="masthead-svg" viewBox="0 0 800 144" fill="none" role="img" aria-label="MARROW">
+        <svg class="masthead-svg" viewBox="0 0 800 144" fill="none" role="img" aria-label="RUBRIC">
           <defs>
-            <mask id="marrow-cut-mask">
+            <mask id="rubric-cut-mask">
               <rect x="0" y="0" width="800" height="144" fill="#FFFFFF" />
               <polygon points="0,98 800,74 800,79.5 0,103.5" fill="#000000" />
             </mask>
           </defs>
-          <g mask="url(#marrow-cut-mask)">
-            <text x="0" y="128" fill="#D91627" font-family="'DIN Condensed','Avenir Next Condensed','Impact','Arial Narrow',sans-serif" font-weight="900" font-size="160" letter-spacing="6">MARROW</text>
+          <g mask="url(#rubric-cut-mask)">
+            <text x="0" y="128" fill="#D91627" font-family="'DIN Condensed','Avenir Next Condensed','Impact','Arial Narrow',sans-serif" font-weight="900" font-size="160" letter-spacing="6">RUBRIC</text>
           </g>
           <rect x="0" y="138" width="760" height="2" fill="#EFE9DD" opacity="0.24" />
           <rect x="0" y="138" width="160" height="2" fill="#EFE9DD" />
         </svg>
-        <div class="hanko-seal" aria-hidden="true"><span>マロウ</span></div>
+        <div class="hanko-seal" aria-hidden="true"><span>ルブリク</span></div>
       </div>
 
       <h1 class="hero-headline">Born in Blood. Built for raw speed.</h1>
@@ -72,17 +72,17 @@ body_class: "surface-dark"
       <div class="plate-head">
         <div>
           <div class="eyebrow">Plate 01 // Architecture</div>
-          <h2 id="plate-arch" class="plate-title">Stripped to the Marrow</h2>
+          <h2 id="plate-arch" class="plate-title">Stripped to the Core</h2>
         </div>
         <p class="plate-desc">No Node.js toolchain, no Python environment, no garbage collector pause. Just a native Blood binary reading Markdown and emitting clean HTML.</p>
       </div>
 
       <figure class="cutaway-fig">
         <div class="cutaway-frame">
-          <marrow:image src="img/marrow-cutaway.jpg" widths="640,1200" sizes="(max-width: 1200px) 100vw, 1200px" placeholder="blur" alt="Hand-inked cutaway illustration of a bone-white turbine casing enclosing a crimson vascular marrow core" />
+          <rubric:image src="img/rubric-cutaway.jpg" widths="640,1200" sizes="(max-width: 1200px) 100vw, 1200px" placeholder="blur" alt="Hand-inked cutaway illustration of a pale-ivory turbine casing enclosing a crimson vascular core" />
         </div>
         <figcaption class="cutaway-cap">
-          <span><strong>FIG. 01</strong> — Bone casing: single native executable · Crimson core: Blood 0.3 engine</span>
+          <span><strong>FIG. 01</strong> — Native casing: single executable · Crimson core: Blood 0.3 engine</span>
           <span>Incremental 1,000-page rebuild: <span class="accent">18.0 ms</span></span>
         </figcaption>
       </figure>
@@ -109,11 +109,11 @@ body_class: "surface-dark"
           </div>
           <div class="bench-bars">
             <div class="bench-line">
-              <span class="bench-tool is-marrow">Marrow</span>
+              <span class="bench-tool is-rubric">Rubric</span>
               <div class="bench-track">
-                <div class="bench-fill marrow" data-bar="marrow" data-time-pct="{{ w.time_marrow_pct }}" data-rss-pct="{{ w.rss_marrow_pct }}" style="width: {{ w.time_marrow_pct }}%"></div>
+                <div class="bench-fill rubric" data-bar="rubric" data-time-pct="{{ w.time_rubric_pct }}" data-rss-pct="{{ w.rss_rubric_pct }}" style="width: {{ w.time_rubric_pct }}%"></div>
               </div>
-              <span class="bench-val is-marrow" data-val="marrow" data-time-val="{{ w.marrow_ms }}" data-rss-val="{{ w.marrow_rss }}">{{ w.marrow_ms }}</span>
+              <span class="bench-val is-rubric" data-val="rubric" data-time-val="{{ w.rubric_ms }}" data-rss-val="{{ w.rubric_rss }}">{{ w.rubric_ms }}</span>
             </div>
             <div class="bench-line">
               <span class="bench-tool">Zola</span>
@@ -177,17 +177,17 @@ body_class: "surface-dark"
       </div>
 
       <div>
-        <div class="eyebrow">Configuration // marrow.toml</div>
+        <div class="eyebrow">Configuration // rubric.toml</div>
         <h2 class="plate-title">Clear Config.</h2>
         <div class="code-plate">
           <div class="code-plate-head">
-            <span>marrow.toml + layouts/post.hbs</span>
+            <span>rubric.toml + layouts/post.hbs</span>
             <span class="code-plate-tag">TOML / HBS</span>
           </div>
-          <pre><code><span class="c"># marrow.toml</span>
+          <pre><code><span class="c"># rubric.toml</span>
 [site]
-title = <span class="s">"Marrow"</span>
-url   = <span class="s">"https://marrow.dev/"</span>
+title = <span class="s">"Rubric"</span>
+url   = <span class="s">"https://rubric.dev/"</span>
 
 [markdown]
 highlight = <span class="k">true</span>
@@ -196,8 +196,8 @@ math      = <span class="k">true</span>
 
 <span class="c">&lt;!-- layouts/post.hbs --&gt;</span>
 <span class="k">&#123;&#123;#block name="content"&#125;&#125;</span>
-  &lt;marrow:image <span class="s">src="hero.jpg" placeholder="blur"</span> /&gt;
-  &lt;marrow:og-image <span class="s">template="og-card"</span> /&gt;
+  &lt;rubric:image <span class="s">src="hero.jpg" placeholder="blur"</span> /&gt;
+  &lt;rubric:og-image <span class="s">template="og-card"</span> /&gt;
   &lt;article&gt;<span class="s">&#123;&#123;&#123; $page.content &#125;&#125;&#125;</span>&lt;/article&gt;
 <span class="k">&#123;&#123;/block&#125;&#125;</span></code></pre>
         </div>
@@ -211,7 +211,7 @@ math      = <span class="k">true</span>
   <div class="cta-strip-inner">
     <div>
       <h3>Start building in seconds.</h3>
-      <p>Install the single native binary and scaffold your first project with <code>marrow init</code>.</p>
+      <p>Install the single native binary and scaffold your first project with <code>rubric init</code>.</p>
     </div>
     <div class="hero-actions">
       <a class="btn-primary" href="{{ $site.base_path }}/docs/getting-started/">Read the Handbook &rarr;</a>

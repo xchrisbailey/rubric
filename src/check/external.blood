@@ -1,4 +1,4 @@
-namespace marrow.checker
+namespace rubric.checker
 
 pub const EXTERNAL_CACHE_TTL_SECS: u64 = 86_400u64
 
@@ -22,10 +22,10 @@ priv fn load_external_cache(cache_path: str) -> Map<str, ExtCacheEntry> needs { 
         std.Malformed { .. } => .None
     }
     let .Some(raw) = raw_opt else { return map }
-    let parsed_opt: Option<marrow.value.Value> = try {
-        .Some(marrow.value.parse_json(raw)?)
+    let parsed_opt: Option<rubric.value.Value> = try {
+        .Some(rubric.value.parse_json(raw)?)
     } catch {
-        marrow.value.ParseError { .. } => .None
+        rubric.value.ParseError { .. } => .None
     }
     let .Some(root) = parsed_opt else { return map }
     if root is .Obj { entries } {
@@ -50,24 +50,24 @@ priv fn save_external_cache(cache_dir: str, cache_path: str, map: Map<str, ExtCa
     for k in map.keys_view() {
         keys.push(k.clone())
     }
-    keys.sort_by { a, b => marrow.util.cmp_str(a, b) }
-    let root = marrow.value.empty_obj()
+    keys.sort_by { a, b => rubric.util.cmp_str(a, b) }
+    let root = rubric.value.empty_obj()
     for k in keys {
         if map.get_view(k) is .Some(ent) {
-            let obj = marrow.value.empty_obj()
-            obj.set("ok", marrow.value.from_bool(ent.ok))
-            obj.set("status", marrow.value.from_int(ent.status.to_i64()))
-            obj.set("reason", marrow.value.from_str(ent.reason.clone()))
-            obj.set("checked_at", marrow.value.from_int(ent.checked_at.to_i64()))
+            let obj = rubric.value.empty_obj()
+            obj.set("ok", rubric.value.from_bool(ent.ok))
+            obj.set("status", rubric.value.from_int(ent.status.to_i64()))
+            obj.set("reason", rubric.value.from_str(ent.reason.clone()))
+            obj.set("checked_at", rubric.value.from_int(ent.checked_at.to_i64()))
             root.set(k.clone(), move obj)
         }
     }
     let buf = std.bytes.Bytes.with_capacity(512u64)
-    marrow.value.push_json_into(root, mut buf)
+    rubric.value.push_json_into(root, mut buf)
     let bytes = std.bytes.Bytes.into_vec(move buf)
     let _ = try {
         std.sys.Fs.make_dir_all(cache_dir)?
-        marrow.util.write_fast_bytes(cache_path, bytes.view_of())?
+        rubric.util.write_fast_bytes(cache_path, bytes.view_of())?
         true
     } catch {
         std.sys.IoError { .. } => false
@@ -91,7 +91,7 @@ priv fn probe_external_url(url: str) -> ExtCacheEntry needs { http.Client } {
     // Try HEAD first; fall back to GET on 403/405/501
     let head_req = http.ClientRequest.head(url).with_timeout(timeout)
     let head_req_h = try {
-        http.ClientRequest.with_header(move head_req, "User-Agent", "marrow-link-checker/3.0")?
+        http.ClientRequest.with_header(move head_req, "User-Agent", "rubric-link-checker/3.0")?
     } catch {
         http.InvalidHeader.EmptyName => http.ClientRequest.head(url).with_timeout(timeout)
         http.InvalidHeader.BadNameByte { .. } => http.ClientRequest.head(url).with_timeout(timeout)
@@ -135,7 +135,7 @@ priv fn probe_external_url(url: str) -> ExtCacheEntry needs { http.Client } {
 
     let get_req = http.ClientRequest.get(url).with_timeout(timeout).with_max_response_bytes(65_536u64)
     let get_req_h = try {
-        http.ClientRequest.with_header(move get_req, "User-Agent", "marrow-link-checker/3.0")?
+        http.ClientRequest.with_header(move get_req, "User-Agent", "rubric-link-checker/3.0")?
     } catch {
         http.InvalidHeader.EmptyName => http.ClientRequest.get(url).with_timeout(timeout).with_max_response_bytes(65_536u64)
         http.InvalidHeader.BadNameByte { .. } => http.ClientRequest.get(url).with_timeout(timeout).with_max_response_bytes(65_536u64)
@@ -195,7 +195,7 @@ pub fn check_external_links_with_ignore(
             html_files.push(o.clone())
         }
     }
-    html_files.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    html_files.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     // Map unique external URL -> list of source pages referencing it
     let url_order: Vec<str> = []
@@ -240,7 +240,7 @@ pub fn check_external_links_with_ignore(
     if url_order.is_empty() {
         return (0u64, 0u64, [])
     }
-    url_order.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    url_order.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     let cache_path = std.path.join(cache_dir, "external_links.json")
     let cache = load_external_cache(cache_path)

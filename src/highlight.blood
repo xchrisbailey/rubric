@@ -1,4 +1,4 @@
-namespace marrow.highlight
+namespace rubric.highlight
 
 priv fn tone_class(tone: syntax.Tone) -> str {
     match tone {
@@ -66,17 +66,17 @@ pub fn highlight_code(lang: str, code: str) -> str {
         out.push_str("<pre><code")
         if !trimmed_lang.is_empty() {
             out.push_str(" class=\"language-")
-            marrow.util.html_escape_into(trimmed_lang, mut out)
+            rubric.util.html_escape_into(trimmed_lang, mut out)
             out.push_str("\"")
         }
         out.push_str(">")
-        marrow.util.html_escape_into(code, mut out)
+        rubric.util.html_escape_into(code, mut out)
         out.push_str("</code></pre>\n")
         return std.bytes.Bytes.into_str_lossy(move out)
     }
 
-    out.push_str("<pre class=\"marrow-code\"><code class=\"language-")
-    marrow.util.html_escape_into(trimmed_lang, mut out)
+    out.push_str("<pre class=\"rubric-code\"><code class=\"language-")
+    rubric.util.html_escape_into(trimmed_lang, mut out)
     out.push_str("\">")
 
     let lexer = syntax.start(norm)
@@ -100,7 +100,7 @@ pub fn highlight_code(lang: str, code: str) -> str {
         let cursor = 0u64
         for sp in spans {
             if sp.start > cursor && sp.start <= line_str.len() {
-                marrow.util.html_escape_range_into(line_str, cursor, sp.start, mut out)
+                rubric.util.html_escape_range_into(line_str, cursor, sp.start, mut out)
             }
             if sp.end > sp.start && sp.end <= line_str.len() {
                 let cls = tone_class(sp.tone)
@@ -108,16 +108,16 @@ pub fn highlight_code(lang: str, code: str) -> str {
                     out.push_str("<span class=\"tok-")
                     out.push_str(cls)
                     out.push_str("\">")
-                    marrow.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
+                    rubric.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
                     out.push_str("</span>")
                 } else {
-                    marrow.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
+                    rubric.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
                 }
                 cursor = sp.end
             }
         }
         if cursor < line_str.len() {
-            marrow.util.html_escape_range_into(line_str, cursor, line_str.len(), mut out)
+            rubric.util.html_escape_range_into(line_str, cursor, line_str.len(), mut out)
         }
         if has_nl {
             out.push_byte('\n')
@@ -137,11 +137,11 @@ pub fn plain_code(lang: str, code: str) -> str {
     out.push_str("<pre><code")
     if !trimmed_lang.is_empty() {
         out.push_str(" class=\"language-")
-        marrow.util.html_escape_into(trimmed_lang, mut out)
+        rubric.util.html_escape_into(trimmed_lang, mut out)
         out.push_str("\"")
     }
     out.push_str(">")
-    marrow.util.html_escape_into(code, mut out)
+    rubric.util.html_escape_into(code, mut out)
     out.push_str("</code></pre>\n")
     std.bytes.Bytes.into_str_lossy(move out)
 }
@@ -330,18 +330,18 @@ pub fn highlight_code_meta(meta: CodeBlockMeta, code: str, highlight_enabled: bo
     let out = std.bytes.Bytes.with_capacity(code.len() + 128u64)
     if !meta.title.is_empty() {
         out.push_str("<figure class=\"code-block\"><figcaption class=\"code-title\">")
-        marrow.util.html_escape_into(meta.title, mut out)
+        rubric.util.html_escape_into(meta.title, mut out)
         out.push_str("</figcaption>")
     }
 
-    out.push_str("<pre class=\"marrow-code")
+    out.push_str("<pre class=\"rubric-code")
     if meta.linenos {
         out.push_str(" has-line-numbers")
     }
     out.push_str("\"><code")
     if !trimmed_lang.is_empty() {
         out.push_str(" class=\"language-")
-        marrow.util.html_escape_into(trimmed_lang, mut out)
+        rubric.util.html_escape_into(trimmed_lang, mut out)
         out.push_str("\"")
     }
     out.push_str(">")
@@ -382,7 +382,7 @@ pub fn highlight_code_meta(meta: CodeBlockMeta, code: str, highlight_enabled: bo
             let cursor = 0u64
             for sp in spans {
                 if sp.start > cursor && sp.start <= line_str.len() {
-                    marrow.util.html_escape_range_into(line_str, cursor, sp.start, mut out)
+                    rubric.util.html_escape_range_into(line_str, cursor, sp.start, mut out)
                 }
                 if sp.end > sp.start && sp.end <= line_str.len() {
                     let cls = tone_class(sp.tone)
@@ -390,19 +390,19 @@ pub fn highlight_code_meta(meta: CodeBlockMeta, code: str, highlight_enabled: bo
                         out.push_str("<span class=\"tok-")
                         out.push_str(cls)
                         out.push_str("\">")
-                        marrow.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
+                        rubric.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
                         out.push_str("</span>")
                     } else {
-                        marrow.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
+                        rubric.util.html_escape_range_into(line_str, sp.start, sp.end, mut out)
                     }
                     cursor = sp.end
                 }
             }
             if cursor < line_str.len() {
-                marrow.util.html_escape_range_into(line_str, cursor, line_str.len(), mut out)
+                rubric.util.html_escape_range_into(line_str, cursor, line_str.len(), mut out)
             }
         } else {
-            marrow.util.html_escape_into(line_str, mut out)
+            rubric.util.html_escape_into(line_str, mut out)
         }
 
         if wrap_lines {

@@ -78,20 +78,20 @@ jobs:
           echo "$(dirname "$blood_bin")" >> "$GITHUB_PATH"
           "$blood_bin" --version
 
-      - name: Verify release tag matches MARROW_VERSION
+      - name: Verify release tag matches RUBRIC_VERSION
         shell: bash
         env:
           TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
           tag_ver="${TAG#v}"
-          src_ver="$(grep -E '^pub const MARROW_VERSION:' src/main.blood | sed -E 's/.*"([^"]+)".*/\1/')"
+          src_ver="$(grep -E '^pub const RUBRIC_VERSION:' src/main.blood | sed -E 's/.*"([^"]+)".*/\1/')"
           if [ -z "$src_ver" ]; then
-            echo "error: could not read MARROW_VERSION from src/main.blood" >&2
+            echo "error: could not read RUBRIC_VERSION from src/main.blood" >&2
             exit 1
           fi
           if [ "$tag_ver" != "$src_ver" ]; then
-            echo "error: tag version ($tag_ver) does not match MARROW_VERSION ($src_ver)" >&2
+            echo "error: tag version ($tag_ver) does not match RUBRIC_VERSION ($src_ver)" >&2
             exit 1
           fi
           echo "Verified version: $src_ver"
@@ -119,8 +119,8 @@ jobs:
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
-          name: marrow-${{ matrix.target }}
-          path: dist/marrow-*.tar.gz
+          name: rubric-${{ matrix.target }}
+          path: dist/rubric-*.tar.gz
           if-no-files-found: error
 
   release:
@@ -139,7 +139,7 @@ jobs:
         run: |
           set -euo pipefail
           cd dist
-          LC_ALL=C sha256sum marrow-*.tar.gz > checksums.txt
+          LC_ALL=C sha256sum rubric-*.tar.gz > checksums.txt
           cat checksums.txt
 
       - name: Create or update GitHub Release
@@ -151,9 +151,9 @@ jobs:
         run: |
           set -euo pipefail
           if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/marrow-*.tar.gz dist/checksums.txt --repo "$REPO" --clobber
+            gh release upload "$TAG" dist/rubric-*.tar.gz dist/checksums.txt --repo "$REPO" --clobber
           else
-            gh release create "$TAG" dist/marrow-*.tar.gz dist/checksums.txt \
+            gh release create "$TAG" dist/rubric-*.tar.gz dist/checksums.txt \
               --repo "$REPO" \
               --title "$TAG" \
               --generate-notes

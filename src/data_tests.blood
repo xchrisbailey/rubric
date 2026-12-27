@@ -1,4 +1,4 @@
-namespace marrow.data
+namespace rubric.data
 
 test "load_dir loads json, yaml, toml and nested directories" {
     provide { std.sys.MemFs } {
@@ -11,8 +11,8 @@ test "load_dir loads json, yaml, toml and nested directories" {
 
         let res = load_dir("/site")?
         assert res.files.len() == 3u64
-        assert match res.root.get_path_view("projects.title") { .Some(v) => v == marrow.value.from_str("Workshop"), .None => false }
-        assert match res.root.get_path_view("nested.meta.version") { .Some(v) => v == marrow.value.from_str("1.0"), .None => false }
+        assert match res.root.get_path_view("projects.title") { .Some(v) => v == rubric.value.from_str("Workshop"), .None => false }
+        assert match res.root.get_path_view("nested.meta.version") { .Some(v) => v == rubric.value.from_str("1.0"), .None => false }
         let steps_len = match res.root.get_path_view("guide.steps") { .Some(v) => v.len(), .None => 0u64 }
         assert steps_len == 3u64
         assert res.root.get("_ignored") is .None

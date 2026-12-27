@@ -1,4 +1,4 @@
-namespace marrow.router
+namespace rubric.router
 
 test "discover maps clean urls, double extensions, sections, tags, and skips drafts and underscore files" {
     provide { std.sys.MemFs, std.tasks.PoolTasks } {
@@ -45,9 +45,9 @@ test "discover maps clean urls, double extensions, sections, tags, and skips dra
 
         let cols = build_collection_values(prod.pages.view_of())
         assert cols.pages.len() == 7u64
-        let musings = cols.sections.get("musings") ?? marrow.value.null()
+        let musings = cols.sections.get("musings") ?? rubric.value.null()
         assert musings.len() == 2u64
-        let blood_tag = cols.tags.get("blood") ?? marrow.value.null()
+        let blood_tag = cols.tags.get("blood") ?? rubric.value.null()
         assert blood_tag.len() == 1u64
     }
 }
@@ -104,7 +104,7 @@ priv fn make_rel_page(
     section: str,
     date: str,
     tags: Vec<str>,
-    params: marrow.value.Value,
+    params: rubric.value.Value,
 ) -> PageEntry {
     let url_path = if section.is_empty() { "/$slug/" } else { "/$section/$slug/" }
     PageEntry {
@@ -132,21 +132,21 @@ priv fn make_rel_page(
 }
 
 test "compute_series_and_related: exact scoring, tie-breaking, fallback, limit, and series order" {
-    let p_target_params = marrow.value.empty_obj()
-    p_target_params.set("series", marrow.value.from_str("Guide"))
-    p_target_params.set("series_order", marrow.value.from_int(2i64))
-    p_target_params.set("category", marrow.value.from_str("Systems"))
+    let p_target_params = rubric.value.empty_obj()
+    p_target_params.set("series", rubric.value.from_str("Guide"))
+    p_target_params.set("series_order", rubric.value.from_int(2i64))
+    p_target_params.set("category", rubric.value.from_str("Systems"))
 
-    let p_same_tag_same_sec = marrow.value.empty_obj()
-    p_same_tag_same_sec.set("series", marrow.value.from_str("Guide"))
-    p_same_tag_same_sec.set("series_order", marrow.value.from_int(1i64))
+    let p_same_tag_same_sec = rubric.value.empty_obj()
+    p_same_tag_same_sec.set("series", rubric.value.from_str("Guide"))
+    p_same_tag_same_sec.set("series_order", rubric.value.from_int(1i64))
 
-    let p_same_cat_other_sec = marrow.value.empty_obj()
-    p_same_cat_other_sec.set("category", marrow.value.from_str("Systems"))
+    let p_same_cat_other_sec = rubric.value.empty_obj()
+    p_same_cat_other_sec.set("category", rubric.value.from_str("Systems"))
 
-    let p_series_3 = marrow.value.empty_obj()
-    p_series_3.set("series", marrow.value.from_str("Guide"))
-    p_series_3.set("series_order", marrow.value.from_int(3i64))
+    let p_series_3 = rubric.value.empty_obj()
+    p_series_3.set("series", rubric.value.from_str("Guide"))
+    p_series_3.set("series_order", rubric.value.from_int(3i64))
 
     let pages: Vec<PageEntry> = [
         // 0: target (section=posts, tags=[blood], category=Systems)
@@ -154,24 +154,24 @@ test "compute_series_and_related: exact scoring, tie-breaking, fallback, limit, 
         // 1: shared tag + same section = 4 (older)
         make_rel_page("s4-old", "posts", "2026-10-01", ["blood"], p_same_tag_same_sec),
         // 2: shared tag + same section = 4 (newer, non-ISO date -> 2026-11-12)
-        make_rel_page("s4-new", "posts", "Nov 12, 2026", ["blood"], marrow.value.empty_obj()),
+        make_rel_page("s4-new", "posts", "Nov 12, 2026", ["blood"], rubric.value.empty_obj()),
         // 3: shared category (other section) = 3, same date tie-break: path /notes/a-tie/ < /notes/b-tie/
         make_rel_page("b-tie", "notes", "2026-11-05", [], p_same_cat_other_sec),
         // 4: shared tag (other section) = 3, same date 2026-11-05
-        make_rel_page("a-tie", "notes", "2026-11-05", ["blood"], marrow.value.empty_obj()),
+        make_rel_page("a-tie", "notes", "2026-11-05", ["blood"], rubric.value.empty_obj()),
         // 5: same section only = 1 (newest same-section fallback)
         make_rel_page("fb-new", "posts", "2026-12-10", [], p_series_3),
         // 6: same section only = 1 (older same-section fallback, pushed out by limit=5)
-        make_rel_page("fb-old", "posts", "2026-01-01", [], marrow.value.empty_obj()),
+        make_rel_page("fb-old", "posts", "2026-01-01", [], rubric.value.empty_obj()),
         // 7: unrelated other section = 0
-        make_rel_page("other", "misc", "2026-12-20", ["cooking"], marrow.value.empty_obj()),
+        make_rel_page("other", "misc", "2026-12-20", ["cooking"], rubric.value.empty_obj()),
     ]
 
-    let cfg = marrow.config.Config {
+    let cfg = rubric.config.Config {
         related_limit: 5u64,
         taxonomies: [
-            marrow.config.TaxonomyConfig { name: "tags", ordered: false },
-            marrow.config.TaxonomyConfig { name: "categories", ordered: false },
+            rubric.config.TaxonomyConfig { name: "tags", ordered: false },
+            rubric.config.TaxonomyConfig { name: "categories", ordered: false },
         ],
     }
 
@@ -191,7 +191,7 @@ test "compute_series_and_related: exact scoring, tie-breaking, fallback, limit, 
     assert pages[0].related[4].path == "/posts/fb-new/"
 
     // Verify tighter cap (limit = 2) when more than limit share tags
-    let cfg_cap = marrow.config.Config {
+    let cfg_cap = rubric.config.Config {
         related_limit: 2u64,
         taxonomies: cfg.taxonomies.clone(),
     }
@@ -211,7 +211,7 @@ test "compute_series_and_related: exact scoring, tie-breaking, fallback, limit, 
     assert next_path == "/posts/fb-new/"
 
     // related_limit = 0 clears related
-    let cfg_zero = marrow.config.Config {
+    let cfg_zero = rubric.config.Config {
         related_limit: 0u64,
         taxonomies: cfg.taxonomies.clone(),
     }
@@ -240,8 +240,8 @@ priv fn run_par_discover_fixture() -> (Vec<str>, Vec<str>, Vec<str>, u64) needs 
     for p in rc.pages {
         assert !p.body_hash.is_empty()
         assert !p.frontmatter_hash.is_empty()
-        assert p.body_hash == marrow.util.hash_str_hex8(p.body)
-        assert p.frontmatter_hash == marrow.util.hash_str_hex8(p.raw_frontmatter)
+        assert p.body_hash == rubric.util.hash_str_hex8(p.body)
+        assert p.frontmatter_hash == rubric.util.hash_str_hex8(p.raw_frontmatter)
         urls.push(p.url_path.clone())
         bhashes.push(p.body_hash.clone())
         fhashes.push(p.frontmatter_hash.clone())

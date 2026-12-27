@@ -1,4 +1,4 @@
-namespace marrow.checker
+namespace rubric.checker
 
 pub struct BrokenLink {
     pub source_page: str
@@ -88,7 +88,7 @@ priv fn scan_html_ids_and_links(html: str, mut ids: Set<str>, mut links: Vec<Ext
             j += 1u64
         }
         let tname_v: view str = html[ns..j]
-        let tname = marrow.util.ascii_lower(tname_v.to_owned())
+        let tname = rubric.util.ascii_lower(tname_v.to_owned())
 
         if !skip_tag.is_empty() {
             if is_close && tname == skip_tag {
@@ -108,17 +108,17 @@ priv fn scan_html_ids_and_links(html: str, mut ids: Set<str>, mut links: Vec<Ext
         if !is_close {
             let tag_v: view str = html[i..tag_end]
             let tag_str = tag_v.to_owned()
-            if marrow.util.extract_html_attr(tag_str, "id") is .Some(id_val) {
+            if rubric.util.extract_html_attr(tag_str, "id") is .Some(id_val) {
                 if !id_val.is_empty() {
                     let _ = ids.insert(move id_val)
                 }
             }
             if tname == "a" {
-                if marrow.util.extract_html_attr(tag_str, "href") is .Some(href) {
+                if rubric.util.extract_html_attr(tag_str, "href") is .Some(href) {
                     links.push(ExtractedLink { kind: "href", target: move href })
                 }
             } else if tname == "img" {
-                if marrow.util.extract_html_attr(tag_str, "src") is .Some(src) {
+                if rubric.util.extract_html_attr(tag_str, "src") is .Some(src) {
                     links.push(ExtractedLink { kind: "img", target: move src })
                 }
             }
@@ -176,8 +176,8 @@ priv fn resolve_output_target(raw_path: str, current_out_rel: str, base_path: st
             v.to_owned()
         }
     } else {
-        let cur_dir = marrow.util.dirname_of(current_out_rel)
-        marrow.util.resolve_rel_path(cur_dir, p)
+        let cur_dir = rubric.util.dirname_of(current_out_rel)
+        rubric.util.resolve_rel_path(cur_dir, p)
     }
 
     if norm.is_empty() {
@@ -221,7 +221,7 @@ pub fn is_ignored_target(target: str, ignores: [str]) -> bool {
         if p.is_empty() {
             continue
         }
-        if t == p || marrow.util.glob_match(p, t) {
+        if t == p || rubric.util.glob_match(p, t) {
             return true
         }
         if p.ends_with("/") && t.starts_with(p) {
@@ -258,7 +258,7 @@ pub fn collect_output_files(out_dir: str) -> Vec<str> needs { std.sys.Fs } {
         return out
     }
     collect_output_files_rec(out_dir, "", mut out)
-    out.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    out.sort_by { a, b => rubric.util.cmp_str(a, b) }
     out
 }
 
@@ -282,7 +282,7 @@ pub fn check_built_site_with_ignore(
             html_files.push(o.clone())
         }
     }
-    html_files.sort_by { a, b => marrow.util.cmp_str(a, b) }
+    html_files.sort_by { a, b => rubric.util.cmp_str(a, b) }
 
     let ids_by_file: Map<str, Set<str>> = Map.new()
     let links_by_file: Map<str, Vec<ExtractedLink>> = Map.new()

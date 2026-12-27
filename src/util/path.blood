@@ -1,4 +1,4 @@
-namespace marrow.util
+namespace rubric.util
 
 pub fn basename_of(path: str) -> str {
     let n = path.len()

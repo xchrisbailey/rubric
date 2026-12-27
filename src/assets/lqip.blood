@@ -1,4 +1,4 @@
-namespace marrow.assets
+namespace rubric.assets
 
 struct ImageMetaParsed {
     orig_w: u32
@@ -210,7 +210,7 @@ priv fn save_image_meta(
     }
     let _ = try {
         std.sys.Fs.make_dir_all(img_cache_dir)?
-        marrow.util.write_fast_bytes(meta_path, mb.view_of())?
+        rubric.util.write_fast_bytes(meta_path, mb.view_of())?
         true
     } catch {
         std.sys.IoError { .. } => false

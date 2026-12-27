@@ -2,23 +2,23 @@
 title: Configuration
 order: 5
 chapter: "05"
-summary: Annotated marrow.toml reference covering site metadata, Markdown, images, feeds, taxonomies, collections, search, and checks.
+summary: Annotated rubric.toml reference covering site metadata, Markdown, images, feeds, taxonomies, collections, search, and checks.
 prev_path: /docs/templates-and-directives/
 prev_title: Templates & Directives
 next_path: /docs/benchmarks/
 next_title: Benchmarks
 ---
 
-Marrow warns on unrecognized config keys across known sections so typos are caught early. Custom keys under `[site]`, `[collections]`, `[taxonomies]`, and `[pagination.sections]` are unrestricted.
+Rubric warns on unrecognized config keys across known sections so typos are caught early. Custom keys under `[site]`, `[collections]`, `[taxonomies]`, and `[pagination.sections]` are unrestricted.
 
 ```toml
 base_path = "" # Optional subpath prefix (e.g. "/docs")
 
 [site]
-title = "My Marrow Site"
+title = "My Rubric Site"
 url = "https://example.com/"
 lang = "en"
-description = "Built with Marrow in Blood."
+description = "Built with Rubric in Blood."
 # Any extra keys are exposed on $site.<key>
 
 [build]

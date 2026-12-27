@@ -41,8 +41,8 @@ projects:
       headline: Your words. Your files.
       detail: An editor that feels like a notebook and saves ordinary Markdown.
       availability: In beta. Expect a few rough edges.
-  - id: marrow
-    title: Marrow
+  - id: rubric
+    title: Rubric
     description: A native static site generator written in Blood.
     category: Developer tools
     status: In progress

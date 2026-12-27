@@ -1,4 +1,4 @@
-namespace marrow.router
+namespace rubric.router
 
 pub struct SchemaError {
     pub message: str
@@ -8,7 +8,7 @@ pub fn SchemaError.format(e: SchemaError) -> str {
     e.message.clone()
 }
 
-priv fn field_type_label(ft: marrow.config.FieldType) -> str {
+priv fn field_type_label(ft: rubric.config.FieldType) -> str {
     match ft {
         .String => "string"
         .Date => "date"
@@ -18,7 +18,7 @@ priv fn field_type_label(ft: marrow.config.FieldType) -> str {
     }
 }
 
-priv fn value_kind_label(v: marrow.value.Value) -> str {
+priv fn value_kind_label(v: rubric.value.Value) -> str {
     match v {
         .Null => "null"
         .Bool { .. } => "bool"
@@ -30,11 +30,11 @@ priv fn value_kind_label(v: marrow.value.Value) -> str {
     }
 }
 
-priv fn matches_field_type(v: marrow.value.Value, ft: marrow.config.FieldType) -> bool {
+priv fn matches_field_type(v: rubric.value.Value, ft: rubric.config.FieldType) -> bool {
     match ft {
         .String => v is .Str
         .Date => match v {
-            .Str { v: s } => marrow.util.is_valid_iso_date(s)
+            .Str { v: s } => rubric.util.is_valid_iso_date(s)
             _ => false
         }
         .Bool => v is .Bool
@@ -53,8 +53,8 @@ priv fn matches_field_type(v: marrow.value.Value, ft: marrow.config.FieldType) -
     }
 }
 
-/// Validates frontmatter against optional `[collections.<section>]` schemas in `marrow.toml`.
-pub fn validate_frontmatter_schemas(pages: [marrow.router.PageEntry], cfg: marrow.config.Config) fails { SchemaError } {
+/// Validates frontmatter against optional `[collections.<section>]` schemas in `rubric.toml`.
+pub fn validate_frontmatter_schemas(pages: [rubric.router.PageEntry], cfg: rubric.config.Config) fails { SchemaError } {
     if cfg.collection_schemas.is_empty() {
         return
     }

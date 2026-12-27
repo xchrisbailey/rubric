@@ -1,4 +1,4 @@
-namespace marrow.util
+namespace rubric.util
 
 test "html_escape and xml_escape handle special characters" {
     assert html_escape("<a href=\"x\" & 'y'>") == "&lt;a href=&quot;x&quot; &amp; &#39;y&#39;&gt;"
@@ -47,9 +47,9 @@ test "path, URL joining, and hashing helpers" {
     assert join_site_url("https://example.com", "/posts/hello/") == "https://example.com/posts/hello/"
     assert join_site_path("https://example.com/docs", "/docs", "/guide/") == "https://example.com/docs/guide/"
     assert join_site_path("https://example.com", "/docs", "/guide/") == "https://example.com/docs/guide/"
-    let h = hash_str_hex8("marrow")
+    let h = hash_str_hex8("rubric")
     assert h.len() == 8u64
-    assert h == hash_str_hex8("marrow")
+    assert h == hash_str_hex8("rubric")
 }
 
 test "qol phase 2: format_bytes, glob_match, and style helpers" {

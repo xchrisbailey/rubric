@@ -1,8 +1,8 @@
-namespace marrow.value
+namespace rubric.value
 
 test "parse json primitives and nested objects" {
-    let v = parse_json("{\"title\": \"Marrow\", \"count\": 42, \"ratio\": 1.5, \"ok\": true, \"empty\": null, \"tags\": [\"a\", \"b\"]}")?
-    assert v.get("title") == .Some(from_str("Marrow"))
+    let v = parse_json("{\"title\": \"Rubric\", \"count\": 42, \"ratio\": 1.5, \"ok\": true, \"empty\": null, \"tags\": [\"a\", \"b\"]}")?
+    assert v.get("title") == .Some(from_str("Rubric"))
     assert v.get("count") == .Some(from_int(42))
     assert v.get("ok") == .Some(from_bool(true))
     assert v.get("empty") == .Some(null())
@@ -32,7 +32,7 @@ test "parse toml tables and arrays" {
 
 test "to_json roundtrip and truthiness" {
     let obj = empty_obj()
-    obj.set("name", from_str("marrow"))
+    obj.set("name", from_str("rubric"))
     obj.set("n", from_int(3))
     let js = to_json(obj)
     let back = parse_json(js)?

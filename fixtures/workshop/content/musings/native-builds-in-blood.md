@@ -1,6 +1,6 @@
 ---
 title: "Native Builds in Blood"
-summary: "Why Marrow compiles content, images, and CSS without a JS runtime."
+summary: "Why Rubric compiles content, images, and CSS without a JS runtime."
 date: 2026-12-16
 draft: false
 tags:
@@ -10,11 +10,11 @@ tags:
 
 ## Architecture
 
-Marrow turns Markdown, templates, and assets into a static site:
+Rubric turns Markdown, templates, and assets into a static site:
 
 ```mermaid
 flowchart LR
-    Content["Markdown + Templates"] --> Engine["Marrow (Blood)"]
+    Content["Markdown + Templates"] --> Engine["Rubric (Blood)"]
     Assets["CSS + Images"] --> Engine
     Engine --> Out["public/"]
 ```
@@ -29,7 +29,7 @@ fn main() {
 ```
 
 ```sh
-marrow build --minify
+rubric build --minify
 ```
 
 | Stage | Runtime |

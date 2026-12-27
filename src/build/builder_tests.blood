@@ -1,4 +1,4 @@
-namespace marrow.builder
+namespace rubric.builder
 
 priv fn make_small_png(w: u32, h: u32) -> Vec<u8> fails { image.Error } {
     let pixels: Vec<u8> = Vec.with_capacity(w.to_u64() * h.to_u64() * 4u64)
@@ -26,7 +26,7 @@ priv fn setup_mem_site() needs { std.sys.Fs } fails { std.sys.IoError, image.Err
     std.sys.Fs.make_dir_all("/ws/assets/fonts")?
     std.sys.Fs.make_dir_all("/ws/static")?
 
-    std.sys.write_text("/ws/marrow.toml", """
+    std.sys.write_text("/ws/rubric.toml", """
 [site]
 title = "srcery.computer"
 url = "https://srcery.computer/"
@@ -54,11 +54,11 @@ section = "musings"
 """)?
 
     std.sys.write_text("/ws/data/projects.yaml", "projects:\n  - id: cauldron\n    title: Cauldron\n    platforms: [iphone, mac]\nplatformLabels:\n  iphone: iPhone\n  mac: Mac\n")?
-    std.sys.write_text("/ws/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><marrow:style src=\"styles/app.css\" /><marrow:feed-link path=\"/musings/feed.xml\" /></head><body>{{#partial src=\"header\"}}{{{ $$page.content }}}{{#partial src=\"footer\"}}<marrow:script src=\"scripts/site.js\" /></body></html>")?
+    std.sys.write_text("/ws/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><rubric:style src=\"styles/app.css\" /><rubric:feed-link path=\"/musings/feed.xml\" /></head><body>{{#partial src=\"header\"}}{{{ $$page.content }}}{{#partial src=\"footer\"}}<rubric:script src=\"scripts/site.js\" /></body></html>")?
     std.sys.write_text("/ws/layouts/musings/single.hbs", "<article><h1>{{ $$page.title }}</h1>{{{ $$page.content }}}</article>")?
     std.sys.write_text("/ws/partials/header.hbs", "<header>{{ $$site.title }}</header>")?
     std.sys.write_text("/ws/partials/footer.hbs", "<footer>v1</footer>")?
-    std.sys.write_text("/ws/content/index.hbs", "---\ntitle: Home\n---\n<h1>Home</h1>{{#each $$data.projects.projects as p}}<span>{{ p.title }}</span>{{/each}}<marrow:image src=\"img/hero.png\" alt=\"Hero\" /><ul>{{#each $$pages | where_prefix(\"path\", \"/musings/\") | where_not(\"params.draft\") as post}}<li>{{ post.title }}</li>{{/each}}</ul>")?
+    std.sys.write_text("/ws/content/index.hbs", "---\ntitle: Home\n---\n<h1>Home</h1>{{#each $$data.projects.projects as p}}<span>{{ p.title }}</span>{{/each}}<rubric:image src=\"img/hero.png\" alt=\"Hero\" /><ul>{{#each $$pages | where_prefix(\"path\", \"/musings/\") | where_not(\"params.draft\") as post}}<li>{{ post.title }}</li>{{/each}}</ul>")?
     std.sys.write_text("/ws/content/platform/mac.hbs", "---\ntitle: Mac\nnoindex: true\n---\n<p>Mac only</p>")?
     std.sys.write_text("/ws/content/musings/post-one.md", "---\ntitle: Post One\nsummary: First note\ndate: 2026-12-16\ndraft: false\ntags: [blood]\n---\n\n## Intro\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\n```rust\nlet x = 1;\n```\n")?
     std.sys.write_text("/ws/content/musings/draft.md", "---\ntitle: Secret Draft\ndate: 2026-12-20\ndraft: true\n---\nHidden")?
@@ -98,7 +98,7 @@ test "end-to-end build produces html, hashed assets, images, feeds, sitemap, rob
         assert home.contains("<script type=\"module\" src=\"/site.")
         assert home.contains("<li>Post One</li>")
         assert !home.contains("Secret Draft")
-        assert !home.contains("__marrow/events")
+        assert !home.contains("__rubric/events")
 
         let post = std.sys.Fs.read_text("/ws/public/musings/post-one/index.html")?
         assert post.contains("<h2 id=\"intro\">Intro</h2>")
@@ -190,7 +190,7 @@ test "dev mode includes drafts and injects live-reload script" {
         assert rep.pages_rendered == 6u64
         let draft_html = std.sys.Fs.read_text("/ws/public/musings/draft/index.html")?
         assert draft_html.contains("Secret Draft")
-        assert draft_html.contains("/__marrow/events")
+        assert draft_html.contains("/__rubric/events")
         // Home page still excludes draft because of where_not("params.draft")
         let home = std.sys.Fs.read_text("/ws/public/index.html")?
         assert !home.contains("Secret Draft")
@@ -199,7 +199,7 @@ test "dev mode includes drafts and injects live-reload script" {
 
 test "init_site, build_site, and clean_site roundtrip" {
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
-        let _ = marrow.scaffold.init_site_with_opts(marrow.scaffold.InitOptions { dir: "/starter", today_override: "2026-12-24" })?
+        let _ = rubric.scaffold.init_site_with_opts(rubric.scaffold.InitOptions { dir: "/starter", today_override: "2026-12-24" })?
         let rep = build_site(BuildOptions { root: "/starter", today_override: "2026-12-24" })?
         assert rep.pages_rendered == 2u64
         assert rep.feeds_written == 1u64
@@ -207,9 +207,9 @@ test "init_site, build_site, and clean_site roundtrip" {
         assert std.sys.Fs.exists("/starter/public/posts/hello/index.html")?
         assert std.sys.Fs.exists("/starter/public/posts/feed.xml")?
 
-        marrow.scaffold.clean_site("/starter")?
+        rubric.scaffold.clean_site("/starter")?
         assert !std.sys.Fs.exists("/starter/public")?
-        assert !std.sys.Fs.exists("/starter/.marrow")?
+        assert !std.sys.Fs.exists("/starter/.rubric")?
     }
 }
 
@@ -222,8 +222,8 @@ test "markdown disk cache and unchanged html output skip work on warm builds" {
         }
         let r1 = build_site(opts)?
         assert r1.pages_rendered == 5u64
-        assert std.sys.Fs.exists("/ws/.marrow/cache/markdown")?
-        let md_files = std.sys.Fs.list("/ws/.marrow/cache/markdown")?
+        assert std.sys.Fs.exists("/ws/.rubric/cache/markdown")?
+        let md_files = std.sys.Fs.list("/ws/.rubric/cache/markdown")?
         assert md_files.len() >= 1u64
 
         // Every page record stores an output_hash
@@ -243,7 +243,7 @@ test "parallel page rendering (>= 16 pages) is deterministic across PoolTasks an
     let run_with_pool = provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         std.sys.Fs.make_dir_all("/par/content/posts")?
         std.sys.Fs.make_dir_all("/par/layouts")?
-        std.sys.write_text("/par/marrow.toml", "[site]\ntitle = \"ParSite\"\nurl = \"https://par.test/\"\n")?
+        std.sys.write_text("/par/rubric.toml", "[site]\ntitle = \"ParSite\"\nurl = \"https://par.test/\"\n")?
         std.sys.write_text("/par/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title></head><body>{{{ $$page.content }}}</body></html>")?
         for i in 0u64..24u64 {
             let ns: str = ""
@@ -265,7 +265,7 @@ test "parallel page rendering (>= 16 pages) is deterministic across PoolTasks an
     let run_det = provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.Tasks.Deterministic } {
         std.sys.Fs.make_dir_all("/par/content/posts")?
         std.sys.Fs.make_dir_all("/par/layouts")?
-        std.sys.write_text("/par/marrow.toml", "[site]\ntitle = \"ParSite\"\nurl = \"https://par.test/\"\n")?
+        std.sys.write_text("/par/rubric.toml", "[site]\ntitle = \"ParSite\"\nurl = \"https://par.test/\"\n")?
         std.sys.write_text("/par/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title></head><body>{{{ $$page.content }}}</body></html>")?
         for i in 0u64..24u64 {
             let ns: str = ""
@@ -295,7 +295,7 @@ test "phase C: page toc, word_count, reading_time, auto-excerpt, prev/next, and 
         std.sys.Fs.make_dir_all("/pc/content/posts")?
         std.sys.Fs.make_dir_all("/pc/layouts/posts")?
         std.sys.Fs.make_dir_all("/pc/partials")?
-        std.sys.write_text("/pc/marrow.toml", "[site]\ntitle = \"Blog\"\nurl = \"https://blog.test/\"\n")?
+        std.sys.write_text("/pc/rubric.toml", "[site]\ntitle = \"Blog\"\nurl = \"https://blog.test/\"\n")?
         std.sys.write_text("/pc/layouts/html.hbs", "<!doctype html><html><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/pc/layouts/posts/single.hbs", """
 <article data-words="{{ $$page.word_count }}" data-read="{{ $$page.reading_time }}" data-sum="{{ $$page.summary }}">
@@ -346,7 +346,7 @@ test "phase D: pagination, auto taxonomies, from_data routes, and aliases + _red
         std.sys.Fs.make_dir_all("/pd/layouts/tags")?
         std.sys.Fs.make_dir_all("/pd/data")?
 
-        std.sys.write_text("/pd/marrow.toml", """
+        std.sys.write_text("/pd/rubric.toml", """
 [site]
 title = "PhaseD"
 url = "https://phased.test/"
@@ -441,7 +441,7 @@ test "phase E: base_path, config sitemap/robots, dynamic SVG->PNG og-image with 
         std.sys.Fs.make_dir_all("/pe/assets/scripts")?
         std.sys.Fs.make_dir_all("/pe/assets/img")?
 
-        std.sys.write_text("/pe/marrow.toml", """
+        std.sys.write_text("/pe/rubric.toml", """
 [site]
 title = "RepoSite"
 url = "https://user.github.io/"
@@ -486,17 +486,17 @@ section = "posts"
 <head>
   <!-- strip me -->
   <title>{{ $$page.title }}</title>
-  <marrow:style src="styles/app.css" />
-  <marrow:feed-link path="/posts/feed.xml" />
-  <marrow:og-image template="og-card" accent="#fbb829" width="400" height="200" />
+  <rubric:style src="styles/app.css" />
+  <rubric:feed-link path="/posts/feed.xml" />
+  <rubric:og-image template="og-card" accent="#fbb829" width="400" height="200" />
 </head>
 <body>
   {{{ $$page.content }}}
-  <marrow:script src="scripts/app.js" />
+  <rubric:script src="scripts/app.js" />
 </body>
 </html>
 """)?
-        std.sys.write_text("/pe/content/index.hbs", "---\ntitle: Home\n---\n<h1>Home</h1><marrow:image src=\"img/hero.png\" alt=\"Hero\" />")?
+        std.sys.write_text("/pe/content/index.hbs", "---\ntitle: Home\n---\n<h1>Home</h1><rubric:image src=\"img/hero.png\" alt=\"Hero\" />")?
         std.sys.write_text("/pe/content/posts/hello.md", "---\ntitle: Hello\ndate: 2026-12-20\n---\n\n```rust\nlet   x  =  1;\n```\n")?
         std.sys.write_text("/pe/assets/styles/app.css", "body { color: #fff; }\n")?
         std.sys.write_text("/pe/assets/scripts/app.js", "console.log(1);\n")?
@@ -530,7 +530,7 @@ section = "posts"
             }
         }
         assert found_og
-        assert std.sys.Fs.exists("/pe/.marrow/cache/og")?
+        assert std.sys.Fs.exists("/pe/.rubric/cache/og")?
 
         // Config-driven sitemap & robots generated cleanly
         let sm = std.sys.Fs.read_text("/pe/public/sitemap.xml")?
@@ -553,13 +553,13 @@ section = "posts"
     }
 }
 
-test "phase F: marrow check and --strict detect broken internal hrefs, missing imgs, and bad #fragments" {
+test "phase F: rubric check and --strict detect broken internal hrefs, missing imgs, and bad #fragments" {
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         std.sys.Fs.make_dir_all("/pf/content/posts")?
         std.sys.Fs.make_dir_all("/pf/layouts")?
         std.sys.Fs.make_dir_all("/pf/assets/styles")?
-        std.sys.write_text("/pf/marrow.toml", "[site]\ntitle = \"CheckSite\"\nurl = \"https://check.test/\"\n")?
-        std.sys.write_text("/pf/layouts/html.hbs", "<!doctype html><html><head><marrow:style src=\"styles/app.css\" /></head><body>{{{ $$page.content }}}</body></html>")?
+        std.sys.write_text("/pf/rubric.toml", "[site]\ntitle = \"CheckSite\"\nurl = \"https://check.test/\"\n")?
+        std.sys.write_text("/pf/layouts/html.hbs", "<!doctype html><html><head><rubric:style src=\"styles/app.css\" /></head><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/pf/assets/styles/app.css", "body { margin: 0; }\n")?
         std.sys.write_text("/pf/content/posts/good.md", "---\ntitle: Good\n---\n\n## Intro\n\nValid content.\n")?
         std.sys.write_text("/pf/content/index.hbs", """
@@ -647,12 +647,12 @@ test "v3 phase 1: block partials and named blocks across layout chain" {
         std.sys.Fs.make_dir_all("/p1/layouts/posts")?
         std.sys.Fs.make_dir_all("/p1/partials")?
         std.sys.Fs.make_dir_all("/p1/assets/styles")?
-        std.sys.write_text("/p1/marrow.toml", "[site]\ntitle = \"P1\"\nurl = \"https://p1.test/\"\n")?
+        std.sys.write_text("/p1/rubric.toml", "[site]\ntitle = \"P1\"\nurl = \"https://p1.test/\"\n")?
         std.sys.write_text("/p1/assets/styles/extra.css", ".extra { color: red; }\n")?
         std.sys.write_text("/p1/partials/card.hbs", "<div class=\"card\"><h3>{{ title }}</h3>{{{ children }}}</div>")?
         std.sys.write_text("/p1/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title>{{#block \"head\"}}<meta name=\"fallback\" content=\"1\" />{{/block}}</head><body>{{{ $$page.content }}}<footer>{{#block \"scripts\"}}{{/block}}</footer></body></html>")?
         std.sys.write_text("/p1/layouts/posts/single.hbs", "{{#override \"head\"}}<meta name=\"section\" content=\"posts\" />{{#block \"post_head\"}}{{/block}}{{/override}}<article>{{{ $$page.content }}}</article>")?
-        std.sys.write_text("/p1/content/index.hbs", "---\ntitle: Home\n---\n{{#override \"head\"}}<marrow:style src=\"styles/extra.css\" />{{/override}}{{#fill \"scripts\"}}<script>window.__hi=1;</script>{{/fill}}{{#partial src=\"card\" title=\"Welcome\"}}<p>Inner body for {{ $$page.title }}</p>{{/partial}}")?
+        std.sys.write_text("/p1/content/index.hbs", "---\ntitle: Home\n---\n{{#override \"head\"}}<rubric:style src=\"styles/extra.css\" />{{/override}}{{#fill \"scripts\"}}<script>window.__hi=1;</script>{{/fill}}{{#partial src=\"card\" title=\"Welcome\"}}<p>Inner body for {{ $$page.title }}</p>{{/partial}}")?
         std.sys.write_text("/p1/content/about.hbs", "---\ntitle: About\n---\n<p>Default head here</p>")?
         std.sys.write_text("/p1/content/posts/hello.hbs", "---\ntitle: Hello Post\n---\n{{#override \"post_head\"}}<meta name=\"post-only\" content=\"yes\" />{{/override}}<p>Post body</p>")?
 
@@ -679,7 +679,7 @@ test "v3 phase 2: full site build with math, callouts, footnotes, anchor links, 
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         std.sys.Fs.make_dir_all("/p2/content")?
         std.sys.Fs.make_dir_all("/p2/layouts")?
-        std.sys.write_text("/p2/marrow.toml", "[site]\ntitle = \"P2\"\nurl = \"https://p2.test/\"\n\n[markdown]\nmath = true\nanchor_links = \"right\"\n")?
+        std.sys.write_text("/p2/rubric.toml", "[site]\ntitle = \"P2\"\nurl = \"https://p2.test/\"\n\n[markdown]\nmath = true\nanchor_links = \"right\"\n")?
         std.sys.write_text("/p2/layouts/html.hbs", "<!doctype html><html><body>{{{ $$page.content }}}</body></html>")?
         let d = "$"
         std.sys.write_text("/p2/content/index.md", "---\ntitle: Math & Docs\n---\n\n## Equation\n\nInline ${d}x^2 + y^2 = z^2${d} and note[^1].\n\n> [!TIP] Speed\n> Pre-rendered at build time.\n\n```rust {2} title=\"demo.rs\"\nfn main() {\n    let x = 42;\n}\n```\n\n[^1]: Rendered by math.tex.\n")?
@@ -698,7 +698,7 @@ test "v3 phase 2: full site build with math, callouts, footnotes, anchor links, 
         assert chk.broken.is_empty()
 
         // Changing anchor_links invalidates markdown cache cleanly
-        std.sys.write_text("/p2/marrow.toml", "[site]\ntitle = \"P2\"\nurl = \"https://p2.test/\"\n\n[markdown]\nmath = false\nanchor_links = \"none\"\n")?
+        std.sys.write_text("/p2/rubric.toml", "[site]\ntitle = \"P2\"\nurl = \"https://p2.test/\"\n\n[markdown]\nmath = false\nanchor_links = \"none\"\n")?
         let rep2 = build_site(BuildOptions { root: "/p2", today_override: "2026-12-25" })?
         assert rep2.pages_rendered == 1u64
         let h2 = std.sys.Fs.read_text("/p2/public/index.html")?
@@ -729,7 +729,7 @@ test "v3 phase 3: page bundles, inline SVG/CSS, LQIP blur, and .gz/.zst pre-comp
         std.sys.Fs.make_dir_all("/p3/assets/styles")?
         std.sys.Fs.make_dir_all("/p3/assets/img")?
 
-        std.sys.write_text("/p3/marrow.toml", """
+        std.sys.write_text("/p3/rubric.toml", """
 [site]
 title = "P3"
 url = "https://p3.test/"
@@ -750,9 +750,9 @@ formats = ["webp", "original"]
         std.sys.Fs.write("/p3/content/posts/deep-dive/diagram.png", png)?
         std.sys.write_text("/p3/content/posts/deep-dive/notes.txt", "Co-located bundle attachment file for deep-dive post.\n")?
 
-        std.sys.write_text("/p3/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><marrow:style src=\"styles/critical.css\" inline /></head><body><header><marrow:inline src=\"icons/logo.svg\" /></header><main>{{{ $$page.content }}}</main></body></html>")?
+        std.sys.write_text("/p3/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><rubric:style src=\"styles/critical.css\" inline /></head><body><header><rubric:inline src=\"icons/logo.svg\" /></header><main>{{{ $$page.content }}}</main></body></html>")?
         std.sys.write_text("/p3/layouts/posts/single.hbs", "<article data-slug=\"{{ $$page.slug }}\">{{{ $$page.content }}}</article>")?
-        std.sys.write_text("/p3/content/index.hbs", "---\ntitle: Home\n---\n<marrow:image src=\"img/hero.png\" alt=\"Hero\" placeholder=\"blur\" /><p>Padding text so the rendered HTML output easily exceeds 256 bytes for gzip and zstd pre-compression verification in Marrow v3 phase 3 tests.</p>")?
+        std.sys.write_text("/p3/content/index.hbs", "---\ntitle: Home\n---\n<rubric:image src=\"img/hero.png\" alt=\"Hero\" placeholder=\"blur\" /><p>Padding text so the rendered HTML output easily exceeds 256 bytes for gzip and zstd pre-compression verification in Rubric v3 phase 3 tests.</p>")?
         std.sys.write_text("/p3/content/posts/deep-dive/index.md", "---\ntitle: Deep Dive\ndate: 2026-12-25\n---\n\nSee the architecture diagram below:\n\n![Architecture Diagram](./diagram.png)\n\nDownload [notes](./notes.txt).\n")?
 
         let rep = build_site(BuildOptions { root: "/p3", today_override: "2026-12-25" })?
@@ -794,7 +794,7 @@ formats = ["webp", "original"]
         } else { false }
         assert tracked_gz && tracked_zst
 
-        // marrow check passes cleanly on the built bundle site
+        // rubric check passes cleanly on the built bundle site
         let chk = check_site(BuildOptions { root: "/p3", today_override: "2026-12-25" })?
         assert chk.broken.is_empty()
     }
@@ -806,7 +806,7 @@ test "v3 phase 4: typed frontmatter schemas, generalized taxonomies, series, rel
         std.sys.Fs.make_dir_all("/p4/layouts/posts")?
         std.sys.Fs.make_dir_all("/p4/layouts/series")?
 
-        std.sys.write_text("/p4/marrow.toml", """
+        std.sys.write_text("/p4/rubric.toml", """
 [site]
 title = "P4"
 url = "https://p4.test/"
@@ -839,7 +839,7 @@ enabled = true
 {{{ $$page.content }}}
 </article>
 """)?
-        std.sys.write_text("/p4/content/index.hbs", "---\ntitle: Home\n---\n<marrow:search placeholder=\"Find posts...\" />")?
+        std.sys.write_text("/p4/content/index.hbs", "---\ntitle: Home\n---\n<rubric:search placeholder=\"Find posts...\" />")?
         std.sys.write_text("/p4/content/posts/part1.md", "---\ntitle: Blood Basics\ndate: 2026-12-01\ntags: [blood, compilers]\ncategories: [engineering]\nauthor: Chris\nseries: Blood Tour\nseries_order: 1\nfeatured: true\n---\n\n## Overview\n\nIntro to Blood programming.\n")?
         std.sys.write_text("/p4/content/posts/part2.md", "---\ntitle: Blood Ownership\ndate: 2026-12-10\ntags: [blood, compilers]\ncategories: [engineering]\nauthor: Chris\nseries: Blood Tour\nseries_order: 2\n---\n\n## Views\n\nUnderstanding views and moves.\n")?
         std.sys.write_text("/p4/content/posts/part3.md", "---\ntitle: CSS Tips\ndate: 2026-12-15\ntags: [css]\ncategories: [design]\nauthor: Alex\n---\n\n## Grid\n\nLayout tricks.\n")?
@@ -875,18 +875,18 @@ enabled = true
 
         // Search widget and search-index.json
         let idx_html = std.sys.Fs.read_text("/p4/public/index.html")?
-        assert idx_html.contains("class=\"marrow-search\"")
+        assert idx_html.contains("class=\"rubric-search\"")
         assert idx_html.contains("placeholder=\"Find posts...\"")
         assert std.sys.Fs.exists("/p4/public/search-index.json")?
         let sjson = std.sys.Fs.read_text("/p4/public/search-index.json")?
-        let parsed_s = marrow.value.parse_json(sjson)?
+        let parsed_s = rubric.value.parse_json(sjson)?
         let found_p1 = match parsed_s {
             .List { items } => {
                 assert items.len() == 4u64
                 for it in items {
-                    if (it.get("url") ?? marrow.value.null()).as_str() == .Some("/posts/part1/") {
-                        assert (it.get("title") ?? marrow.value.null()).as_str() == .Some("Blood Basics")
-                        assert (it.get("body") ?? marrow.value.null()).to_display_str().contains("Intro to Blood")
+                    if (it.get("url") ?? rubric.value.null()).as_str() == .Some("/posts/part1/") {
+                        assert (it.get("title") ?? rubric.value.null()).as_str() == .Some("Blood Basics")
+                        assert (it.get("body") ?? rubric.value.null()).to_display_str().contains("Intro to Blood")
                         break true
                     }
                 } else { false }
@@ -913,14 +913,14 @@ enabled = true
     }
 }
 
-test "v3 phase 5: JSON Feed 1.1, <marrow:seo />, and i18n with t filter, translations, and hreflang" {
+test "v3 phase 5: JSON Feed 1.1, <rubric:seo />, and i18n with t filter, translations, and hreflang" {
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         std.sys.Fs.make_dir_all("/p5/content/posts")?
         std.sys.Fs.make_dir_all("/p5/content/fr/posts")?
         std.sys.Fs.make_dir_all("/p5/layouts")?
         std.sys.Fs.make_dir_all("/p5/data/i18n")?
 
-        std.sys.write_text("/p5/marrow.toml", """
+        std.sys.write_text("/p5/rubric.toml", """
 [site]
 title = "Polyglot"
 url = "https://poly.test/"
@@ -945,8 +945,8 @@ section = "posts"
 <html lang="{{ $$page.lang }}">
 <head>
 <title>{{ $$page.title }}</title>
-<marrow:seo />
-<marrow:feed-link path="/feed.json" />
+<rubric:seo />
+<rubric:feed-link path="/feed.json" />
 </head>
 <body>
 <nav>{{ "nav.home" | t }} | {{ "nav.only_en" | t }}</nav>
@@ -996,17 +996,17 @@ section = "posts"
 
         // JSON Feed 1.1 emitted
         let feed_json = std.sys.Fs.read_text("/p5/public/feed.json")?
-        let fp = marrow.value.parse_json(feed_json)?
-        assert (fp.get("version") ?? marrow.value.null()).as_str() == .Some("https://jsonfeed.org/version/1.1")
+        let fp = rubric.value.parse_json(feed_json)?
+        assert (fp.get("version") ?? rubric.value.null()).as_str() == .Some("https://jsonfeed.org/version/1.1")
     }
 }
 
-test "v3 phase 6: marrow new archetypes, built-in fallback, and overwrite protection" {
+test "v3 phase 6: rubric new archetypes, built-in fallback, and overwrite protection" {
     provide { std.sys.MemFs, std.sys.Clock.Fixed } {
         std.sys.Fs.make_dir_all("/p6/archetypes")?
         std.sys.write_text("/p6/archetypes/posts.md", "---\ntitle: \"{{ title }}\"\nslug: \"{{ slug }}\"\ndate: {{ date }}\nsection: {{ section }}\n---\n\nCustom post archetype.\n")?
 
-        let p1 = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", today_override: "2026-12-25" })?.file_path
+        let p1 = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", today_override: "2026-12-25" })?.file_path
         assert p1 == "/p6/content/posts/hello-world.md"
         let body1 = std.sys.Fs.read_text(p1)?
         assert body1.contains("title: \"Hello World\"")
@@ -1017,20 +1017,20 @@ test "v3 phase 6: marrow new archetypes, built-in fallback, and overwrite protec
 
         // Refuses overwrite without --force
         let blocked = try {
-            let _ = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", today_override: "2026-12-25" })?
+            let _ = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", today_override: "2026-12-25" })?
             false
         } catch {
-            marrow.scaffold.ScaffoldError { stage, message } => stage == "new" && message.contains("--force")
+            rubric.scaffold.ScaffoldError { stage, message } => stage == "new" && message.contains("--force")
         }
         assert blocked
 
         // Succeeds with --force and custom --title
-        let p1_force = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", title: "Custom Title", force: true, today_override: "2026-12-25" })?.file_path
+        let p1_force = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions { root: "/p6", target: "posts/hello-world", title: "Custom Title", force: true, today_override: "2026-12-25" })?.file_path
         let body1_f = std.sys.Fs.read_text(p1_force)?
         assert body1_f.contains("title: \"Custom Title\"")
 
         // Built-in fallback when no section or default archetype matches
-        let p2 = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions { root: "/p6", target: "notes/quick-note", today_override: "2026-12-25" })?.file_path
+        let p2 = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions { root: "/p6", target: "notes/quick-note", today_override: "2026-12-25" })?.file_path
         let body2 = std.sys.Fs.read_text(p2)?
         assert body2.contains("title: \"Quick Note\"")
         assert body2.contains("date: 2026-12-25")
@@ -1038,7 +1038,7 @@ test "v3 phase 6: marrow new archetypes, built-in fallback, and overwrite protec
     }
 }
 
-test "v3 phase 6: marrow check --external validates http/https links concurrently with TTL disk cache" {
+test "v3 phase 6: rubric check --external validates http/https links concurrently with TTL disk cache" {
     let stub_cfg = http.ClientStubConfig.empty()
         .with_route(http.StubRoute.text(.Head, .Url { url: "https://ok.example.test/page" }, 200u16, ""))
         .with_route(http.StubRoute.text(.Head, .Url { url: "https://getonly.example.test/doc" }, 405u16, ""))
@@ -1048,7 +1048,7 @@ test "v3 phase 6: marrow check --external validates http/https links concurrentl
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks, http.Client.Stub(move stub_cfg) } {
         std.sys.Fs.make_dir_all("/p6ext/content")?
         std.sys.Fs.make_dir_all("/p6ext/layouts")?
-        std.sys.write_text("/p6ext/marrow.toml", "[site]\ntitle = \"Ext\"\nurl = \"https://ext.test/\"\n")?
+        std.sys.write_text("/p6ext/rubric.toml", "[site]\ntitle = \"Ext\"\nurl = \"https://ext.test/\"\n")?
         std.sys.write_text("/p6ext/layouts/html.hbs", "<!doctype html><html><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/p6ext/content/index.hbs", """
 ---
@@ -1068,7 +1068,7 @@ title: Links
         assert rep1.broken[0].reason.contains("404")
 
         // Disk cache was persisted
-        assert std.sys.Fs.exists("/p6ext/.marrow/cache/external_links.json")?
+        assert std.sys.Fs.exists("/p6ext/.rubric/cache/external_links.json")?
         let reqs_after_1 = http.ClientStubCtrl.request_count()
         assert reqs_after_1 == 4u64 // 3 HEADs + 1 GET fallback for 405
 
@@ -1085,14 +1085,14 @@ priv fn setup_and_build_par_write() -> (Vec<str>, Vec<str>, Vec<str>) needs { st
     std.sys.Fs.make_dir_all("/pw/content/posts")?
     std.sys.Fs.make_dir_all("/pw/layouts")?
     std.sys.Fs.make_dir_all("/pw/assets/styles")?
-    std.sys.write_text("/pw/marrow.toml", "[site]\ntitle = \"ParWrite\"\nurl = \"https://pw.test/\"\n")?
+    std.sys.write_text("/pw/rubric.toml", "[site]\ntitle = \"ParWrite\"\nurl = \"https://pw.test/\"\n")?
     std.sys.write_text("/pw/assets/styles/app.css", "body { color: #222; }\n")?
     std.sys.write_text("/pw/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title></head><body>{{{ $$page.content }}}</body></html>")?
     for i in 0u64..24u64 {
         let ns: str = ""
         std.text.push_u64(mut ns, i)
         if i % 2u64 == 0u64 {
-            std.sys.write_text("/pw/content/posts/p-$ns.md", "---\ntitle: Post $ns\ndate: 2026-12-01\n---\n\n<marrow:style src=\"styles/app.css\" />\n\nBody $ns.\n")?
+            std.sys.write_text("/pw/content/posts/p-$ns.md", "---\ntitle: Post $ns\ndate: 2026-12-01\n---\n\n<rubric:style src=\"styles/app.css\" />\n\nBody $ns.\n")?
         } else {
             std.sys.write_text("/pw/content/posts/p-$ns.md", "---\ntitle: Post $ns\ndate: 2026-12-01\n---\n\nPlain body $ns.\n")?
         }
@@ -1140,7 +1140,7 @@ test "phase 2: gated markdown disk cache skips plain posts and caches expensive 
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         std.sys.Fs.make_dir_all("/mc/content/posts")?
         std.sys.Fs.make_dir_all("/mc/layouts/posts")?
-        std.sys.write_text("/mc/marrow.toml", "[site]\ntitle = \"CacheGate\"\nurl = \"https://mc.test/\"\n")?
+        std.sys.write_text("/mc/rubric.toml", "[site]\ntitle = \"CacheGate\"\nurl = \"https://mc.test/\"\n")?
         std.sys.write_text("/mc/layouts/html.hbs", "<!doctype html><html><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/mc/layouts/posts/single.hbs", "<article data-wc=\"{{ $$page.word_count }}\" data-rt=\"{{ $$page.reading_time }}\" data-sum=\"{{ $$page.summary }}\">{{#each $$page.toc as h}}<a href=\"#{{ h.id }}\">{{ h.text }}</a>{{/each}}{{{ $$page.content }}}</article>")?
 
@@ -1151,9 +1151,9 @@ test "phase 2: gated markdown disk cache skips plain posts and caches expensive 
         let opts = BuildOptions { root: "/mc", today_override: "2026-12-25" }
         let r1 = build_site(opts)?
         assert r1.pages_rendered == 1u64
-        let has_md_dir = std.sys.Fs.exists("/mc/.marrow/cache/markdown")?
+        let has_md_dir = std.sys.Fs.exists("/mc/.rubric/cache/markdown")?
         if has_md_dir {
-            let entries = std.sys.Fs.list("/mc/.marrow/cache/markdown")?
+            let entries = std.sys.Fs.list("/mc/.rubric/cache/markdown")?
             assert entries.is_empty()
         }
         // Metadata and body_hash still populated identically
@@ -1168,7 +1168,7 @@ test "phase 2: gated markdown disk cache skips plain posts and caches expensive 
         std.sys.write_text("/mc/content/posts/math.md", "---\ntitle: Math\ndate: 2026-12-02\n---\n\n## Formula\n\n${d}${d}\\frac{a}{b}${d}${d}\n")?
         let r2 = build_site(opts)?
         assert r2.pages_rendered == 2u64
-        let entries2 = std.sys.Fs.list("/mc/.marrow/cache/markdown")?
+        let entries2 = std.sys.Fs.list("/mc/.rubric/cache/markdown")?
         assert entries2.len() == 1u64
     }
 }
@@ -1178,7 +1178,7 @@ test "phase 4: demand-driven related, collections, and index-based taxonomies pr
         std.sys.Fs.make_dir_all("/p4/content/posts")?
         std.sys.Fs.make_dir_all("/p4/layouts/posts")?
         std.sys.Fs.make_dir_all("/p4/layouts/tags")?
-        std.sys.write_text("/p4/marrow.toml", """
+        std.sys.write_text("/p4/rubric.toml", """
 [site]
 title = "Phase4"
 url = "https://p4.test/"
@@ -1213,11 +1213,11 @@ tags = true
 
 test "phase 5: streaming save_manifest and load_manifest roundtrip" {
     provide { std.sys.MemFs } {
-        let m = marrow.graph.BuildManifest {
+        let m = rubric.graph.BuildManifest {
             version: 2u64,
             config_hash: "deadbeef",
             pages: [
-                marrow.graph.PageRecord {
+                rubric.graph.PageRecord {
                     source_path: "/site/content/posts/a.md",
                     out_rel: "posts/a/index.html",
                     url_path: "/posts/a/",
@@ -1233,8 +1233,8 @@ test "phase 5: streaming save_manifest and load_manifest roundtrip" {
             ],
             outputs: ["index.html", "posts/a/index.html"],
         }
-        marrow.graph.save_manifest("/site", m)
-        let loaded = marrow.graph.load_manifest("/site")
+        rubric.graph.save_manifest("/site", m)
+        let loaded = rubric.graph.load_manifest("/site")
         assert loaded.is_some()
         let .Some(lm) = loaded else { return }
         assert lm.version == 2u64
@@ -1259,7 +1259,7 @@ test "phase 5: streaming save_manifest and load_manifest roundtrip" {
 test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and publish" {
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
         // 1. Blog template builds cleanly with tags & RSS
-        let _ = marrow.scaffold.init_site_with_opts(marrow.scaffold.InitOptions {
+        let _ = rubric.scaffold.init_site_with_opts(rubric.scaffold.InitOptions {
             dir: "/my-blog",
             template: .Blog,
             today_override: "2026-12-25",
@@ -1275,19 +1275,19 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
 
         // Non-empty directory guard refuses without --force
         let blocked = try {
-            let _ = marrow.scaffold.init_site_with_opts(marrow.scaffold.InitOptions {
+            let _ = rubric.scaffold.init_site_with_opts(rubric.scaffold.InitOptions {
                 dir: "/my-blog",
                 template: .Minimal,
                 today_override: "2026-12-25",
             })?
             false
         } catch {
-            marrow.scaffold.ScaffoldError { stage, message } => stage == "init" && message.contains("--force")
+            rubric.scaffold.ScaffoldError { stage, message } => stage == "init" && message.contains("--force")
         }
         assert blocked
 
         // 2. Docs template builds cleanly with search index
-        let _ = marrow.scaffold.init_site_with_opts(marrow.scaffold.InitOptions {
+        let _ = rubric.scaffold.init_site_with_opts(rubric.scaffold.InitOptions {
             dir: "/my-docs",
             template: .Docs,
             title: "Widget Docs",
@@ -1300,7 +1300,7 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
         assert docs_start.contains("Widget Docs")
 
         // 3. New with --bundle, --tags, --publish, and custom archetype
-        let nres = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions {
+        let nres = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions {
             root: "/my-blog",
             target: "posts/photo-essay",
             tags: "photos, travel",
@@ -1317,7 +1317,7 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
 
         // Extension-aware archetype for .hbs
         std.sys.write_text("/my-blog/archetypes/pages.hbs", "---\ntitle: \"{{ title }}\"\ndraft: {{ draft }}\n---\n<section>{{ title }}</section>")?
-        let hres = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions {
+        let hres = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions {
             root: "/my-blog",
             target: "pages/about.hbs",
             today_override: "2026-12-25",
@@ -1326,12 +1326,12 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
         assert hb.contains("<section>About</section>")
 
         // 4. Publish, unpublish, bump date, and insert missing draft:
-        let draft_res = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions {
+        let draft_res = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions {
             root: "/my-blog",
             target: "posts/upcoming",
             today_override: "2026-01-01",
         })?
-        let p_path = marrow.scaffold.publish_content(marrow.scaffold.PublishOptions {
+        let p_path = rubric.scaffold.publish_content(rubric.scaffold.PublishOptions {
             root: "/my-blog",
             target: "posts/upcoming",
             bump_date: true,
@@ -1342,7 +1342,7 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
         assert pub_text.contains("draft: false")
         assert pub_text.contains("date: 2026-12-25")
 
-        let _ = marrow.scaffold.publish_content(marrow.scaffold.PublishOptions {
+        let _ = rubric.scaffold.publish_content(rubric.scaffold.PublishOptions {
             root: "/my-blog",
             target: "posts/upcoming",
             unpublish: true,
@@ -1352,7 +1352,7 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
         assert unpub_text.contains("draft: true")
 
         std.sys.write_text("/my-blog/content/posts/no-draft.md", "---\ntitle: No Draft\n---\n\nKeep body verbatim.\n")?
-        let _ = marrow.scaffold.publish_content(marrow.scaffold.PublishOptions {
+        let _ = rubric.scaffold.publish_content(rubric.scaffold.PublishOptions {
             root: "/my-blog",
             target: "posts/no-draft",
             today_override: "2026-12-25",
@@ -1362,13 +1362,13 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
         assert nd_text.contains("Keep body verbatim.\n")
 
         // Publishing a leaf bundle resolves <bundle>/index.md rather than the directory
-        let _ = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions {
+        let _ = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions {
             root: "/my-blog",
             target: "posts/bundle-draft",
             bundle: true,
             today_override: "2026-12-25",
         })?
-        let bp = marrow.scaffold.publish_content(marrow.scaffold.PublishOptions {
+        let bp = rubric.scaffold.publish_content(rubric.scaffold.PublishOptions {
             root: "/my-blog",
             target: "posts/bundle-draft",
             today_override: "2026-12-25",
@@ -1380,12 +1380,12 @@ test "qol phase 1: init templates (blog, docs), non-empty guard, new flags, and 
 
 test "qol phase 3: inspect_routes filters sections/drafts and build collect_stats reports sizes" {
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks } {
-        let _ = marrow.scaffold.init_site_with_opts(marrow.scaffold.InitOptions {
+        let _ = rubric.scaffold.init_site_with_opts(rubric.scaffold.InitOptions {
             dir: "/s3",
             template: .Blog,
             today_override: "2026-12-25",
         })?
-        let _ = marrow.scaffold.new_content_detailed(marrow.scaffold.NewOptions {
+        let _ = rubric.scaffold.new_content_detailed(rubric.scaffold.NewOptions {
             root: "/s3",
             target: "posts/secret",
             today_override: "2026-12-25",
@@ -1419,14 +1419,14 @@ test "qol phase 4: dev live_reload=false omits script and check_site_opts suppor
     provide { std.sys.MemFs, std.sys.Process.Test, std.sys.Clock.Fixed, std.tasks.PoolTasks, http.Client.Stub(http.ClientStubConfig.empty()) } {
         std.sys.Fs.make_dir_all("/p4q/content")?
         std.sys.Fs.make_dir_all("/p4q/layouts")?
-        std.sys.write_text("/p4q/marrow.toml", "[site]\ntitle = \"Q4\"\nurl = \"https://q4.test/\"\n\n[check]\nignore = [\"/skip-cfg/*\"]\n")?
+        std.sys.write_text("/p4q/rubric.toml", "[site]\ntitle = \"Q4\"\nurl = \"https://q4.test/\"\n\n[check]\nignore = [\"/skip-cfg/*\"]\n")?
         std.sys.write_text("/p4q/layouts/html.hbs", "<!doctype html><html><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/p4q/content/index.hbs", "---\ntitle: Home\n---\n<a href=\"/skip-cfg/a/\">A</a><a href=\"/skip-cli/b/\">B</a>")?
 
         let rep = build_site(BuildOptions { root: "/p4q", dev_mode: true, live_reload: false, today_override: "2026-12-25" })?
         assert rep.pages_rendered == 1u64
         let html = std.sys.Fs.read_text("/p4q/public/index.html")?
-        assert !html.contains("/__marrow/events")
+        assert !html.contains("/__rubric/events")
 
         // Delete content source to prove no_build checks existing public/ without rebuilding
         std.sys.Fs.remove("/p4q/content/index.hbs")?
@@ -1436,7 +1436,7 @@ test "qol phase 4: dev live_reload=false omits script and check_site_opts suppor
     }
 }
 
-priv fn manifest_has_output(m: marrow.graph.BuildManifest, rel: str) -> bool {
+priv fn manifest_has_output(m: rubric.graph.BuildManifest, rel: str) -> bool {
     for o in m.outputs {
         if o == rel {
             return true
@@ -1445,7 +1445,7 @@ priv fn manifest_has_output(m: marrow.graph.BuildManifest, rel: str) -> bool {
     false
 }
 
-priv fn manifest_has_page_out(m: marrow.graph.BuildManifest, rel: str) -> bool {
+priv fn manifest_has_page_out(m: rubric.graph.BuildManifest, rel: str) -> bool {
     for p in m.pages {
         if p.out_rel == rel {
             return true
@@ -1461,8 +1461,8 @@ test "incremental rebuild prunes deleted pages, empty dirs, compressed siblings,
         std.sys.Fs.make_dir_all("/del/layouts")?
         std.sys.Fs.make_dir_all("/del/assets/styles")?
         std.sys.Fs.make_dir_all("/del/static")?
-        std.sys.write_text("/del/marrow.toml", "[site]\ntitle = \"DelSite\"\nurl = \"https://del.test/\"\n")?
-        std.sys.write_text("/del/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><marrow:style src=\"styles/app.css\" /></head><body>{{{ $$page.content }}}</body></html>")?
+        std.sys.write_text("/del/rubric.toml", "[site]\ntitle = \"DelSite\"\nurl = \"https://del.test/\"\n")?
+        std.sys.write_text("/del/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title><rubric:style src=\"styles/app.css\" /></head><body>{{{ $$page.content }}}</body></html>")?
         std.sys.write_text("/del/assets/styles/app.css", "body { color: #111; }\n")?
         std.sys.write_text("/del/static/_headers", "/*\n  X-Test: 1\n")?
         std.sys.write_text("/del/content/index.hbs", "---\ntitle: Home\n---\n<ul>{{#each $$pages as p}}<li>{{ p.title }}</li>{{/each}}</ul>")?
@@ -1505,9 +1505,9 @@ test "incremental rebuild prunes deleted pages, empty dirs, compressed siblings,
         // Scenario B: compression + leaf bundle + permalink change
         std.sys.Fs.make_dir_all("/delb/content/posts/deep-dive")?
         std.sys.Fs.make_dir_all("/delb/layouts")?
-        std.sys.write_text("/delb/marrow.toml", "[site]\ntitle = \"DelB\"\nurl = \"https://delb.test/\"\n\n[build]\ncompress = true\n")?
+        std.sys.write_text("/delb/rubric.toml", "[site]\ntitle = \"DelB\"\nurl = \"https://delb.test/\"\n\n[build]\ncompress = true\n")?
         std.sys.write_text("/delb/layouts/html.hbs", "<!doctype html><html><head><title>{{ $$page.title }}</title></head><body>{{{ $$page.content }}}</body></html>")?
-        let pad = "Padding content to make sure the rendered HTML output comfortably exceeds the 256-byte pre-compression threshold so gzip and zstd siblings are emitted for every page in this test scenario. Extra words here for safety and clarity in Marrow incremental pruning tests."
+        let pad = "Padding content to make sure the rendered HTML output comfortably exceeds the 256-byte pre-compression threshold so gzip and zstd siblings are emitted for every page in this test scenario. Extra words here for safety and clarity in Rubric incremental pruning tests."
         std.sys.write_text("/delb/content/posts/deep-dive/index.md", "---\ntitle: Deep Dive\ndate: 2026-12-25\n---\n\nDownload [notes](./notes.txt).\n\n$pad\n")?
         std.sys.write_text("/delb/content/posts/deep-dive/notes.txt", "Bundle attachment notes.\n")?
         std.sys.write_text("/delb/content/moved.hbs", "---\ntitle: Moved\npermalink: \"/old-url/\"\n---\n<p>$pad</p>")?

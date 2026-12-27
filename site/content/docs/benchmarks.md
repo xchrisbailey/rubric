@@ -2,7 +2,7 @@
 title: Benchmarks
 order: 6
 chapter: "06"
-summary: Apple Silicon wall-clock and peak RSS measurements comparing Marrow against Zola 0.23.6 and Hugo 0.172.3.
+summary: Apple Silicon wall-clock and peak RSS measurements comparing Rubric against Zola 0.23.6 and Hugo 0.172.3.
 prev_path: /docs/configuration/
 prev_title: Configuration
 ---
@@ -13,7 +13,7 @@ Measured on Apple Silicon (`blood build --release --opt 3 --lto full`, 2 warmups
 
 ## Results
 
-| Benchmark | Marrow | Zola `0.23.6` | Hugo `0.172.3` | Marrow Peak RSS |
+| Benchmark | Rubric | Zola `0.23.6` | Hugo `0.172.3` | Rubric Peak RSS |
 | --- | --- | --- | --- | --- |
 | **100 Posts (cold)** | **13.0 ms** (7,706 p/s) | 22.1 ms | 57.9 ms | **8.6 MB** (vs 18.9 / 72.1 MB) |
 | **500 Posts (cold)** | **34.9 ms** (14,309 p/s) | 48.2 ms | 92.5 ms | **10.8 MB** (vs 27.0 / 83.5 MB) |
@@ -27,11 +27,11 @@ Measured on Apple Silicon (`blood build --release --opt 3 --lto full`, 2 warmups
 
 ## Reproducing Locally
 
-Build Marrow in release mode with full LTO:
+Build Rubric in release mode with full LTO:
 
 ```sh
-blood build --release --opt 3 --lto full -o marrow
-./marrow build -r site --minify --strict --stats
+blood build --release --opt 3 --lto full -o rubric
+./rubric build -r site --minify --strict --stats
 ```
 
 Passing `--stats` prints per-stage timings and the largest emitted files so you can profile your own site directly.
