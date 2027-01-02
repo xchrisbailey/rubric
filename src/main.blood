@@ -742,6 +742,7 @@ pub fn main() -> u8 needs { std.os.Libc, std.sys.Env, std.sys.Fs, std.sys.Proces
     provide {
         std.tasks.PoolTasks,
         http.DnsLookup,
+        tls.Unaudited,
         http.ClientFetch(http.ClientFetchConfig { allow_http: true, allow_private_ips: false }),
     } {
         try {

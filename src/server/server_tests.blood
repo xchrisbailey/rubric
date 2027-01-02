@@ -59,24 +59,13 @@ test "loopback http serving and live sse broadcast over real reactor" {
 
         // Pick an ephemeral port (0)
         let listener = http.listen_on(http.LOOPBACK, 0u16)?
-        let setup_res: Result<u16, std.sys.IoError> = try {
-            std.sys.Net.set_nonblocking(listener, true)?
-            .Ok(std.sys.Net.local_port(listener)?)
-        } catch {
-            e => .Err(e)
-        }
-        let raw_fd = std.os.into_raw(move listener)
-        defer {
-            let fd = std.os.from_raw(raw_fd)
-            std.sys.Net.close_quiet(move fd)
-        }
-        let bound_port = match setup_res {
-            .Ok(p) => p
-            .Err(e) => fail e
-        }
+        defer { std.sys.Net.close_quiet(move listener) }
+        std.sys.Net.set_nonblocking(listener, true)?
+        let bound_port = std.sys.Net.local_port(listener)?
 
-        let reactor = http.Reactor.open(http.Config {}, raw_fd, 64u64)?
-        let transport = http.SocketTransport { listener: raw_fd }
+        let listener_fd = listener.borrow()
+        let reactor = http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 64u64)?
+        let transport = http.SocketTransport { listener: listener_fd }
         defer {
             reactor.close_sockets(transport)
         }
@@ -151,24 +140,21 @@ test "v3 phase 6: bind_with_fallback skips occupied port and dev SPA fallback se
         let (listener, bound_port) = bind_with_fallback(http.LOOPBACK, holder_port, 20u16)?
         assert bound_port > holder_port && bound_port <= holder_port + 20u16
 
+        defer { std.sys.Net.close_quiet(move listener) }
         let nb_ok = try {
             std.sys.Net.set_nonblocking(listener, true)?
             true
         } catch {
             std.sys.IoError { .. } => false
         }
-        let raw_fd = std.os.into_raw(move listener)
-        defer {
-            let fd = std.os.from_raw(raw_fd)
-            std.sys.Net.close_quiet(move fd)
-        }
         assert nb_ok
+        let listener_fd = listener.borrow()
 
         let files: Map<str, Vec<u8>> = Map.new()
         files.insert("index.html", std.bytes.of_str("<!doctype html><html><body>SPA Shell</body></html>"))
         files.insert("404.html", std.bytes.of_str("<!doctype html><html><body>Custom 404</body></html>"))
-        let reactor = http.Reactor.open(http.Config {}, raw_fd, 32u64)?
-        let transport = http.SocketTransport { listener: raw_fd }
+        let reactor = http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 32u64)?
+        let transport = http.SocketTransport { listener: listener_fd }
         defer { reactor.close_sockets(transport) }
         let handler = DevHandler.new_with_base(move files, true, "")
 
@@ -201,23 +187,20 @@ test "v3 phase 6: bind_with_fallback skips occupied port and dev SPA fallback se
 test "qol phase 4: DevHandler base_path redirects root and strips prefix" {
     provide { std.sys.Net.Live, std.sys.Poll.Live, std.sys.Clock.Live } {
         let (listener, bound_port) = bind_with_fallback(http.LOOPBACK, 0u16, 0u16)?
+        defer { std.sys.Net.close_quiet(move listener) }
         let nb_ok = try {
             std.sys.Net.set_nonblocking(listener, true)?
             true
         } catch {
             std.sys.IoError { .. } => false
         }
-        let raw_fd = std.os.into_raw(move listener)
-        defer {
-            let fd = std.os.from_raw(raw_fd)
-            std.sys.Net.close_quiet(move fd)
-        }
         assert nb_ok
+        let listener_fd = listener.borrow()
 
         let files: Map<str, Vec<u8>> = Map.new()
         files.insert("guide/index.html", std.bytes.of_str("<h1>Guide</h1>"))
-        let reactor = http.Reactor.open(http.Config {}, raw_fd, 32u64)?
-        let transport = http.SocketTransport { listener: raw_fd }
+        let reactor = http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 32u64)?
+        let transport = http.SocketTransport { listener: listener_fd }
         defer { reactor.close_sockets(transport) }
         let handler = DevHandler.new_with_base(move files, false, "/docs/")
 
@@ -277,21 +260,18 @@ test "deleting a page during incremental dev rebuild causes DevHandler to return
 
     provide { std.sys.Net.Live, std.sys.Poll.Live, std.sys.Clock.Live } {
         let (listener, bound_port) = bind_with_fallback(http.LOOPBACK, 0u16, 0u16)?
+        defer { std.sys.Net.close_quiet(move listener) }
         let nb_ok = try {
             std.sys.Net.set_nonblocking(listener, true)?
             true
         } catch {
             std.sys.IoError { .. } => false
         }
-        let raw_fd = std.os.into_raw(move listener)
-        defer {
-            let fd = std.os.from_raw(raw_fd)
-            std.sys.Net.close_quiet(move fd)
-        }
         assert nb_ok
+        let listener_fd = listener.borrow()
 
-        let reactor = http.Reactor.open(http.Config {}, raw_fd, 32u64)?
-        let transport = http.SocketTransport { listener: raw_fd }
+        let reactor = http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 32u64)?
+        let transport = http.SocketTransport { listener: listener_fd }
         defer { reactor.close_sockets(transport) }
         let handler = DevHandler.new_with_base(move snap_before, false, "")
 
