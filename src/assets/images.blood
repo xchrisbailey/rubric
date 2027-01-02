@@ -28,6 +28,8 @@ priv fn format_to_ext(fmt: image.Format) -> str {
         .Bmp => "bmp"
         .Qoi => "qoi"
         .Ppm => "ppm"
+        .Tga => "tga"
+        .Tiff => "tiff"
     }
 }
 
@@ -37,6 +39,8 @@ priv fn ext_to_mime(ext: str) -> str {
     else if ext == "png" { "image/png" }
     else if ext == "jpg" || ext == "jpeg" { "image/jpeg" }
     else if ext == "gif" { "image/gif" }
+    else if ext == "tga" { "image/x-tga" }
+    else if ext == "tiff" { "image/tiff" }
     else { "application/octet-stream" }
 }
 

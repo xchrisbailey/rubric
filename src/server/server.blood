@@ -206,7 +206,7 @@ priv fn write_status_response(mut tx: std.bytes.Bytes, status: u16, content_type
 }
 
 impl http.StreamHandler for DevHandler {
-    pub fn check_head(mut h: DevHandler, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool {
+    fn check_head(mut h: DevHandler, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool {
         let _ = h
         let _ = head
         let _ = rx
@@ -215,7 +215,7 @@ impl http.StreamHandler for DevHandler {
         true
     }
 
-    pub fn handle(mut h: DevHandler, id: http.ConnId, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> http.StreamAction {
+    fn handle(mut h: DevHandler, id: http.ConnId, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> http.StreamAction {
         let off = req.head.target.off.to_u64()
         let plen = req.head.path_len.to_u64()
         let path = if off + plen <= rx.len() {
@@ -314,7 +314,7 @@ impl http.StreamHandler for DevHandler {
         .Respond
     }
 
-    pub fn on_stream_close(mut h: DevHandler, id: http.ConnId, reason: http.StreamCloseReason) {
+    fn on_stream_close(mut h: DevHandler, id: http.ConnId, reason: http.StreamCloseReason) {
         let _ = reason
         let kept: Vec<http.ConnId> = []
         for cid in h.sse_clients {
@@ -325,7 +325,7 @@ impl http.StreamHandler for DevHandler {
         h.sse_clients = move kept
     }
 
-    pub fn on_upgrade_detach(mut h: DevHandler, move detached: http.DetachedConn) {
+    fn on_upgrade_detach(mut h: DevHandler, move detached: http.DetachedConn) {
         let _ = h
         let (_, _, _) = http.DetachedConn.into_raw(move detached)
     }
@@ -480,27 +480,26 @@ pub fn serve(opts: DevOptions) -> u8 needs { std.os.Libc, std.sys.Fs, std.sys.Pr
     if opts.port != 0u16 && bound_port != opts.port {
         println_out("port ${opts.port} is already in use, switched to port $bound_port")
     }
+    defer {
+        std.sys.Net.close_quiet(move listener)
+    }
     let nb_ok = try {
         std.sys.Net.set_nonblocking(listener, true)?
         true
     } catch {
         std.sys.IoError { .. } => false
     }
-    let raw_fd = std.os.into_raw(move listener)
-    defer {
-        let fd = std.os.from_raw(raw_fd)
-        std.sys.Net.close_quiet(move fd)
-    }
     if !nb_ok {
         fail ServerError { message: "failed to set non-blocking mode on listener" }
     }
 
+    let listener_fd = listener.borrow()
     let reactor = try {
-        http.Reactor.open(http.Config {}, raw_fd, 256u64)?
+        http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 256u64)?
     } catch {
         std.sys.IoError { .. } => fail ServerError { message: "failed to open HTTP reactor" }
     }
-    let transport = http.SocketTransport { listener: raw_fd }
+    let transport = http.SocketTransport { listener: listener_fd }
     defer {
         reactor.close_sockets(transport)
     }
@@ -635,27 +634,26 @@ pub fn serve_preview(opts: PreviewOptions) -> u8 needs { std.os.Libc, std.sys.Fs
     if opts.port != 0u16 && bound_port != opts.port {
         println_out("port ${opts.port} is already in use, switched to port $bound_port")
     }
+    defer {
+        std.sys.Net.close_quiet(move listener)
+    }
     let nb_ok = try {
         std.sys.Net.set_nonblocking(listener, true)?
         true
     } catch {
         std.sys.IoError { .. } => false
     }
-    let raw_fd = std.os.into_raw(move listener)
-    defer {
-        let fd = std.os.from_raw(raw_fd)
-        std.sys.Net.close_quiet(move fd)
-    }
     if !nb_ok {
         fail ServerError { message: "failed to set non-blocking mode on listener" }
     }
 
+    let listener_fd = listener.borrow()
     let reactor = try {
-        http.Reactor.open(http.Config {}, raw_fd, 256u64)?
+        http.Reactor.open(http.Config {}, listener_fd.raw_fd(), 256u64)?
     } catch {
         std.sys.IoError { .. } => fail ServerError { message: "failed to open HTTP reactor" }
     }
-    let transport = http.SocketTransport { listener: raw_fd }
+    let transport = http.SocketTransport { listener: listener_fd }
     defer {
         reactor.close_sockets(transport)
     }

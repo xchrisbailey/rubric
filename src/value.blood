@@ -21,13 +21,13 @@ pub enum Value {
 }
 
 impl std.Eq for Entry {
-    pub fn eq(a: Entry, b: Entry) -> bool {
+    fn eq(a: Entry, b: Entry) -> bool {
         a.key == b.key && a.value == b.value
     }
 }
 
 impl std.Eq for Value {
-    pub fn eq(a: Value, b: Value) -> bool {
+    fn eq(a: Value, b: Value) -> bool {
         match a {
             .Null => b is .Null
             .Bool { v: av } => match b {
@@ -493,7 +493,7 @@ pub fn parse_yaml(src: str) -> Value fails { ParseError } {
         return empty_obj()
     }
     let doc = try {
-        yaml.parse(src)?
+        yaml.Doc.parse(src)?
     } catch {
         e => fail ParseError {
             format: "yaml",
